@@ -5,7 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { PRESET_NAMES, type VerifyReport } from '../src/types.js';
+import {
+  type ExportResult,
+  handleMcpRequest,
+  type MaterializedState,
+  PRESET_NAMES,
+  type VerifyReport,
+} from '../src/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -91,7 +97,7 @@ describe('wpai live WordPress Playground integration smoke test', () => {
     });
   }
 
-  it('fails verification when required_posts_min, required_abilities, or required_mu_plugins are unmet', () => {
+  it('fails verification when required_posts_min (map, scalar, or malformed), required_abilities, or required_mu_plugins are unmet', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-verify-fail-'));
     try {
       const commerceDir = path.resolve(__dirname, '../../../../blueprints/commerce');
@@ -99,7 +105,7 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       fs.writeFileSync(
         strictChecksPath,
         JSON.stringify({
-          required_posts_min: { wpai_product: 99, post: 50 },
+          required_posts_min: { wpai_product: 99, post: 50, bad_entry: 'not-a-number' },
           required_abilities: ['wpai/get-business-info'],
           required_mu_plugins: ['wpai-business.php'],
         }),
@@ -117,11 +123,168 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       const byName = new Map(report.checks.map((c) => [c.name, c]));
       assert.equal(byName.get('required_posts_min:wpai_product')?.passed, false);
       assert.equal(byName.get('required_posts_min:post')?.passed, false);
+      assert.equal(byName.get('required_posts_min:bad_entry')?.passed, false);
       assert.equal(byName.get('required_ability:wpai/get-business-info')?.passed, false);
       assert.equal(byName.get('required_mu_plugin:wpai-business.php')?.passed, false);
+
+      // Scalar numeric required_posts_min (used by publishing), explicit null, and fractional values must also fail
+      const publishingDir = path.resolve(__dirname, '../../../../blueprints/publishing');
+      const scalarChecksPath = path.join(tmpDir, 'scalar-verify.json');
+      fs.writeFileSync(
+        scalarChecksPath,
+        JSON.stringify({ required_posts_min: null, required_users_min: 1.5 }),
+        'utf8'
+      );
+      const scalarRes = spawnSync(
+        process.execPath,
+        [cliEntry, 'verify', publishingDir, '--checks', scalarChecksPath, '--timeout', '90000', '--json'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+      );
+      assert.equal(scalarRes.status, 1);
+      const scalarReport = JSON.parse(scalarRes.stdout) as VerifyReport;
+      assert.equal(scalarReport.ok, false);
+      const scalarByName = new Map(scalarReport.checks.map((c) => [c.name, c]));
+      assert.equal(scalarByName.get('required_posts_min')?.passed, false);
+      assert.equal(scalarByName.get('required_users_min')?.passed, false);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('materializes runPHP presets into content.wxr + wpai-state.json + MANIFEST.sha256 via CLI and MCP without --allow-partial', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-stage2-int-'));
+    try {
+      // 1. CLI Stage 2 export on small-business (5 pages + 1 post + static front page + posts page)
+      const sbSite = path.join(tmpDir, 'sb-site');
+      const sbOut = path.join(tmpDir, 'sb-dist');
+      execFileSync(
+        process.execPath,
+        [cliEntry, 'init', 'small-business', '--dir', sbSite, '--name', 'Test Co', '--json'],
+        { encoding: 'utf8' }
+      );
+      const sbExpRaw = execFileSync(
+        process.execPath,
+        [cliEntry, 'export', sbSite, '--out', sbOut, '--timeout', '90000', '--json'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+      );
+      const sbExp = JSON.parse(sbExpRaw) as ExportResult;
+      assert.equal(sbExp.ok, true, JSON.stringify(sbExp.skipped_steps));
+      assert.equal(sbExp.complete, true);
+      assert.equal(sbExp.mode, 'materialized');
+      assert.deepEqual(sbExp.wp_content_files, [path.join('wp-content', 'mu-plugins', 'wpai-business.php')]);
+      assert.equal(sbExp.materialized?.page_on_front_slug, 'home');
+      assert.equal(sbExp.materialized?.page_for_posts_slug, 'updates');
+
+      const sbWxr = fs.readFileSync(path.join(sbOut, 'content.wxr'), 'utf8');
+      for (const slug of ['home', 'services', 'about', 'contact', 'updates', 'autumn-pastry-menu']) {
+        assert.match(sbWxr, new RegExp(`<wp:post_name><!\\[CDATA\\[${slug}\\]\\]></wp:post_name>|<wp:post_name>${slug}</wp:post_name>`));
+      }
+      assert.doesNotMatch(sbWxr, /sample-page|hello-world/, 'untouched default install boilerplate should be stripped');
+
+      const shaRes = spawnSync('sha256sum', ['-c', 'MANIFEST.sha256'], { cwd: sbOut, encoding: 'utf8' });
+      assert.equal(shaRes.status, 0, shaRes.stderr || shaRes.stdout);
+
+      // Dry-run of materialized setup.sh must never invoke wp
+      const emptyPathEnv = { ...process.env, PATH: '/usr/bin:/bin' };
+      const dryRes = spawnSync('bash', [path.join(sbOut, 'setup.sh'), '--dry-run'], {
+        cwd: sbOut,
+        env: emptyPathEnv,
+        encoding: 'utf8',
+      });
+      assert.equal(dryRes.status, 0, dryRes.stderr);
+      assert.match(dryRes.stdout, /content\.wxr/);
+      assert.match(dryRes.stdout, /Dry run complete; nothing was changed/);
+
+      // 2. MCP wpai_export on publishing (categories + 4 articles + 3 non-admin editorial users)
+      const pubDir = path.resolve(__dirname, '../../../../blueprints/publishing');
+      const pubOut = path.join(tmpDir, 'pub-dist');
+      const mcpResp = (await handleMcpRequest({
+        jsonrpc: '2.0',
+        id: 42,
+        method: 'tools/call',
+        params: { name: 'wpai_export', arguments: { target: pubDir, out_dir: pubOut } },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      assert.equal(mcpResp.result.isError, false, mcpResp.result.content[0]?.text);
+      const pubExp = JSON.parse(mcpResp.result.content[0]!.text) as ExportResult;
+      assert.equal(pubExp.ok, true);
+      assert.equal(pubExp.complete, true);
+      assert.equal(pubExp.mode, 'materialized');
+      assert.equal(pubExp.materialized?.users_count, 3);
+
+      const pubState = JSON.parse(fs.readFileSync(path.join(pubOut, 'wpai-state.json'), 'utf8')) as MaterializedState;
+      const logins = pubState.users.map((u) => `${u.user_login}:${u.role}`).sort();
+      assert.deepEqual(logins, ['david_author:author', 'maya_editor:editor', 'priya_contributor:contributor']);
+      assert.doesNotMatch(JSON.stringify(pubState), /user_pass|administrator/);
+
+      // 3. Edge cases: writeFile + later runPHP modification, percent-encoded front-page slug,
+      //    modified hello-world metadata retention, and no duplicate wp post create replay in setup.sh
+      const edgeDir = path.join(tmpDir, 'edge-site');
+      const edgeOut = path.join(tmpDir, 'edge-dist');
+      fs.mkdirSync(edgeDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(edgeDir, 'blueprint.json'),
+        JSON.stringify({
+          $schema: 'https://playground.wordpress.net/blueprint-schema.json',
+          steps: [
+            { step: 'mkdir', path: '/wordpress/wp-content/uploads' },
+            { step: 'writeFile', path: '/wordpress/wp-content/uploads/brand.css', data: 'body { color: black; }' },
+            { step: 'wp-cli', command: "wp post create --post_type=post --post_status=publish --post_title='CLI Post'" },
+            {
+              step: 'runPHP',
+              code: "<?php require_once '/wordpress/wp-load.php'; file_put_contents('/wordpress/wp-content/uploads/brand.css', 'body { color: green; }'); $hw = get_page_by_path('hello-world', OBJECT, 'post'); if ($hw) { update_post_meta($hw->ID, 'wpai_keep_default', 'yes'); } $jp = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'ホーム', 'post_name' => '%e3%83%9b%e3%83%bc%e3%83%a0')); update_option('show_on_front', 'page'); update_option('page_on_front', $jp);",
+            },
+          ],
+        }),
+        'utf8'
+      );
+      const edgeExp = JSON.parse(
+        execFileSync(process.execPath, [cliEntry, 'export', edgeDir, '--out', edgeOut, '--json'], { encoding: 'utf8' })
+      ) as ExportResult;
+      assert.equal(edgeExp.ok, true, JSON.stringify(edgeExp.skipped_steps));
+      assert.equal(
+        fs.readFileSync(path.join(edgeOut, 'wp-content', 'uploads', 'brand.css'), 'utf8'),
+        'body { color: green; }',
+        'final Playground file contents must win over earlier literal writeFile'
+      );
+      assert.equal(edgeExp.materialized?.page_on_front_slug, '%e3%83%9b%e3%83%bc%e3%83%a0');
+      const edgeSetup = fs.readFileSync(path.join(edgeOut, 'setup.sh'), 'utf8');
+      assert.doesNotMatch(edgeSetup, /wp post create/, 'WXR-captured wp post create must not be replayed in setup.sh');
+      assert.match(edgeSetup, /%e3%83%9b%e3%83%bc%e3%83%a0/);
+      const edgeWxr = fs.readFileSync(path.join(edgeOut, 'content.wxr'), 'utf8');
+      assert.match(edgeWxr, /hello-world/, 'hello-world with modified metadata must be retained in WXR');
+      assert.match(edgeWxr, /CLI Post/, 'wp post create content must be present in WXR');
+
+      // 4. Both prefixed and unprefixed custom DB tables created by runPHP fail safe unless --allow-partial is passed
+      const customTblDir = path.join(tmpDir, 'custom-tbl-site');
+      const customTblOut = path.join(tmpDir, 'custom-tbl-dist');
+      fs.mkdirSync(customTblDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(customTblDir, 'blueprint.json'),
+        JSON.stringify({
+          $schema: 'https://playground.wordpress.net/blueprint-schema.json',
+          steps: [
+            {
+              step: 'runPHP',
+              code: "<?php require_once '/wordpress/wp-load.php'; global $wpdb; $wpdb->query('CREATE TABLE reporting_totals (id INT PRIMARY KEY)');",
+            },
+          ],
+        }),
+        'utf8'
+      );
+      const tblFail = spawnSync(
+        process.execPath,
+        [cliEntry, 'export', customTblDir, '--out', customTblOut, '--json'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+      );
+      assert.equal(tblFail.status, 1);
+      const tblFailJson = JSON.parse(tblFail.stdout) as ExportResult;
+      assert.equal(tblFailJson.ok, false);
+      assert.ok(tblFailJson.skipped_steps.some((s) => s.location === 'database' && /reporting_totals/.test(s.reason)));
+      assert.equal(fs.existsSync(customTblOut), false);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
 });
+
 
