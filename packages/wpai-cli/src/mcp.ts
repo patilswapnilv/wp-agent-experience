@@ -114,8 +114,10 @@ const MCP_TOOLS = [
           description: 'Directory containing blueprint.json or direct path to blueprint.json.',
         },
         timeout_ms: {
-          type: 'number',
-          description: 'Verification timeout in milliseconds (default 90000).',
+          type: 'integer',
+          minimum: 1,
+          maximum: 2147483647,
+          description: 'Verification timeout in milliseconds (1..2147483647, default 90000).',
         },
       },
       required: ['target'],
@@ -148,14 +150,35 @@ const MCP_TOOLS = [
             'Write the bundle even when some Blueprint operations cannot be translated. The result is marked complete: false and DEPLOY.md lists the manual steps. Defaults to false, which fails without writing files.',
         },
         timeout_ms: {
-          type: 'number',
-          description: 'Playground materialization timeout in milliseconds (default 90000).',
+          type: 'integer',
+          minimum: 1,
+          maximum: 2147483647,
+          description: 'Playground materialization timeout in milliseconds (1..2147483647, default 90000).',
         },
       },
       required: ['target', 'out_dir'],
     },
   },
 ] as const;
+
+const MAX_TIMER_MS = 2_147_483_647;
+
+function parseMcpTimeoutMs(raw: unknown, defaultMs: number): number {
+  if (raw === undefined) {
+    return defaultMs;
+  }
+  if (
+    typeof raw !== 'number' ||
+    !Number.isInteger(raw) ||
+    raw < 1 ||
+    raw > MAX_TIMER_MS
+  ) {
+    throw new Error(
+      `Invalid "timeout_ms" value (${String(raw)}). Expected an integer between 1 and ${MAX_TIMER_MS}.`
+    );
+  }
+  return raw;
+}
 
 const MCP_RESOURCES = [
   {
@@ -247,7 +270,7 @@ async function handleToolCall(
         if (!target) {
           throw new Error('Missing required string argument "target".');
         }
-        const timeoutMs = typeof args.timeout_ms === 'number' ? args.timeout_ms : 90000;
+        const timeoutMs = parseMcpTimeoutMs(args.timeout_ms, 90000);
         payload = await verifyBlueprint(target, { timeoutMs });
         break;
       }
@@ -258,11 +281,20 @@ async function handleToolCall(
         if (!target || !outDir) {
           throw new Error('Missing required string arguments "target" and "out_dir".');
         }
-        const rawMode = typeof args.mode === 'string' ? args.mode : 'auto';
+        let rawMode: string;
+        if (args.mode === undefined) {
+          rawMode = 'auto';
+        } else if (typeof args.mode === 'string') {
+          rawMode = args.mode;
+        } else {
+          throw new Error(
+            `Invalid "mode" argument (${String(args.mode)}). Expected one of: auto, materialized, static.`
+          );
+        }
         if (rawMode !== 'auto' && rawMode !== 'materialized' && rawMode !== 'static') {
           throw new Error(`Invalid mode "${rawMode}". Expected one of: auto, materialized, static.`);
         }
-        const timeoutMs = typeof args.timeout_ms === 'number' ? args.timeout_ms : 90000;
+        const timeoutMs = parseMcpTimeoutMs(args.timeout_ms, 90000);
         const exportResult = await exportProjectForProduction({
           target,
           outDir,

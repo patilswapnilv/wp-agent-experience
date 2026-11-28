@@ -69,29 +69,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $spec = array();
+$spec_load_error = null;
 if ( isset( $wpai_inline_spec_b64 ) && is_string( $wpai_inline_spec_b64 ) && $wpai_inline_spec_b64 !== '' ) {
-    $decoded = json_decode( (string) base64_decode( $wpai_inline_spec_b64 ), true );
+    $raw_b64 = base64_decode( $wpai_inline_spec_b64, true );
+    $decoded = is_string( $raw_b64 ) ? json_decode( $raw_b64, true ) : null;
     if ( is_array( $decoded ) ) {
         $spec = $decoded;
+    } else {
+        $spec_load_error = 'Inline verification spec could not be decoded as a JSON object';
     }
-} elseif ( getenv( 'WPAI_VERIFY_SPEC_B64' ) ) {
-    $decoded = json_decode( (string) base64_decode( (string) getenv( 'WPAI_VERIFY_SPEC_B64' ) ), true );
+} elseif ( getenv( 'WPAI_VERIFY_SPEC_B64' ) !== false && (string) getenv( 'WPAI_VERIFY_SPEC_B64' ) !== '' ) {
+    $raw_b64 = base64_decode( (string) getenv( 'WPAI_VERIFY_SPEC_B64' ), true );
+    $decoded = is_string( $raw_b64 ) ? json_decode( $raw_b64, true ) : null;
     if ( is_array( $decoded ) ) {
         $spec = $decoded;
+    } else {
+        $spec_load_error = 'WPAI_VERIFY_SPEC_B64 could not be decoded as a JSON object';
     }
 } else {
     $spec_file = '';
     if ( isset( $args ) && is_array( $args ) && isset( $args[0] ) && is_string( $args[0] ) ) {
         $spec_file = $args[0];
-    } elseif ( getenv( 'WPAI_VERIFY_SPEC_PATH' ) ) {
+    } elseif ( getenv( 'WPAI_VERIFY_SPEC_PATH' ) !== false && (string) getenv( 'WPAI_VERIFY_SPEC_PATH' ) !== '' ) {
         $spec_file = (string) getenv( 'WPAI_VERIFY_SPEC_PATH' );
     } elseif ( isset( $argv ) && is_array( $argv ) && isset( $argv[1] ) && is_string( $argv[1] ) ) {
         $spec_file = $argv[1];
     }
-    if ( $spec_file !== '' && file_exists( $spec_file ) ) {
-        $decoded = json_decode( (string) file_get_contents( $spec_file ), true );
-        if ( is_array( $decoded ) ) {
-            $spec = $decoded;
+    if ( $spec_file !== '' ) {
+        if ( ! is_file( $spec_file ) || ! is_readable( $spec_file ) ) {
+            $spec_load_error = "Verification checks file '{$spec_file}' is missing or unreadable";
+        } else {
+            $raw_spec = @file_get_contents( $spec_file );
+            $decoded  = is_string( $raw_spec ) ? json_decode( $raw_spec, true ) : null;
+            if ( is_array( $decoded ) ) {
+                $spec = $decoded;
+            } else {
+                $spec_load_error = "Verification checks file '{$spec_file}' contains invalid JSON";
+            }
         }
     }
 }
@@ -104,6 +118,10 @@ $add_check = function ( $name, $passed, $detail ) use ( &$checks ) {
         'detail' => (string) $detail,
     );
 };
+
+if ( $spec_load_error !== null ) {
+    $add_check( 'verify_spec_loaded', false, $spec_load_error );
+}
 
 $wp_loaded = defined( 'ABSPATH' ) && function_exists( 'get_bloginfo' );
 $wp_version = $wp_loaded ? (string) get_bloginfo( 'version' ) : null;
@@ -316,15 +334,28 @@ if ( $wp_loaded ) {
         }
     }
 
-    // required_posts_min (numeric post count or post_type => min map; fails closed on invalid shapes)
-    if ( isset( $spec['required_posts_min'] ) ) {
-        if ( is_numeric( $spec['required_posts_min'] ) ) {
-            $min = (int) $spec['required_posts_min'];
-            $ok_posts = $counts['posts'] >= $min;
+    $parse_nonneg_int = static function ( $val ): ?int {
+        if ( is_int( $val ) ) {
+            return $val >= 0 ? $val : null;
+        }
+        if ( is_float( $val ) ) {
+            return ( is_finite( $val ) && floor( $val ) === $val && $val >= 0 ) ? (int) $val : null;
+        }
+        if ( is_string( $val ) && preg_match( '/^\d+$/', $val ) === 1 ) {
+            return (int) $val;
+        }
+        return null;
+    };
+
+    // required_posts_min (non-negative integer post count or post_type => min map; fails closed on invalid shapes)
+    if ( array_key_exists( 'required_posts_min', $spec ) ) {
+        $parsed_min = $parse_nonneg_int( $spec['required_posts_min'] );
+        if ( $parsed_min !== null ) {
+            $ok_posts = $counts['posts'] >= $parsed_min;
             $add_check(
                 'required_posts_min',
                 $ok_posts,
-                "Published posts: {$counts['posts']} (minimum required: {$min})"
+                "Published posts: {$counts['posts']} (minimum required: {$parsed_min})"
             );
         } elseif ( is_array( $spec['required_posts_min'] ) ) {
             if ( empty( $spec['required_posts_min'] ) ) {
@@ -335,16 +366,16 @@ if ( $wp_loaded ) {
                 );
             }
             foreach ( $spec['required_posts_min'] as $pt_key => $pt_min ) {
-                if ( ! is_string( $pt_key ) || $pt_key === '' || ! is_numeric( $pt_min ) ) {
+                $parsed_pt_min = $parse_nonneg_int( $pt_min );
+                if ( ! is_string( $pt_key ) || $pt_key === '' || $parsed_pt_min === null ) {
                     $label = is_string( $pt_key ) && $pt_key !== '' ? $pt_key : (string) $pt_key;
                     $add_check(
                         "required_posts_min:{$label}",
                         false,
-                        "Invalid required_posts_min entry for '{$label}' (expected post_type => numeric minimum)"
+                        "Invalid required_posts_min entry for '{$label}' (expected post_type => non-negative integer minimum)"
                     );
                     continue;
                 }
-                $min_pt = (int) $pt_min;
                 if ( isset( $counts['post_types'][ $pt_key ] ) ) {
                     $actual_pt = (int) $counts['post_types'][ $pt_key ];
                 } elseif ( post_type_exists( $pt_key ) ) {
@@ -353,18 +384,18 @@ if ( $wp_loaded ) {
                 } else {
                     $actual_pt = 0;
                 }
-                $ok_pt = $actual_pt >= $min_pt;
+                $ok_pt = $actual_pt >= $parsed_pt_min;
                 $add_check(
                     "required_posts_min:{$pt_key}",
                     $ok_pt,
-                    "Published '{$pt_key}': {$actual_pt} (minimum required: {$min_pt})"
+                    "Published '{$pt_key}': {$actual_pt} (minimum required: {$parsed_pt_min})"
                 );
             }
         } else {
             $add_check(
                 'required_posts_min',
                 false,
-                'Invalid required_posts_min value (expected number or post_type => count object)'
+                'Invalid required_posts_min value (expected non-negative integer or post_type => count object)'
             );
         }
     }
@@ -404,14 +435,22 @@ if ( $wp_loaded ) {
     }
 
     // required_users_min
-    if ( isset( $spec['required_users_min'] ) && is_numeric( $spec['required_users_min'] ) ) {
-        $min_u = (int) $spec['required_users_min'];
-        $ok_u = $counts['users'] >= $min_u;
-        $add_check(
-            'required_users_min',
-            $ok_u,
-            "Total users: {$counts['users']} (minimum required: {$min_u})"
-        );
+    if ( array_key_exists( 'required_users_min', $spec ) ) {
+        $min_u = $parse_nonneg_int( $spec['required_users_min'] );
+        if ( $min_u !== null ) {
+            $ok_u = $counts['users'] >= $min_u;
+            $add_check(
+                'required_users_min',
+                $ok_u,
+                "Total users: {$counts['users']} (minimum required: {$min_u})"
+            );
+        } else {
+            $add_check(
+                'required_users_min',
+                false,
+                'Invalid required_users_min value (expected non-negative integer)'
+            );
+        }
     }
 
     // required_options

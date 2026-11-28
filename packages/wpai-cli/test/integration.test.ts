@@ -127,10 +127,14 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       assert.equal(byName.get('required_ability:wpai/get-business-info')?.passed, false);
       assert.equal(byName.get('required_mu_plugin:wpai-business.php')?.passed, false);
 
-      // Scalar numeric required_posts_min (used by publishing) must also fail when unmet
+      // Scalar numeric required_posts_min (used by publishing), explicit null, and fractional values must also fail
       const publishingDir = path.resolve(__dirname, '../../../../blueprints/publishing');
       const scalarChecksPath = path.join(tmpDir, 'scalar-verify.json');
-      fs.writeFileSync(scalarChecksPath, JSON.stringify({ required_posts_min: 99 }), 'utf8');
+      fs.writeFileSync(
+        scalarChecksPath,
+        JSON.stringify({ required_posts_min: null, required_users_min: 1.5 }),
+        'utf8'
+      );
       const scalarRes = spawnSync(
         process.execPath,
         [cliEntry, 'verify', publishingDir, '--checks', scalarChecksPath, '--timeout', '90000', '--json'],
@@ -141,6 +145,7 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       assert.equal(scalarReport.ok, false);
       const scalarByName = new Map(scalarReport.checks.map((c) => [c.name, c]));
       assert.equal(scalarByName.get('required_posts_min')?.passed, false);
+      assert.equal(scalarByName.get('required_users_min')?.passed, false);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -211,7 +216,45 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       assert.deepEqual(logins, ['david_author:author', 'maya_editor:editor', 'priya_contributor:contributor']);
       assert.doesNotMatch(JSON.stringify(pubState), /user_pass|administrator/);
 
-      // 3. Custom non-core DB tables created by runPHP fail safe unless --allow-partial is passed
+      // 3. Edge cases: writeFile + later runPHP modification, percent-encoded front-page slug,
+      //    modified hello-world metadata retention, and no duplicate wp post create replay in setup.sh
+      const edgeDir = path.join(tmpDir, 'edge-site');
+      const edgeOut = path.join(tmpDir, 'edge-dist');
+      fs.mkdirSync(edgeDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(edgeDir, 'blueprint.json'),
+        JSON.stringify({
+          $schema: 'https://playground.wordpress.net/blueprint-schema.json',
+          steps: [
+            { step: 'mkdir', path: '/wordpress/wp-content/uploads' },
+            { step: 'writeFile', path: '/wordpress/wp-content/uploads/brand.css', data: 'body { color: black; }' },
+            { step: 'wp-cli', command: "wp post create --post_type=post --post_status=publish --post_title='CLI Post'" },
+            {
+              step: 'runPHP',
+              code: "<?php require_once '/wordpress/wp-load.php'; file_put_contents('/wordpress/wp-content/uploads/brand.css', 'body { color: green; }'); $hw = get_page_by_path('hello-world', OBJECT, 'post'); if ($hw) { update_post_meta($hw->ID, 'wpai_keep_default', 'yes'); } $jp = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'ホーム', 'post_name' => '%e3%83%9b%e3%83%bc%e3%83%a0')); update_option('show_on_front', 'page'); update_option('page_on_front', $jp);",
+            },
+          ],
+        }),
+        'utf8'
+      );
+      const edgeExp = JSON.parse(
+        execFileSync(process.execPath, [cliEntry, 'export', edgeDir, '--out', edgeOut, '--json'], { encoding: 'utf8' })
+      ) as ExportResult;
+      assert.equal(edgeExp.ok, true, JSON.stringify(edgeExp.skipped_steps));
+      assert.equal(
+        fs.readFileSync(path.join(edgeOut, 'wp-content', 'uploads', 'brand.css'), 'utf8'),
+        'body { color: green; }',
+        'final Playground file contents must win over earlier literal writeFile'
+      );
+      assert.equal(edgeExp.materialized?.page_on_front_slug, '%e3%83%9b%e3%83%bc%e3%83%a0');
+      const edgeSetup = fs.readFileSync(path.join(edgeOut, 'setup.sh'), 'utf8');
+      assert.doesNotMatch(edgeSetup, /wp post create/, 'WXR-captured wp post create must not be replayed in setup.sh');
+      assert.match(edgeSetup, /%e3%83%9b%e3%83%bc%e3%83%a0/);
+      const edgeWxr = fs.readFileSync(path.join(edgeOut, 'content.wxr'), 'utf8');
+      assert.match(edgeWxr, /hello-world/, 'hello-world with modified metadata must be retained in WXR');
+      assert.match(edgeWxr, /CLI Post/, 'wp post create content must be present in WXR');
+
+      // 4. Both prefixed and unprefixed custom DB tables created by runPHP fail safe unless --allow-partial is passed
       const customTblDir = path.join(tmpDir, 'custom-tbl-site');
       const customTblOut = path.join(tmpDir, 'custom-tbl-dist');
       fs.mkdirSync(customTblDir, { recursive: true });
@@ -222,7 +265,7 @@ describe('wpai live WordPress Playground integration smoke test', () => {
           steps: [
             {
               step: 'runPHP',
-              code: "<?php require_once '/wordpress/wp-load.php'; global $wpdb; $wpdb->query(\"CREATE TABLE {$wpdb->prefix}custom_ledger (id INT PRIMARY KEY)\");",
+              code: "<?php require_once '/wordpress/wp-load.php'; global $wpdb; $wpdb->query('CREATE TABLE reporting_totals (id INT PRIMARY KEY)');",
             },
           ],
         }),
@@ -236,7 +279,7 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       assert.equal(tblFail.status, 1);
       const tblFailJson = JSON.parse(tblFail.stdout) as ExportResult;
       assert.equal(tblFailJson.ok, false);
-      assert.ok(tblFailJson.skipped_steps.some((s) => s.location === 'database' && /custom_ledger/.test(s.reason)));
+      assert.ok(tblFailJson.skipped_steps.some((s) => s.location === 'database' && /reporting_totals/.test(s.reason)));
       assert.equal(fs.existsSync(customTblOut), false);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });

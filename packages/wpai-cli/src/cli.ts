@@ -83,6 +83,33 @@ function getBoolFlag(
   return flags[name] === true || flags[name] === 'true';
 }
 
+const MAX_TIMER_MS = 2_147_483_647;
+
+function parseTimeoutFlag(
+  flags: Record<string, string | boolean>,
+  defaultMs: number
+): { ok: true; value: number } | { ok: false; error: string } {
+  if (!Object.hasOwn(flags, 'timeout')) {
+    return { ok: true, value: defaultMs };
+  }
+  const raw = flags.timeout;
+  if (typeof raw !== 'string' || !/^[1-9]\d*$/.test(raw)) {
+    const shown = typeof raw === 'string' ? raw : '';
+    return {
+      ok: false,
+      error: `Invalid --timeout value "${shown}". Expected an integer between 1 and ${MAX_TIMER_MS} milliseconds.`,
+    };
+  }
+  const parsed = Number(raw);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > MAX_TIMER_MS) {
+    return {
+      ok: false,
+      error: `Invalid --timeout value "${raw}". Expected an integer between 1 and ${MAX_TIMER_MS} milliseconds.`,
+    };
+  }
+  return { ok: true, value: parsed };
+}
+
 function printHelp(): void {
   console.log(`wpai v${VERSION} — WordPress Agent Experience CLI (wraps @wp-playground/cli@3.1.66)
 
@@ -248,17 +275,16 @@ async function main(): Promise<number> {
           return 1;
         }
 
-        const timeoutStr = getStringFlag(flags, 'timeout');
-        const timeoutMs = timeoutStr ? Number.parseInt(timeoutStr, 10) : 90000;
-        if (timeoutStr && (Number.isNaN(timeoutMs) || timeoutMs <= 0)) {
-          const msg = `Invalid --timeout value "${timeoutStr}". Must be positive milliseconds.`;
+        const parsedTimeout = parseTimeoutFlag(flags, 90000);
+        if (!parsedTimeout.ok) {
           if (asJson) {
-            console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+            console.log(JSON.stringify({ ok: false, error: parsedTimeout.error }, null, 2));
           } else {
-            console.error(`Error: ${msg}`);
+            console.error(`Error: ${parsedTimeout.error}`);
           }
           return 1;
         }
+        const timeoutMs = parsedTimeout.value;
 
         const report = await verifyBlueprint(target, {
           checksPath: getStringFlag(flags, 'checks'),
@@ -395,17 +421,16 @@ async function main(): Promise<number> {
           return 1;
         }
 
-        const timeoutStr = getStringFlag(flags, 'timeout');
-        const timeoutMs = timeoutStr ? Number.parseInt(timeoutStr, 10) : 60000;
-        if (timeoutStr && (Number.isNaN(timeoutMs) || timeoutMs <= 0)) {
-          const msg = `Invalid --timeout value "${timeoutStr}". Must be positive milliseconds.`;
+        const parsedTimeout = parseTimeoutFlag(flags, 60000);
+        if (!parsedTimeout.ok) {
           if (asJson) {
-            console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+            console.log(JSON.stringify({ ok: false, error: parsedTimeout.error }, null, 2));
           } else {
-            console.error(`Error: ${msg}`);
+            console.error(`Error: ${parsedTimeout.error}`);
           }
           return 1;
         }
+        const timeoutMs = parsedTimeout.value;
 
         const report = await verifyTarget({
           wpPath,
@@ -435,7 +460,20 @@ async function main(): Promise<number> {
         const target = positionals[0] ?? '.';
         const outDir = getStringFlag(flags, 'out') ?? './dist-wp';
         const allowPartial = getBoolFlag(flags, 'allow-partial');
-        const rawMode = getStringFlag(flags, 'mode') ?? 'auto';
+        let rawMode: string;
+        if (!Object.hasOwn(flags, 'mode')) {
+          rawMode = 'auto';
+        } else if (typeof flags.mode === 'string' && flags.mode !== '') {
+          rawMode = flags.mode;
+        } else {
+          const msg = 'Invalid --mode value "". Expected one of: auto, materialized, static.';
+          if (asJson) {
+            console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+          } else {
+            console.error(`Error: ${msg}`);
+          }
+          return 1;
+        }
         if (rawMode !== 'auto' && rawMode !== 'materialized' && rawMode !== 'static') {
           const msg = `Invalid --mode value "${rawMode}". Expected one of: auto, materialized, static.`;
           if (asJson) {
@@ -446,17 +484,16 @@ async function main(): Promise<number> {
           return 1;
         }
 
-        const timeoutStr = getStringFlag(flags, 'timeout');
-        const timeoutMs = timeoutStr ? Number.parseInt(timeoutStr, 10) : 90000;
-        if (timeoutStr && (Number.isNaN(timeoutMs) || timeoutMs <= 0)) {
-          const msg = `Invalid --timeout value "${timeoutStr}". Must be positive milliseconds.`;
+        const parsedTimeout = parseTimeoutFlag(flags, 90000);
+        if (!parsedTimeout.ok) {
           if (asJson) {
-            console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+            console.log(JSON.stringify({ ok: false, error: parsedTimeout.error }, null, 2));
           } else {
-            console.error(`Error: ${msg}`);
+            console.error(`Error: ${parsedTimeout.error}`);
           }
           return 1;
         }
+        const timeoutMs = parsedTimeout.value;
 
         const result = await exportProjectForProduction({
           target,

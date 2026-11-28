@@ -41,18 +41,127 @@ if ( file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
     require_once ABSPATH . 'wp-admin/includes/plugin.php';
 }
 
-$pre = array(
-    'files'             => array(),
-    'posts'             => array(),
-    'options'           => array(),
-    'active_stylesheet' => '',
-);
-if ( file_exists( $presnapshot_path ) ) {
-    $decoded_pre = json_decode( (string) file_get_contents( $presnapshot_path ), true );
-    if ( is_array( $decoded_pre ) ) {
-        $pre = array_merge( $pre, $decoded_pre );
-    }
+$write_failure_and_exit = static function ( string $message ) use ( &$result_path, &$completed ): void {
+    $payload = array(
+        'ok'            => false,
+        'wxr_bytes'     => 0,
+        'copied_files'  => array(),
+        'symlinks'      => array(),
+        'custom_tables' => array(),
+        'error'         => $message,
+    );
+    @file_put_contents(
+        $result_path,
+        json_encode( $payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n"
+    );
+    $completed = true;
+};
+
+if ( ! is_file( $presnapshot_path ) || ! is_readable( $presnapshot_path ) ) {
+    $write_failure_and_exit( 'Missing or unreadable pre-snapshot baseline at ' . $presnapshot_path );
+    return;
 }
+$raw_pre_json = @file_get_contents( $presnapshot_path );
+$decoded_pre  = is_string( $raw_pre_json ) ? json_decode( $raw_pre_json, true ) : null;
+if (
+    ! is_array( $decoded_pre ) ||
+    ! array_key_exists( 'files', $decoded_pre ) || ! is_array( $decoded_pre['files'] ) ||
+    ! array_key_exists( 'posts', $decoded_pre ) || ! is_array( $decoded_pre['posts'] ) ||
+    ! array_key_exists( 'options', $decoded_pre ) || ! is_array( $decoded_pre['options'] )
+) {
+    $write_failure_and_exit( 'Invalid or corrupted pre-snapshot baseline JSON at ' . $presnapshot_path );
+    return;
+}
+
+$pre = array_merge(
+    array(
+        'files'             => array(),
+        'posts'             => array(),
+        'options'           => array(),
+        'tables'            => array(),
+        'active_stylesheet' => '',
+    ),
+    $decoded_pre
+);
+
+$wpai_fingerprint_post = static function ( $p ): ?string {
+    if ( ! ( $p instanceof WP_Post ) ) {
+        return null;
+    }
+    $pid = (int) $p->ID;
+    $taxonomies = get_object_taxonomies( (string) $p->post_type, 'names' );
+    $term_sigs = array();
+    if ( is_array( $taxonomies ) && ! empty( $taxonomies ) ) {
+        $terms = wp_get_object_terms( $pid, array_values( $taxonomies ), array( 'fields' => 'all' ) );
+        if ( is_wp_error( $terms ) || ! is_array( $terms ) ) {
+            return null;
+        }
+        foreach ( $terms as $t ) {
+            if ( is_object( $t ) && isset( $t->taxonomy, $t->slug ) ) {
+                $term_sigs[] = (string) $t->taxonomy . ':' . (string) $t->slug . ':' . (string) ( $t->name ?? '' );
+            }
+        }
+        sort( $term_sigs, SORT_STRING );
+    }
+
+    $raw_meta = get_post_meta( $pid );
+    if ( ! is_array( $raw_meta ) ) {
+        return null;
+    }
+    ksort( $raw_meta, SORT_STRING );
+    $meta_norm = array();
+    foreach ( $raw_meta as $m_key => $m_vals ) {
+        $meta_norm[ (string) $m_key ] = is_array( $m_vals )
+            ? array_values( array_map( 'strval', $m_vals ) )
+            : array( (string) $m_vals );
+    }
+
+    $comments = get_comments( array(
+        'post_id' => $pid,
+        'status'  => 'all',
+        'orderby' => 'comment_ID',
+        'order'   => 'ASC',
+    ) );
+    if ( ! is_array( $comments ) ) {
+        return null;
+    }
+    $comment_sigs = array();
+    foreach ( $comments as $c ) {
+        if ( is_object( $c ) ) {
+            $comment_sigs[] = array(
+                (string) ( $c->comment_author ?? '' ),
+                (string) ( $c->comment_author_email ?? '' ),
+                (string) ( $c->comment_content ?? '' ),
+                (string) ( $c->comment_approved ?? '' ),
+                (string) ( $c->comment_type ?? '' ),
+            );
+        }
+    }
+
+    $payload = json_encode( array(
+        'core'     => array(
+            (string) $p->post_type,
+            (string) $p->post_status,
+            (string) $p->post_name,
+            (string) $p->post_title,
+            (string) $p->post_content,
+            (string) $p->post_excerpt,
+            (int) $p->post_parent,
+            (int) $p->menu_order,
+            (string) $p->post_author,
+            (string) $p->comment_status,
+            (string) $p->ping_status,
+            (string) $p->post_password,
+            (string) $p->post_date_gmt,
+            function_exists( 'is_sticky' ) && is_sticky( $pid ) ? 1 : 0,
+        ),
+        'terms'    => $term_sigs,
+        'meta'     => $meta_norm,
+        'comments' => $comment_sigs,
+    ), JSON_UNESCAPED_SLASHES );
+
+    return is_string( $payload ) ? hash( 'sha256', $payload ) : null;
+};
 
 $show_on_front = (string) get_option( 'show_on_front', 'posts' );
 $front_id      = (int) get_option( 'page_on_front', 0 );
@@ -60,11 +169,12 @@ $posts_id      = (int) get_option( 'page_for_posts', 0 );
 
 // Remove untouched default WordPress install boilerplate (e.g. "Hello world!", "Sample Page",
 // "Privacy Policy") so `content.wxr` only exports content created or modified by the Blueprint.
+// Retains any post whose fields, taxonomy assignments, postmeta, or comments changed or could not be fingerprinted.
 $default_boilerplate_slugs = array( 'hello-world', 'sample-page', 'privacy-policy' );
 if ( is_array( $pre['posts'] ) ) {
     foreach ( $pre['posts'] as $pid_str => $info ) {
         $pid = (int) $pid_str;
-        if ( $pid <= 0 || $pid === $front_id || $pid === $posts_id ) {
+        if ( $pid <= 0 || $pid === $front_id || $pid === $posts_id || ! is_array( $info ) ) {
             continue;
         }
         $p = get_post( $pid );
@@ -75,14 +185,13 @@ if ( is_array( $pre['posts'] ) ) {
         if ( ! in_array( $slug, $default_boilerplate_slugs, true ) ) {
             continue;
         }
-        $cur_hash = sha1(
-            (string) $p->post_type . '|' .
-            (string) $p->post_status . '|' .
-            (string) $p->post_name . '|' .
-            (string) $p->post_title . '|' .
-            (string) $p->post_content
-        );
-        if ( isset( $info['hash'] ) && $info['hash'] === $cur_hash ) {
+        $cur_hash = $wpai_fingerprint_post( $p );
+        if (
+            is_string( $cur_hash ) &&
+            isset( $info['hash'] ) &&
+            is_string( $info['hash'] ) &&
+            $info['hash'] === $cur_hash
+        ) {
             wp_delete_post( $pid, true );
         }
     }
@@ -92,7 +201,10 @@ if ( is_array( $pre['posts'] ) ) {
 ob_start();
 export_wp();
 $wxr = (string) ob_get_clean();
-file_put_contents( $out_dir . '/content.wxr', $wxr );
+if ( @file_put_contents( $out_dir . '/content.wxr', $wxr ) === false ) {
+    $write_failure_and_exit( 'Failed to write content.wxr to ' . $out_dir );
+    return;
+}
 
 // Resolve front-page and posts-page references by published page slug (survives ID remapping on import)
 $page_on_front_slug  = null;
@@ -229,7 +341,7 @@ foreach ( $att_posts as $att ) {
     );
 }
 
-// Detect custom non-core DB tables created by runPHP or plugins
+// Detect custom non-core DB tables created by runPHP or plugins (both prefixed and unprefixed)
 $core_tables = array(
     'commentmeta',
     'comments',
@@ -243,10 +355,21 @@ $core_tables = array(
     'terms',
     'usermeta',
     'users',
+    'blogs',
+    'blogmeta',
+    'signups',
+    'site',
+    'sitemeta',
+    'registration_log',
 );
+$pre_tables    = is_array( $pre['tables'] ) ? array_map( 'strval', $pre['tables'] ) : array();
 $custom_tables = array();
 if ( isset( $wpdb ) && is_object( $wpdb ) ) {
     $prefix = (string) $wpdb->prefix;
+    $prefixed_core = array();
+    foreach ( $core_tables as $ct ) {
+        $prefixed_core[] = $prefix . $ct;
+    }
     $sqlite_tables = @$wpdb->get_col( "SELECT name FROM sqlite_master WHERE type='table'" );
     $table_names = is_array( $sqlite_tables ) && ! empty( $sqlite_tables )
         ? $sqlite_tables
@@ -257,11 +380,12 @@ if ( isset( $wpdb ) && is_object( $wpdb ) ) {
             if ( str_starts_with( $tbl_str, '_wp_sqlite' ) || $tbl_str === 'sqlite_sequence' ) {
                 continue;
             }
-            if ( $prefix !== '' && str_starts_with( $tbl_str, $prefix ) ) {
-                $bare = substr( $tbl_str, strlen( $prefix ) );
-                if ( ! in_array( $bare, $core_tables, true ) ) {
-                    $custom_tables[] = $tbl_str;
-                }
+            if ( in_array( $tbl_str, $prefixed_core, true ) ) {
+                continue;
+            }
+            // Flag any table created during Blueprint execution (regardless of prefix) or any non-core prefixed table
+            if ( ! in_array( $tbl_str, $pre_tables, true ) || ( $prefix !== '' && str_starts_with( $tbl_str, $prefix ) ) ) {
+                $custom_tables[] = $tbl_str;
             }
         }
     }
@@ -270,6 +394,7 @@ if ( isset( $wpdb ) && is_object( $wpdb ) ) {
 // Copy newly created or modified files from /wordpress/wp-content/ into /wpai-out/wp-content/
 $pre_files    = is_array( $pre['files'] ) ? $pre['files'] : array();
 $copied_files = array();
+$copy_errors  = array();
 $symlinks     = array();
 $wp_content   = '/wordpress/wp-content';
 $dst_root     = $out_dir . '/wp-content';
@@ -277,12 +402,14 @@ $dst_root     = $out_dir . '/wp-content';
 $copy_diff = static function ( string $dir, string $rel_dir ) use (
     &$copy_diff,
     &$copied_files,
+    &$copy_errors,
     &$symlinks,
     $pre_files,
     $dst_root
 ): void {
     $entries = @scandir( $dir );
     if ( ! is_array( $entries ) ) {
+        $copy_errors[] = $rel_dir === '' ? 'wp-content' : ( 'wp-content/' . $rel_dir );
         return;
     }
     foreach ( $entries as $entry ) {
@@ -298,7 +425,8 @@ $copy_diff = static function ( string $dir, string $rel_dir ) use (
             $rel === 'object-cache.php' ||
             $rel === 'advanced-cache.php' ||
             str_starts_with( $rel, 'mu-plugins/0-' ) ||
-            str_starts_with( $rel, 'plugins/sqlite-database-integration' )
+            $rel === 'plugins/sqlite-database-integration' ||
+            str_starts_with( $rel, 'plugins/sqlite-database-integration/' )
         ) {
             continue;
         }
@@ -311,16 +439,23 @@ $copy_diff = static function ( string $dir, string $rel_dir ) use (
             $copy_diff( $full, $rel );
         } elseif ( is_file( $full ) ) {
             $hash = @hash_file( 'sha256', $full );
+            if ( ! is_string( $hash ) ) {
+                $copy_errors[] = 'wp-content/' . $rel;
+                continue;
+            }
             if ( isset( $pre_files[ $rel ] ) && $pre_files[ $rel ] === $hash ) {
                 continue;
             }
             $target = $dst_root . '/' . $rel;
             $parent = dirname( $target );
-            if ( ! is_dir( $parent ) ) {
-                mkdir( $parent, 0775, true );
+            if ( ! is_dir( $parent ) && ! @mkdir( $parent, 0775, true ) && ! is_dir( $parent ) ) {
+                $copy_errors[] = 'wp-content/' . $rel;
+                continue;
             }
-            if ( copy( $full, $target ) ) {
+            if ( @copy( $full, $target ) ) {
                 $copied_files[] = $rel;
+            } else {
+                $copy_errors[] = 'wp-content/' . $rel;
             }
         }
     }
@@ -328,6 +463,13 @@ $copy_diff = static function ( string $dir, string $rel_dir ) use (
 
 if ( is_dir( $wp_content ) ) {
     $copy_diff( $wp_content, '' );
+}
+
+if ( ! empty( $copy_errors ) ) {
+    $write_failure_and_exit(
+        'Failed to copy materialized file(s) from Playground: ' . implode( ', ', $copy_errors )
+    );
+    return;
 }
 
 $theme       = wp_get_theme();
@@ -364,10 +506,11 @@ $state = array(
     'custom_tables'       => $custom_tables,
 );
 
-file_put_contents(
-    $out_dir . '/wpai-state.json',
-    json_encode( $state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n"
-);
+$encoded_state = json_encode( $state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+if ( ! is_string( $encoded_state ) || @file_put_contents( $out_dir . '/wpai-state.json', $encoded_state . "\n" ) === false ) {
+    $write_failure_and_exit( 'Failed to write wpai-state.json to ' . $out_dir );
+    return;
+}
 
 $php_err   = error_get_last();
 $fatal_msk = E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR;
