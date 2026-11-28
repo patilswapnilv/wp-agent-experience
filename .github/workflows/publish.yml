@@ -79,11 +79,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Node.js 24 for npm registry
+      - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
           node-version: '24' # Includes npm >= 11.5.1 required for npm OIDC Trusted Publishing
-          registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false # Mitigate cache-poisoning exposure of OIDC/NPM credentials
 
       - name: Install dependencies
@@ -99,6 +98,7 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref }}
         run: |
+          echo "Using npm $(npm --version) on Node $(node --version)"
           if [ "$IS_DRY_RUN" = "true" ]; then
             echo "Running dry-run publish check..."
             npm publish --workspace=packages/wpai-cli --dry-run --access public
@@ -111,8 +111,15 @@ jobs:
           if [ -n "${NPM_TOKEN:-}" ]; then
             echo "Authenticating with NPM_TOKEN secret..."
             export NODE_AUTH_TOKEN="$NPM_TOKEN"
+            umask 077
+            printf '//registry.npmjs.org/:_authToken=%s\n' '${NODE_AUTH_TOKEN}' >> "$HOME/.npmrc"
           else
             echo "No NPM_TOKEN secret set; using npm Trusted Publishing (OIDC)..."
             unset NODE_AUTH_TOKEN
+            for rc in "${NPM_CONFIG_USERCONFIG:-}" "$HOME/.npmrc"; do
+              if [ -n "$rc" ] && [ -f "$rc" ]; then
+                sed -i '/_authToken/d' "$rc"
+              fi
+            done
           fi
           npm publish --workspace=packages/wpai-cli --provenance --access public
