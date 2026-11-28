@@ -15,6 +15,7 @@ import {
   loadPreset,
   loadRegistry,
   PRESET_NAMES,
+  publishStagedBundle,
   sanitizeWpCliCommand,
   scanSecretTokens,
   validateBlueprintFile,
@@ -978,6 +979,116 @@ describe('wpai export (production handoff bridge)', () => {
     } finally {
       fs.rmSync(srcDir, { recursive: true, force: true });
       fs.rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+
+  it('excludes local SQLite/Playground runtime drop-ins and blocks explicit writeFile to db.php', () => {
+    const srcDir = tmp('wpai-exp-dropin-src-');
+    const outDir = tmp('wpai-exp-dropin-out-');
+    try {
+      writeBlueprint(srcDir, {
+        steps: [{ step: 'setSiteOptions', options: { blogname: 'Clean MariaDB Site' } }],
+      });
+      const wpContent = path.join(srcDir, 'wp-content');
+      fs.mkdirSync(path.join(wpContent, 'database'), { recursive: true });
+      fs.mkdirSync(path.join(wpContent, 'plugins', 'sqlite-database-integration'), { recursive: true });
+      fs.mkdirSync(path.join(wpContent, 'mu-plugins'), { recursive: true });
+      fs.writeFileSync(path.join(wpContent, 'db.php'), '<?php // Playground SQLite drop-in');
+      fs.writeFileSync(path.join(wpContent, 'object-cache.php'), '<?php // cache drop-in');
+      fs.writeFileSync(path.join(wpContent, 'database', 'db.copy'), 'sqlite');
+      fs.writeFileSync(path.join(wpContent, 'plugins', 'sqlite-database-integration', 'load.php'), '<?php');
+      fs.writeFileSync(path.join(wpContent, 'mu-plugins', '0-sqlite.php'), '<?php');
+      fs.writeFileSync(path.join(wpContent, 'mu-plugins', 'site-helper.php'), '<?php // keep me');
+
+      const res = exportForProduction({ target: srcDir, outDir });
+      assert.equal(res.ok, true);
+      assert.equal(res.complete, true);
+      assert.deepEqual(res.wp_content_files, [path.join('wp-content', 'mu-plugins', 'site-helper.php')]);
+      assert.equal(fs.existsSync(path.join(outDir, 'wp-content', 'db.php')), false);
+      assert.equal(fs.existsSync(path.join(outDir, 'wp-content', 'database')), false);
+
+      // Explicit writeFile to /wordpress/wp-content/db.php must fail closed
+      writeBlueprint(srcDir, {
+        steps: [{ step: 'writeFile', path: '/wordpress/wp-content/db.php', data: '<?php // bad drop-in' }],
+      });
+      const blocked = exportForProduction({ target: srcDir, outDir: path.join(outDir, 'sub') });
+      assert.equal(blocked.ok, false);
+      assert.ok(blocked.skipped_steps.some((s) => s.location === 'steps[0]' && s.blocking));
+    } finally {
+      fs.rmSync(srcDir, { recursive: true, force: true });
+      fs.rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects malformed CLI --mode / --timeout operands and MCP mode / timeout_ms arguments', async () => {
+    const srcDir = tmp('wpai-exp-flags-src-');
+    const outDir = tmp('wpai-exp-flags-out-');
+    try {
+      writeBlueprint(srcDir, { steps: [{ step: 'setSiteOptions', options: { blogname: 'Flags' } }] });
+
+      for (const badArgs of [
+        ['export', srcDir, '--out', outDir, '--mode', '--json'],
+        ['export', srcDir, '--out', outDir, '--mode=', '--json'],
+        ['export', srcDir, '--out', outDir, '--timeout', '--json'],
+        ['export', srcDir, '--out', outDir, '--timeout=', '--json'],
+        ['export', srcDir, '--out', outDir, '--timeout', '5s', '--json'],
+        ['export', srcDir, '--out', outDir, '--timeout', '0', '--json'],
+        ['export', srcDir, '--out', outDir, '--timeout', '2147483648', '--json'],
+        ['verify', srcDir, '--timeout', '5s', '--json'],
+        ['verify-target', srcDir, '--checks', path.join(srcDir, 'blueprint.json'), '--timeout', '2147483648', '--json'],
+      ]) {
+        const res = runCli(badArgs);
+        assert.equal(res.code, 1, `Expected exit 1 for ${badArgs.join(' ')}`);
+      }
+
+      for (const badMcpArgs of [
+        { target: srcDir, out_dir: outDir, mode: false },
+        { target: srcDir, out_dir: outDir, timeout_ms: 0 },
+        { target: srcDir, out_dir: outDir, timeout_ms: -10 },
+        { target: srcDir, out_dir: outDir, timeout_ms: 1.5 },
+        { target: srcDir, out_dir: outDir, timeout_ms: 2147483648 },
+      ]) {
+        const mcpRes = (await handleMcpRequest({
+          jsonrpc: '2.0',
+          id: 99,
+          method: 'tools/call',
+          params: { name: 'wpai_export', arguments: badMcpArgs },
+        })) as { result: { isError: boolean } };
+        assert.equal(mcpRes.result.isError, true, `Expected MCP error for ${JSON.stringify(badMcpArgs)}`);
+      }
+    } finally {
+      fs.rmSync(srcDir, { recursive: true, force: true });
+      fs.rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+
+  it('publishStagedBundle updates existing outDir in place and preserves previous bundle on failure', () => {
+    const root = tmp('wpai-pub-');
+    const outDir = path.join(root, 'bundle');
+    const stageOk = path.join(root, 'stage-ok');
+    const stageBad = path.join(root, 'stage-bad');
+    try {
+      fs.mkdirSync(path.join(outDir, 'old-sub'), { recursive: true });
+      fs.writeFileSync(path.join(outDir, 'DEPLOY.md'), 'previous-deploy');
+      fs.writeFileSync(path.join(outDir, 'old-sub', 'stale.txt'), 'stale');
+
+      fs.mkdirSync(stageOk, { recursive: true });
+      fs.writeFileSync(path.join(stageOk, 'DEPLOY.md'), 'updated-deploy');
+      fs.writeFileSync(path.join(stageOk, 'MANIFEST.sha256'), 'manifest-v2');
+      publishStagedBundle(stageOk, outDir);
+
+      assert.equal(fs.readFileSync(path.join(outDir, 'DEPLOY.md'), 'utf8'), 'updated-deploy');
+      assert.equal(fs.existsSync(path.join(outDir, 'old-sub')), false);
+
+      // If outDir is a file rather than a directory, publishStagedBundle throws without deleting it
+      const fileOut = path.join(root, 'not-a-dir');
+      fs.writeFileSync(fileOut, 'keep-me');
+      fs.mkdirSync(stageBad, { recursive: true });
+      fs.writeFileSync(path.join(stageBad, 'DEPLOY.md'), 'new');
+      assert.throws(() => publishStagedBundle(stageBad, fileOut), /not a regular directory/);
+      assert.equal(fs.readFileSync(fileOut, 'utf8'), 'keep-me');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
     }
   });
 });

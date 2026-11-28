@@ -132,7 +132,7 @@ export function stageLocalWpContentMounts(
         const entryStat = fs.lstatSync(entryPath, { throwIfNoEntry: false });
         if (!entryStat || entryStat.isSymbolicLink() || !entryStat.isDirectory()) continue;
         const dst = path.join(mountStage, kind, entry.name);
-        fs.cpSync(entryPath, dst, { recursive: true, dereference: false });
+        fs.cpSync(entryPath, dst, { recursive: true, dereference: false, verbatimSymlinks: true });
         mountArgs.push(`--mount=${dst}:/wordpress/wp-content/${kind}/${entry.name}`);
         mountedPrefixes.push(`${kind}/${entry.name}`);
       }
@@ -142,7 +142,7 @@ export function stageLocalWpContentMounts(
   const muStat = fs.lstatSync(muDir, { throwIfNoEntry: false });
   if (muStat && !muStat.isSymbolicLink() && muStat.isDirectory()) {
     const muDst = path.join(mountStage, 'mu-plugins');
-    fs.cpSync(muDir, muDst, { recursive: true, dereference: false });
+    fs.cpSync(muDir, muDst, { recursive: true, dereference: false, verbatimSymlinks: true });
     mountArgs.push(`--mount=${muDst}:/wordpress/wp-content/mu-plugins`);
     mountedPrefixes.push('mu-plugins');
   }
@@ -559,12 +559,25 @@ export async function verifyTarget(options: VerifyTargetOptions): Promise<Verify
         urlsToCheck.push({ name: `http_rest:${route}`, path: `/wp-json${normRoute}` });
       }
 
+      const deadline = started + timeoutMs;
       for (const item of urlsToCheck) {
         const fullUrl = `${baseUrl}${item.path}`;
+        const remainingMs = deadline - Date.now();
+        if (remainingMs <= 0) {
+          httpChecks[item.path] = 0;
+          checks.push({
+            name: item.name,
+            passed: false,
+            detail: `HTTP GET ${fullUrl} timed out (exceeded ${timeoutMs}ms verification budget)`,
+          });
+          continue;
+        }
         try {
+          const signal = AbortSignal.timeout(remainingMs);
           const resp = await fetch(fullUrl, {
             redirect: 'follow',
             headers: { connection: 'close' },
+            signal,
           });
           await resp.arrayBuffer();
           httpChecks[item.path] = resp.status;

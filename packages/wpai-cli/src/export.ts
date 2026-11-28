@@ -116,8 +116,8 @@ export interface ExportResult {
 /** WordPress.org plugin/theme slug (T4). Rejects URLs, local zips, paths, and leading-dash flags. */
 export const SLUG_RE = /^[a-z0-9][a-z0-9_-]*$/;
 
-/** Safe post/page/attachment slug for WP-CLI `--name=<slug>` lookups. */
-const POST_SLUG_RE = /^[a-z0-9][a-z0-9_-]*$/i;
+/** Safe post/page/attachment slug for WP-CLI `--name=<slug>` lookups (supports ASCII and percent-encoded UTF-8 slugs, rejects leading `-`). */
+const POST_SLUG_RE = /^(?:[a-z0-9]|%[0-9a-f]{2})(?:[a-z0-9_-]|%[0-9a-f]{2})*$/i;
 
 /** Safe WordPress non-admin login (`user_login`) for exported editorial accounts. */
 const USER_LOGIN_RE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,59}$/;
@@ -206,6 +206,24 @@ export function isSensitiveFileName(name: string): boolean {
 }
 
 /**
+ * Playground/Studio SQLite database directories, drop-ins, and internal bootstrap MU-plugins
+ * that must never be copied into a MySQL/MariaDB production bundle (both static and materialized modes).
+ */
+export function isExcludedWpContentRuntimePath(relPosixPath: string): boolean {
+  const norm = relPosixPath.replace(/\\/g, '/').replace(/^\/+/, '');
+  return (
+    norm === 'database' ||
+    norm.startsWith('database/') ||
+    norm === 'db.php' ||
+    norm === 'object-cache.php' ||
+    norm === 'advanced-cache.php' ||
+    norm.startsWith('mu-plugins/0-') ||
+    norm === 'plugins/sqlite-database-integration' ||
+    norm.startsWith('plugins/sqlite-database-integration/')
+  );
+}
+
+/**
  * Common secret/API token patterns scanned across exported text files (T5 warning scanner).
  * Matched values are never included in warnings, logs, or JSON output.
  */
@@ -271,6 +289,17 @@ function sha256File(filePath: string): string {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
+function formatSha256ManifestLine(hash: string, relPosix: string): string {
+  if (/[\r\n\\]/.test(relPosix)) {
+    const escaped = relPosix
+      .replace(/\\/g, '\\\\')
+      .replace(/\n/g, '\\n')
+      .replace(/\r/g, '\\r');
+    return `\\${hash}  ${escaped}`;
+  }
+  return `${hash}  ${relPosix}`;
+}
+
 function writeSha256Manifest(stageDir: string, filesWritten: string[]): void {
   const uniquePosix = Array.from(
     new Set(filesWritten.map((f) => f.split(path.sep).join('/')))
@@ -279,7 +308,7 @@ function writeSha256Manifest(stageDir: string, filesWritten: string[]): void {
     .sort();
   const lines = uniquePosix.map((rel) => {
     const full = path.join(stageDir, ...rel.split('/'));
-    return `${sha256File(full)}  ${rel}`;
+    return formatSha256ManifestLine(sha256File(full), rel);
   });
   fs.writeFileSync(path.join(stageDir, 'MANIFEST.sha256'), `${lines.join('\n')}\n`, 'utf8');
   if (!filesWritten.includes('MANIFEST.sha256')) {
@@ -436,10 +465,36 @@ export function tokenizeWpCliCommand(command: string): Result<string[]> {
 }
 
 /**
- * Validate a `wp-cli` step against the allowlist and return a safely re-quoted command line.
- * The original string is never written to `setup.sh`.
+ * Subcommands whose created posts/terms/menus are already captured in `content.wxr` when
+ * Playground executes the Blueprint in Stage 2 materialized mode.
  */
-export function sanitizeWpCliCommand(command: string): Result<string> {
+const WXR_CAPTURED_WP_CLI_SUBCOMMANDS = new Set([
+  'post create',
+  'term create',
+  'menu create',
+  'menu item add-custom',
+  'menu item add-post',
+]);
+
+/** Subcommands that provision plugins/themes prior to WXR import in Stage 2 materialized mode. */
+const PRE_IMPORT_WP_CLI_SUBCOMMANDS = new Set(['plugin install', 'theme install']);
+
+/** Subcommands whose final post-Blueprint state is already captured in `wpai-state.json` or `setup.sh`. */
+const STATE_CAPTURED_WP_CLI_SUBCOMMANDS = new Set([
+  'option update',
+  'option add',
+  'plugin activate',
+  'theme activate',
+  'rewrite flush',
+]);
+
+interface SanitizedWpCliStep {
+  command: string;
+  subcommand: string;
+  args: string[];
+}
+
+function parseWpCliStep(command: string): Result<SanitizedWpCliStep> {
   const tokens = tokenizeWpCliCommand(command.trim());
   if (!tokens.ok) return tokens;
   const argv = tokens.value;
@@ -503,7 +558,16 @@ export function sanitizeWpCliCommand(command: string): Result<string> {
     ...args.map(shellEscapeSingle),
     ...flags.map((f) => (f.value === null ? `--${f.name}` : `--${f.name}=${shellEscapeSingle(f.value)}`)),
   ];
-  return { ok: true, value: parts.join(' ') };
+  return { ok: true, value: { command: parts.join(' '), subcommand: ruleKey, args } };
+}
+
+/**
+ * Validate a `wp-cli` step against the allowlist and return a safely re-quoted command line.
+ * The original string is never written to `setup.sh`.
+ */
+export function sanitizeWpCliCommand(command: string): Result<string> {
+  const res = parseWpCliStep(command);
+  return res.ok ? { ok: true, value: res.value.command } : res;
 }
 
 /**
@@ -544,8 +608,8 @@ function resolveBlueprintAndBase(target: string): { blueprintPath: string; baseD
 }
 
 /**
- * Walk a `wp-content/` tree without following symlinks (T3) and without picking up
- * sensitive files (T5). Returns the relative file list to copy; problems go to `skip`.
+ * Walk a `wp-content/` tree without following symlinks (T3), without picking up sensitive files (T5),
+ * and without copying Playground/SQLite runtime drop-ins (`db.php`, `database/`, etc.).
  */
 function planWpContentCopy(
   srcDir: string,
@@ -559,6 +623,15 @@ function planWpContentCopy(
     const st = fs.lstatSync(path.join(srcDir, entry.name));
     if (st.isSymbolicLink()) {
       skip(location, 'wp-content', 'Symbolic link not followed; copy the real files into the bundle manually.');
+      continue;
+    }
+    if (isExcludedWpContentRuntimePath(rel)) {
+      skip(
+        location,
+        'wp-content',
+        'Playground runtime drop-in or SQLite integration path excluded from production bundle.',
+        false
+      );
       continue;
     }
     if (isSensitiveFileName(entry.name)) {
@@ -744,6 +817,14 @@ function analyzeBlueprintStatic(
           skip(location, name, `Unsafe or empty wp-content path (${destPath}); file not exported.`);
           break;
         }
+        if (isExcludedWpContentRuntimePath(relInside)) {
+          skip(
+            location,
+            name,
+            `Runtime drop-in or SQLite integration path (${destPath}) cannot be exported safely to MySQL/MariaDB; configure drop-ins manually on production.`
+          );
+          break;
+        }
         if (isSensitiveFileName(path.posix.basename(relInside))) {
           sensitiveWriteSteps.add(i);
           skip(location, name, `Sensitive file name (${destPath}); not exported. Create it manually on production if needed.`);
@@ -785,6 +866,15 @@ function analyzeBlueprintStatic(
           const relInside = safeWpContentRel(dirPath, true);
           if (relInside === null || !isInside(wpContentOut, relInside)) {
             skip(location, name, `Unsafe wp-content path (${dirPath}); directory not exported.`);
+            break;
+          }
+          if (relInside !== '' && isExcludedWpContentRuntimePath(relInside)) {
+            skip(
+              location,
+              name,
+              `Runtime SQLite or drop-in directory (${dirPath}) excluded from production bundle.`,
+              false
+            );
             break;
           }
           pendingDirs.push(relInside);
@@ -874,12 +964,25 @@ function analyzeBlueprintStatic(
 
       case 'wp-cli': {
         if (typeof step.command === 'string' && step.command.trim()) {
-          const sanitized = sanitizeWpCliCommand(step.command);
-          if (sanitized.ok) {
-            wpCliCommands.push(sanitized.value);
-            postImportWpCliCommands.push(sanitized.value);
+          const parsed = parseWpCliStep(step.command);
+          if (parsed.ok) {
+            const { command: safeCmd, subcommand, args: posArgs } = parsed.value;
+            wpCliCommands.push(safeCmd);
+            if (WXR_CAPTURED_WP_CLI_SUBCOMMANDS.has(subcommand)) {
+              // In materialized mode, Playground runs this step before export and `content.wxr` captures the result.
+            } else if (PRE_IMPORT_WP_CLI_SUBCOMMANDS.has(subcommand)) {
+              preImportCommands.push(safeCmd);
+            } else if (STATE_CAPTURED_WP_CLI_SUBCOMMANDS.has(subcommand)) {
+              if ((subcommand === 'option update' || subcommand === 'option add') && posArgs[0]) {
+                if (!explicitOptionKeys.includes(posArgs[0])) {
+                  explicitOptionKeys.push(posArgs[0]);
+                }
+              }
+            } else {
+              postImportWpCliCommands.push(safeCmd);
+            }
           } else {
-            skip(location, name, `WP-CLI command not exported: ${sanitized.reason} Run an equivalent command manually.`);
+            skip(location, name, `WP-CLI command not exported: ${parsed.reason} Run an equivalent command manually.`);
           }
         } else {
           skip(location, name, 'No command string; nothing exported.');
@@ -1221,11 +1324,11 @@ function buildMaterializedSetupScript(params: {
       const altQ = shellEscapeSingle(att.alt || '');
       lines.push(
         'if [ "$DRY_RUN" -eq 1 ]; then',
-        `  run wp media import ${fileQ} --skip-copy --title=${titleQ} --alt=${altQ} --porcelain`,
+        `  run wp media import ${fileQ} --skip-copy --post_name=${slugQ} --title=${titleQ} --alt=${altQ} --porcelain`,
         `elif [ -f ${fileQ} ]; then`,
         `  WPAI_ATT_ID="$(wp post list --post_type=attachment --post_status=any --name=${slugQ} --posts_per_page=1 --field=ID)"`,
         '  if [ -z "$WPAI_ATT_ID" ]; then',
-        `    WPAI_ATT_ID="$(wp media import ${fileQ} --skip-copy --title=${titleQ} --alt=${altQ} --porcelain)"`,
+        `    WPAI_ATT_ID="$(wp media import ${fileQ} --skip-copy --post_name=${slugQ} --title=${titleQ} --alt=${altQ} --porcelain)"`,
         '  fi'
       );
       for (const ref of att.featured_for) {
@@ -1421,10 +1524,119 @@ ${phpInventorySection}${playgroundOnlySection}
 1. **Verify bundle integrity:** Run \`(cd <bundle-dir> && sha256sum -c MANIFEST.sha256)\` and review any PHP files listed above.
 2. **Provision WordPress on MySQL 8.0+ or MariaDB 10.11+** (managed host, VPS, or WordPress Studio sync) rather than Playground SQLite. On self-hosted Apache with WP-CLI, include \`apache_modules: [mod_rewrite]\` in \`wp-cli.yml\` so \`wp rewrite flush --hard\` writes \`.htaccess\`.
 3. **Copy \`wp-content/\`** from this export bundle into your production WordPress \`wp-content/\` directory **before** running \`setup.sh\` so custom post types and taxonomies are registered during import.
-4. **Preview with \`./setup.sh --dry-run\`**, then run \`./setup.sh\` from the production WordPress root (it asks for confirmation; use \`./setup.sh --yes\` in automation).${complete ? '' : '\n5. **Complete every item under Manual Steps Required** above.'}
+4. **From your production WordPress root, preview with \`/path/to/bundle/setup.sh --dry-run\`**, then apply \`/path/to/bundle/setup.sh\` from that same WordPress root while keeping \`content.wxr\` alongside \`setup.sh\` in the bundle directory (it asks for confirmation; pass \`--yes\` in automation).${complete ? '' : '\n5. **Complete every item under Manual Steps Required** above.'}
 ${complete ? 5 : 6}. **Configure production secrets & payments:** Set real SMTP credentials, HTTPS/TLS certificates, payment gateway keys (Stripe/WooCommerce), and automated off-site backups.
 ${complete ? 6 : 7}. **Verify admin & editorial access:** Send password-reset links for any created editorial accounts and confirm \`wp_get_abilities()\` / REST routes return HTTP 200 (e.g. \`wpai verify-target <wp-root> --checks verify.json --url https://example.com\`).
 `;
+}
+
+function collectRelativeTree(rootDir: string): { dirs: string[]; files: string[] } {
+  const dirs: string[] = [];
+  const files: string[] = [];
+  const walk = (absDir: string, relPrefix: string): void => {
+    for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+      const rel = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+      const full = path.join(absDir, entry.name);
+      const st = fs.lstatSync(full);
+      if (st.isDirectory() && !st.isSymbolicLink()) {
+        dirs.push(rel);
+        walk(full, rel);
+      } else {
+        files.push(rel);
+      }
+    }
+  };
+  walk(rootDir, '');
+  dirs.sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b));
+  files.sort();
+  return { dirs, files };
+}
+
+function syncDirectoryInPlace(srcRoot: string, dstRoot: string): void {
+  const { dirs: srcDirs, files: srcFiles } = collectRelativeTree(srcRoot);
+  const srcDirSet = new Set(srcDirs);
+  const srcFileSet = new Set(srcFiles);
+
+  for (const relDir of srcDirs) {
+    const dstDir = path.join(dstRoot, ...relDir.split('/'));
+    const st = fs.lstatSync(dstDir, { throwIfNoEntry: false });
+    if (st && (!st.isDirectory() || st.isSymbolicLink())) {
+      fs.rmSync(dstDir, { recursive: true, force: true });
+    }
+    fs.mkdirSync(dstDir, { recursive: true });
+  }
+
+  const orderedFiles = srcFiles.filter((f) => f !== 'MANIFEST.sha256');
+  for (const relFile of orderedFiles) {
+    const srcFile = path.join(srcRoot, ...relFile.split('/'));
+    const dstFile = path.join(dstRoot, ...relFile.split('/'));
+    const st = fs.lstatSync(dstFile, { throwIfNoEntry: false });
+    if (st && st.isDirectory() && !st.isSymbolicLink()) {
+      fs.rmSync(dstFile, { recursive: true, force: true });
+    }
+    fs.mkdirSync(path.dirname(dstFile), { recursive: true });
+    fs.renameSync(srcFile, dstFile);
+  }
+
+  // Prune stale files and directories in dstRoot that are not part of the new bundle
+  const { dirs: dstDirs, files: dstFiles } = collectRelativeTree(dstRoot);
+  for (const relFile of dstFiles) {
+    if (!srcFileSet.has(relFile)) {
+      fs.rmSync(path.join(dstRoot, ...relFile.split('/')), { force: true });
+    }
+  }
+  const reverseDstDirs = [...dstDirs].sort(
+    (a, b) => b.split('/').length - a.split('/').length || b.localeCompare(a)
+  );
+  for (const relDir of reverseDstDirs) {
+    if (!srcDirSet.has(relDir)) {
+      fs.rmSync(path.join(dstRoot, ...relDir.split('/')), { recursive: true, force: true });
+    }
+  }
+
+  if (srcFileSet.has('MANIFEST.sha256')) {
+    const srcManifest = path.join(srcRoot, 'MANIFEST.sha256');
+    const dstManifest = path.join(dstRoot, 'MANIFEST.sha256');
+    const st = fs.lstatSync(dstManifest, { throwIfNoEntry: false });
+    if (st && st.isDirectory() && !st.isSymbolicLink()) {
+      fs.rmSync(dstManifest, { recursive: true, force: true });
+    }
+    fs.renameSync(srcManifest, dstManifest);
+  }
+}
+
+/**
+ * Publishes `stageDir` to `outDir` while keeping `outDir` continuously available and
+ * rolling back to the previous complete bundle if any replacement step fails.
+ */
+export function publishStagedBundle(stageDir: string, outDir: string): void {
+  const existing = fs.lstatSync(outDir, { throwIfNoEntry: false });
+  if (!existing) {
+    fs.renameSync(stageDir, outDir);
+    return;
+  }
+  if (existing.isSymbolicLink() || !existing.isDirectory()) {
+    throw new Error(`Export output path (${outDir}) exists and is not a regular directory.`);
+  }
+
+  const backupDir = fs.mkdtempSync(
+    path.join(path.dirname(outDir), `.wpai-backup-${path.basename(outDir)}-`)
+  );
+  try {
+    fs.cpSync(outDir, backupDir, { recursive: true, dereference: false, verbatimSymlinks: true });
+    try {
+      syncDirectoryInPlace(stageDir, outDir);
+    } catch (publishErr) {
+      try {
+        syncDirectoryInPlace(backupDir, outDir);
+      } catch {
+        // Best-effort rollback completed as far as filesystem permissions allow
+      }
+      throw publishErr;
+    }
+  } finally {
+    fs.rmSync(backupDir, { recursive: true, force: true });
+  }
 }
 
 function writeSanitizedBlueprintCopy(
@@ -1569,8 +1781,7 @@ export function exportForProduction(options: ExportOptions): ExportResult {
 
     writeSha256Manifest(stageDir, filesWritten);
 
-    fs.rmSync(outDir, { recursive: true, force: true });
-    fs.renameSync(stageDir, outDir);
+    publishStagedBundle(stageDir, outDir);
   } finally {
     fs.rmSync(stageDir, { recursive: true, force: true });
   }
@@ -1861,27 +2072,34 @@ export async function exportProjectForProduction(
     const sanitizedAttachments: MaterializedAttachment[] = [];
 
     try {
-      // 1. Copy Playground-materialized wp-content/ files (includes runPHP-created uploads/themes/plugins/mu-plugins)
+      // 1. Copy Playground-materialized wp-content/ files first (authoritative final post-Blueprint state)
+      const extractedPosixSet = new Set<string>();
       for (const rel of extractedFiles) {
         if (!isInside(wpContentOut, rel)) continue;
-        const dst = path.join(stageWpContent, ...rel.split('/'));
+        const relPosix = rel.split(path.sep).join('/');
+        const dst = path.join(stageWpContent, ...relPosix.split('/'));
         fs.mkdirSync(path.dirname(dst), { recursive: true });
-        fs.copyFileSync(path.join(extractedWpContentDir, ...rel.split('/')), dst);
+        fs.copyFileSync(path.join(extractedWpContentDir, ...relPosix.split('/')), dst);
+        extractedPosixSet.add(relPosix);
         wpContentFilesSet.add(path.relative(stageDir, dst));
       }
 
-      // 2. Overlay local sibling wp-content/ files and explicit mkdir / literal writeFile steps
+      // 2. Copy local sibling wp-content/ files and literal writeFile steps only where Playground capture did not provide them
       for (const rel of filesToCopy) {
-        const dst = path.join(stageWpContent, ...rel.split('/'));
+        const relPosix = rel.split(path.sep).join('/');
+        if (extractedPosixSet.has(relPosix)) continue;
+        const dst = path.join(stageWpContent, ...relPosix.split('/'));
         fs.mkdirSync(path.dirname(dst), { recursive: true });
-        fs.copyFileSync(path.join(localWpContent, ...rel.split('/')), dst);
+        fs.copyFileSync(path.join(localWpContent, ...relPosix.split('/')), dst);
         wpContentFilesSet.add(path.relative(stageDir, dst));
       }
       for (const relInside of pendingDirs) {
         fs.mkdirSync(path.join(stageWpContent, relInside), { recursive: true });
       }
       for (const { rel: relInside, content } of pendingWrites) {
-        const targetFile = path.join(stageWpContent, relInside);
+        const relPosix = relInside.split(path.sep).join('/');
+        if (extractedPosixSet.has(relPosix)) continue;
+        const targetFile = path.join(stageWpContent, ...relPosix.split('/'));
         fs.mkdirSync(path.dirname(targetFile), { recursive: true });
         fs.writeFileSync(targetFile, content, 'utf8');
         wpContentFilesSet.add(path.relative(stageDir, targetFile));
@@ -2014,8 +2232,7 @@ export async function exportProjectForProduction(
 
       writeSha256Manifest(stageDir, filesWritten);
 
-      fs.rmSync(outDir, { recursive: true, force: true });
-      fs.renameSync(stageDir, outDir);
+      publishStagedBundle(stageDir, outDir);
     } finally {
       fs.rmSync(stageDir, { recursive: true, force: true });
     }

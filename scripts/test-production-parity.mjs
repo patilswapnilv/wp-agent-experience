@@ -36,12 +36,14 @@ function sleep(ms) {
 }
 
 async function httpGet(url, options = {}) {
+  const attemptTimeoutMs = options.timeoutMs ?? 15000;
   let lastErr;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const resp = await fetch(url, {
         redirect: options.redirect ?? 'follow',
         headers: { connection: 'close' },
+        signal: AbortSignal.timeout(attemptTimeoutMs),
       });
       const text = await resp.text();
       return { status: resp.status, text };
@@ -69,13 +71,17 @@ async function waitFor(label, timeoutMs, fn) {
   const deadline = Date.now() + timeoutMs;
   let lastErr = null;
   while (Date.now() < deadline) {
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) break;
     try {
-      const ok = await fn();
+      const ok = await fn(remainingMs);
       if (ok) return;
     } catch (err) {
       lastErr = err;
     }
-    await sleep(1000);
+    const sleepBudget = deadline - Date.now();
+    if (sleepBudget <= 0) break;
+    await sleep(Math.min(1000, sleepBudget));
   }
   throw new Error(`Timed out waiting for ${label} after ${timeoutMs}ms${lastErr ? `: ${lastErr.message ?? lastErr}` : ''}`);
 }
@@ -168,10 +174,15 @@ try {
     'wordpress:php8.3-apache',
   ]);
 
-  await waitFor('WordPress Apache container HTTP readiness', 90000, async () => {
+  await waitFor('WordPress Apache container HTTP readiness', 90000, async (remainingMs) => {
     const checkCfg = spawnSync('docker', ['exec', wpContainer, 'test', '-f', '/var/www/html/wp-config.php']);
     if (checkCfg.status !== 0) return false;
-    const resp = await fetch(`${baseUrl}/`, { redirect: 'manual' });
+    const resp = await fetch(`${baseUrl}/`, {
+      redirect: 'manual',
+      headers: { connection: 'close' },
+      signal: AbortSignal.timeout(Math.max(1, Math.min(5000, remainingMs))),
+    });
+    await resp.arrayBuffer();
     return resp.status === 200 || resp.status === 302;
   });
 
@@ -367,7 +378,7 @@ try {
 
   console.log('\nPASS: All 6 presets passed Gate 3 MariaDB + WordPress Production Parity & Idempotency verification.');
 } finally {
-  spawnSync('docker', ['rm', '-f', wpContainer, dbContainer], { stdio: 'ignore' });
+  spawnSync('docker', ['rm', '-f', '-v', wpContainer, dbContainer], { stdio: 'ignore' });
   spawnSync('docker', ['network', 'rm', netName], { stdio: 'ignore' });
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 }
