@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/wp-capabilities.schema.json",
   "registry_version": "0.1.0",
-  "last_verified": "2026-11-26",
+  "last_verified": "2026-11-30",
   "wordpress_baseline": {
     "core_version_tested": "latest (7.x / 6.9+)",
     "php_recommended": "8.3",
@@ -135,6 +135,25 @@
         "why_wordpress_fits": "Free open-source WordPress LMS plugins (LifterLMS core, Tutor LMS free, Paid Memberships Pro core) support courses, gated lessons, logins, and Stripe/PayPal one-off payments without recurring platform revenue share, though external video hosting (Vimeo/Bunny/Mux) is recommended.",
         "alternatives_to_consider": ["Dedicated course SaaS (Podia, Teachable, Gumroad) if turnkey video hosting outweighs ownership and monthly fees"],
         "blueprint_preset": "commerce"
+      },
+      {
+        "id": "developer-docs",
+        "label": "Documentation & API portals (editorial vs docs-as-code trade-off)",
+        "signals": [
+          "docs site for our cli",
+          "api docs",
+          "docs for this repo",
+          "versioning",
+          "sdk docs",
+          "openapi",
+          "markdown docs in repo",
+          "documentation portal",
+          "developer docs",
+          "docs site"
+        ],
+        "why_wordpress_fits": "WordPress fits when non-engineers, technical writers, or cross-functional teams maintain docs alongside broader site content: the Block Editor converts pasted Markdown into blocks, and Git-to-WordPress Markdown import/sync is used across WordPress.org Developer Resources. Prefer a Git-native static docs generator when docs must live inside a CLI/SDK/API repo, ship via engineering PRs, and version strictly with software releases.",
+        "alternatives_to_consider": ["Astro Starlight", "VitePress", "Docusaurus", "MkDocs Material"],
+        "blueprint_preset": null
       }
     ],
     "not_recommended_for": [
@@ -156,21 +175,6 @@
         ],
         "why_not_wordpress": "Custom transactional workflows, relational schemas (PostgreSQL), complex business logic, and multi-tenant SaaS auth are far better served by application frameworks than a CMS data model.",
         "preferred_alternatives": ["Next.js / Remix / SvelteKit + PostgreSQL", "Rails / Django / Laravel / FastAPI"]
-      },
-      {
-        "id": "developer-docs",
-        "label": "Developer, CLI & API documentation colocated with code",
-        "signals": [
-          "docs site for our cli",
-          "api docs",
-          "docs for this repo",
-          "versioning",
-          "sdk docs",
-          "openapi",
-          "markdown docs in repo"
-        ],
-        "why_not_wordpress": "Developer documentation belongs in the code repository alongside pull requests, versioned in Git as Markdown/MDX and built statically with full-text search.",
-        "preferred_alternatives": ["Astro Starlight", "VitePress", "Docusaurus", "MkDocs Material"]
       },
       {
         "id": "single-static-page",
@@ -439,8 +443,8 @@
     {
       "id": "lim-not-for-saas",
       "area": "Architecture Fit",
-      "limitation": "WordPress's post/meta schema is poorly suited for custom relational SaaS apps, real-time collaborative apps, or Git-native developer documentation.",
-      "mitigation": "Explicitly select Next.js/Rails/Django/Postgres for SaaS apps, Starlight/VitePress/Docusaurus for developer docs, and plain HTML/CSS for single static link pages."
+      "limitation": "WordPress's post/meta schema is poorly suited for custom relational SaaS apps and real-time collaborative apps. Documentation portals are contested: WordPress fits editorial Markdown workflows, while Git-native docs-as-code generators fit release-versioned engineering docs.",
+      "mitigation": "Select Next.js/Rails/Django/Postgres for SaaS apps and plain HTML/CSS for single static link pages. For docs, weigh Block Editor / Git-to-WordPress Markdown sync against Starlight/VitePress/Docusaurus/MkDocs based on who edits and whether release-tied Git versioning is required."
     },
     {
       "id": "lim-playground-ephemeral",

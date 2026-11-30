@@ -1,5 +1,16 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Core Adoption P0.1 Complete (2026-11-30)
+
+- **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
+- **Package / version truth:** `wpai-cli@0.2.2` is the current published line; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
+- **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval.
+- **P0.1 (this checkpoint):** Local skill synced to `WordPress/agent-skills#145` @ `9d9db1b` evidence-based contested-docs wording. `developer-docs` moved from `not_recommended_for` → `contested_for` in [`registry/wp-capabilities.json`](./registry/wp-capabilities.json); `evaluate-fit` / `check-fit` tests updated. Skill escalates to `blueprint` / `wp-playground` / `wp-block-themes` / `wp-env`; `wpai` optional. Nonprofit/course/migration preset remaps deferred to P1.1.
+- **P0.3 / P0.4:** Governance truthfulness + Harbor runbook prep already landed.
+- **Next:** Ask approval before any push/re-review on #145 (P0.2) → then P1 craft items. Harbor live runs only after keys + approval.
+
+---
+
 ## Checkpoint — Core Adoption Roadmap In Progress (2026-11-29)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Work proceeds in locked order; Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).

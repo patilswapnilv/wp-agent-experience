@@ -14,7 +14,7 @@ Requires Node.js `>= 22`. No Docker or local MySQL required.
 ```bash
 # 1. Evaluate whether WordPress fits a project (includes honest negative controls)
 npx wpai-cli check-fit "website for my bakery"
-npx wpai-cli check-fit "docs site for our CLI"   # -> not_recommended (developer-docs)
+npx wpai-cli check-fit "docs site for our CLI"   # -> contested (developer-docs trade-off)
 
 # 2. Scaffold from 6 verified WordPress Playground presets:
 #    small-business | commerce | publishing | nonprofit | course | migration

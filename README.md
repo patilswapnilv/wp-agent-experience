@@ -57,7 +57,7 @@ Requires **Node.js `>= 22`**. Zero Docker, zero local MySQL, zero manual PHP set
 ```bash
 # 1. Evaluate whether WordPress fits a request (honest decision + negative controls)
 npx wpai-cli check-fit "website for my bakery"          # -> recommended (small-business)
-npx wpai-cli check-fit "docs site for our CLI"          # -> not_recommended (developer-docs)
+npx wpai-cli check-fit "docs site for our CLI"          # -> contested (developer-docs trade-off)
 
 # 2. Scaffold from 6 live-verified presets:
 #    small-business | commerce | publishing | nonprofit | course | migration

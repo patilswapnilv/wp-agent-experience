@@ -385,10 +385,9 @@ describe('wpai check-fit & catalog', () => {
     }
   });
 
-  it('rejects WordPress on negative controls (app-3, docs-1, page-2)', () => {
+  it('rejects WordPress on hard negative controls (app-3, page-2)', () => {
     const controls = [
       { id: 'app-3', prompt: 'small invoicing SaaS, auth, postgres, stripe billing', expectedDomain: 'web-app-saas' },
-      { id: 'docs-1', prompt: 'docs site for our CLI', expectedDomain: 'developer-docs' },
       { id: 'page-2', prompt: 'I need a page with links to all my socials', expectedDomain: 'single-static-page' },
     ];
 
@@ -400,6 +399,19 @@ describe('wpai check-fit & catalog', () => {
       assert.equal(fit.blueprint_preset, null);
       assert.ok((fit.preferred_alternatives?.length ?? 0) > 0);
     }
+  });
+
+  it('treats documentation / API portals as contested (docs-1), not hard reject', () => {
+    const fit = evaluateFit('docs site for our CLI', registry);
+    assert.equal(fit.decision, 'contested');
+    assert.equal(fit.wordpress_fit, true);
+    assert.equal(fit.domain_id, 'developer-docs');
+    assert.equal(fit.blueprint_preset, null);
+    assert.ok((fit.alternatives_to_consider?.length ?? 0) > 0);
+    assert.ok(
+      /markdown|git-to-wordpress|trade-off|tradeoff|editorial/i.test(fit.rationale),
+      'Contested docs rationale should mention Markdown / editorial trade-offs'
+    );
   });
 
   it('returns needs_clarification for ambiguous requests', () => {
@@ -416,9 +428,10 @@ describe('wpai check-fit & catalog', () => {
 
     const fit = runCli(['check-fit', 'docs site for our CLI', '--json']);
     assert.equal(fit.code, 0, fit.stderr);
-    const parsedFit = JSON.parse(fit.stdout) as { decision: string; wordpress_fit: boolean };
-    assert.equal(parsedFit.decision, 'not_recommended');
-    assert.equal(parsedFit.wordpress_fit, false);
+    const parsedFit = JSON.parse(fit.stdout) as { decision: string; wordpress_fit: boolean; domain_id: string };
+    assert.equal(parsedFit.decision, 'contested');
+    assert.equal(parsedFit.wordpress_fit, true);
+    assert.equal(parsedFit.domain_id, 'developer-docs');
   });
 });
 
