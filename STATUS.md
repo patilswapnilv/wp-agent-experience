@@ -1,5 +1,16 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Core Adoption P1.1 Complete (2026-11-30)
+
+- **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
+- **Package / version truth:** `wpai-cli@0.2.2` is the current published line; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
+- **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval.
+- **P1.1 (this checkpoint):** Registry `blueprint_preset` maps aligned to all 6 presets — `nonprofit-org`→`nonprofit`, `make-editable`→`migration`, `course-membership`→`course` (was `small-business` / `commerce`). `registry_version` bumped to `0.1.1`. Schema enum + `validateRegistry` semantic check enforce known presets. Contested `developer-docs` behavior from P0.1 unchanged (`blueprint_preset: null`).
+- **P0.1 / P0.3 / P0.4:** Contested-docs skill sync, governance truthfulness, and Harbor runbook prep already landed.
+- **Next:** P1.2 FSE-first blueprint rewrite (start `small-business`). P0.2 (#145 push) still blocked on approval. Harbor live runs only after keys + approval.
+
+---
+
 ## Checkpoint — Core Adoption P0.1 Complete (2026-11-30)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).

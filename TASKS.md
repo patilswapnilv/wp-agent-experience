@@ -18,7 +18,7 @@ Operating rules: external pushes/PRs/issues/Make posts require per-action sponso
 
 ### P1 — WordPress craft + upstreamable wedges
 
-- [ ] **P1.1** Align registry `blueprint_preset` maps to all 6 presets + bump version
+- [x] **P1.1** Align registry `blueprint_preset` maps to all 6 presets + bump version (`nonprofit-org`→`nonprofit`, `make-editable`→`migration`, `course-membership`→`course`; registry `0.1.1`)
 - [ ] **P1.2** FSE-first rewrite of all 6 blueprints (theme.json, WXR, file mu-plugins)
 - [ ] **P1.3** Add WPCS/PHPCS + i18n/escape hygiene and CI gate for bundled PHP
 - [ ] **P1.4** Draft Playground verify/materialize proposal; ask before opening issue

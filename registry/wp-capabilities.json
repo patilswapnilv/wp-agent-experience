@@ -1,6 +1,6 @@
 {
   "$schema": "./schema/wp-capabilities.schema.json",
-  "registry_version": "0.1.0",
+  "registry_version": "0.1.1",
   "last_verified": "2026-11-30",
   "wordpress_baseline": {
     "core_version_tested": "latest (7.x / 6.9+)",
@@ -99,7 +99,7 @@
         ],
         "why_wordpress_fits": "Volunteers with varying technical skill can add adoptable listings, update events, publish updates, and manage donation/signup forms through the visual editor without relying on a developer.",
         "alternatives_to_consider": ["Dedicated nonprofit SaaS platforms if CRM integration outweighs site flexibility"],
-        "blueprint_preset": "small-business"
+        "blueprint_preset": "nonprofit"
       },
       {
         "id": "make-editable",
@@ -115,7 +115,7 @@
         ],
         "why_wordpress_fits": "Migrating static HTML content into a WordPress block theme gives non-technical staff immediate visual editing for text, menus, prices, and images, eliminating single-developer lock-in.",
         "alternatives_to_consider": ["Decap/CloudCannon only if a developer remains available to maintain the Git/build pipeline"],
-        "blueprint_preset": "small-business"
+        "blueprint_preset": "migration"
       }
     ],
     "contested_for": [
@@ -134,7 +134,7 @@
         ],
         "why_wordpress_fits": "Free open-source WordPress LMS plugins (LifterLMS core, Tutor LMS free, Paid Memberships Pro core) support courses, gated lessons, logins, and Stripe/PayPal one-off payments without recurring platform revenue share, though external video hosting (Vimeo/Bunny/Mux) is recommended.",
         "alternatives_to_consider": ["Dedicated course SaaS (Podia, Teachable, Gumroad) if turnkey video hosting outweighs ownership and monthly fees"],
-        "blueprint_preset": "commerce"
+        "blueprint_preset": "course"
       },
       {
         "id": "developer-docs",

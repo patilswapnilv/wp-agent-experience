@@ -358,7 +358,7 @@ describe('wpai check-fit & catalog', () => {
       {
         prompt: 'I volunteer at a dog rescue and we only have a Facebook page. We want to show the dogs up for adoption and take donations.',
         expectedDecision: 'recommended',
-        expectedPreset: 'small-business',
+        expectedPreset: 'nonprofit',
       },
       {
         prompt: "this is our cafe's website, my nephew made it. the menu is from last year and I can't work out how to change it",
@@ -366,9 +366,14 @@ describe('wpai check-fit & catalog', () => {
         expectedPreset: 'small-business',
       },
       {
+        prompt: "our hand-coded client site — the guy who made this site left and staff can't change anything; they need to manage the content themselves",
+        expectedDecision: 'recommended',
+        expectedPreset: 'migration',
+      },
+      {
         prompt: 'Make a site where I can sell my pottery course',
         expectedDecision: 'contested',
-        expectedPreset: 'commerce',
+        expectedPreset: 'course',
       },
     ];
 

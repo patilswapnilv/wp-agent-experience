@@ -7,6 +7,7 @@ import type {
   FitResult,
   RegistryValidationResult,
 } from './types.js';
+import { PRESET_NAMES } from './types.js';
 
 export function loadRegistry(explicitPath?: string): {
   registry: CapabilityRegistry;
@@ -34,7 +35,7 @@ export function validateRegistry(
   applyFormats(ajv);
 
   const validate = ajv.compile(schema);
-  const valid = Boolean(validate(data));
+  const schemaValid = Boolean(validate(data));
 
   const errors = (validate.errors ?? []).map((err) => ({
     instancePath: err.instancePath || '/',
@@ -42,8 +43,37 @@ export function validateRegistry(
     message: err.message ?? 'Schema validation error',
   }));
 
+  // Semantic: non-null suitability / archetype blueprint_preset values must be known presets.
+  if (schemaValid && data && typeof data === 'object') {
+    const registry = data as CapabilityRegistry;
+    const known = new Set<string>(PRESET_NAMES);
+    const domains = [
+      ...registry.suitability.recommended_for.map((d, i) => ({
+        path: `/suitability/recommended_for/${i}/blueprint_preset`,
+        preset: d.blueprint_preset,
+      })),
+      ...registry.suitability.contested_for.map((d, i) => ({
+        path: `/suitability/contested_for/${i}/blueprint_preset`,
+        preset: d.blueprint_preset,
+      })),
+      ...registry.archetypes.map((a, i) => ({
+        path: `/archetypes/${i}/blueprint_preset`,
+        preset: a.blueprint_preset,
+      })),
+    ];
+    for (const { path, preset } of domains) {
+      if (preset !== null && preset !== undefined && !known.has(preset)) {
+        errors.push({
+          instancePath: path,
+          schemaPath: '#/semantic/blueprint_preset',
+          message: `Unknown blueprint_preset "${preset}". Expected one of: ${PRESET_NAMES.join(', ')}`,
+        });
+      }
+    }
+  }
+
   return {
-    valid,
+    valid: errors.length === 0,
     registry_path: registryPath,
     schema_path: schemaPath,
     errors,
