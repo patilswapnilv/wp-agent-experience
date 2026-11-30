@@ -1,15 +1,14 @@
 # STATUS.md — Mission Status Log
 
-## Checkpoint — Core Adoption P1.2 FSE Blueprints (2026-11-30)
+## Checkpoint — Core Adoption P1.2 Complete (2026-11-30)
 
-- **P1.2 (in progress / code landed):** All 6 presets rewritten FSE-first under `blueprints/<preset>/`:
+- **P1.2:** All 6 presets rewritten FSE-first under `blueprints/<preset>/`:
   - Block themes in `wp-content/themes/<slug>/` (`theme.json`, templates, parts, `functions.php`)
   - Reviewable mu-plugins in `wp-content/mu-plugins/`
-  - Starter content via `content.wxr` + `importWxr`; `runPHP` limited to front-page / `wp_navigation` / role glue
-  - Blueprint steps: `setSiteOptions` → `activateTheme` → `importWxr` → glue `runPHP` (no `installTheme`/`writeFile` against mounts — hangs Playground)
-  - `verify.json` gains `required_theme`; probe + export handle bundled/local themes; `wpai init` mounts sibling `wp-content`
-- **Verified here:** `npm run validate` + `npm test` (45/45) green.
-- **Blocked here:** `npm run test:integration` cannot complete in this agent sandbox (`fetch failed` / `EPERM` / `0 CPU(s)`). Needs unsandboxed re-run: `npm run test:integration`.
+  - Starter content via `content.wxr` + `importWxr`; `runPHP` limited to front-page / `wp_navigation` / role / boilerplate-delete glue
+  - Blueprint steps: `setSiteOptions` → `activateTheme` → `importWxr` → glue `runPHP` (no `installTheme` against auto-mounted theme paths — that hung Playground)
+  - `verify.json` gains `required_theme`; probe + export exclude Playground runtime `wordpress-importer`; `wpai init` mounts sibling `wp-content`
+- **Verified:** `npm run validate` + `npm test` (45/45) + `npm run test:integration` (**9/9**) green.
 - **Generator:** `scripts/generate-fse-presets.py` (re-runnable). Did not start P1.3 PHPCS.
 
 ---

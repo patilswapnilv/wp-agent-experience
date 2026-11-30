@@ -417,7 +417,8 @@ $copy_diff = static function ( string $dir, string $rel_dir ) use (
             continue;
         }
         $rel = $rel_dir === '' ? $entry : ( $rel_dir . '/' . $entry );
-        // Never export Playground's SQLite database directory, drop-ins, or internal 0-* mu-plugins
+        // Never export Playground runtime SQLite drop-ins, internal 0-* mu-plugins, or the
+        // temporary wordpress-importer plugin installed by importWxr (setup.sh pins it instead).
         if (
             $rel === 'database' ||
             str_starts_with( $rel, 'database/' ) ||
@@ -426,7 +427,9 @@ $copy_diff = static function ( string $dir, string $rel_dir ) use (
             $rel === 'advanced-cache.php' ||
             str_starts_with( $rel, 'mu-plugins/0-' ) ||
             $rel === 'plugins/sqlite-database-integration' ||
-            str_starts_with( $rel, 'plugins/sqlite-database-integration/' )
+            str_starts_with( $rel, 'plugins/sqlite-database-integration/' ) ||
+            $rel === 'plugins/wordpress-importer' ||
+            str_starts_with( $rel, 'plugins/wordpress-importer/' )
         ) {
             continue;
         }
@@ -478,7 +481,12 @@ $raw_plugins = array_values( (array) get_option( 'active_plugins', array() ) );
 $active_plugins = array();
 foreach ( $raw_plugins as $pl ) {
     $pl_str = (string) $pl;
-    if ( $pl_str === '' || str_starts_with( $pl_str, 'sqlite-database-integration' ) ) {
+    if (
+        $pl_str === '' ||
+        str_starts_with( $pl_str, 'sqlite-database-integration' ) ||
+        str_starts_with( $pl_str, 'wordpress-importer/' ) ||
+        $pl_str === 'wordpress-importer/wordpress-importer.php'
+    ) {
         continue;
     }
     $active_plugins[] = $pl_str;

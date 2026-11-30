@@ -358,6 +358,14 @@ if ( $posts ) {{
     return f"""<?php
 require '/wordpress/wp-load.php';
 
+// Drop untouched default install posts so materialized content.wxr stays Blueprint-owned.
+foreach ( array( 'hello-world' => 'post', 'sample-page' => 'page' ) as $slug => $type ) {{
+	$boilerplate = get_page_by_path( $slug, OBJECT, $type );
+	if ( $boilerplate ) {{
+		wp_delete_post( (int) $boilerplate->ID, true );
+	}}
+}}
+
 $front = get_page_by_path( '{front_slug}', OBJECT, 'page' );
 if ( $front ) {{
 	update_option( 'show_on_front', 'page' );
@@ -681,6 +689,13 @@ def build_publishing() -> None:
     # Playground importWxr does not reliably create WXR authors; keep role/user glue in runPHP.
     glue = """<?php
 require '/wordpress/wp-load.php';
+
+foreach ( array( 'hello-world' => 'post', 'sample-page' => 'page' ) as $slug => $type ) {
+	$boilerplate = get_page_by_path( $slug, OBJECT, $type );
+	if ( $boilerplate ) {
+		wp_delete_post( (int) $boilerplate->ID, true );
+	}
+}
 
 update_option( 'show_on_front', 'posts' );
 

@@ -219,7 +219,10 @@ export function isExcludedWpContentRuntimePath(relPosixPath: string): boolean {
     norm === 'advanced-cache.php' ||
     norm.startsWith('mu-plugins/0-') ||
     norm === 'plugins/sqlite-database-integration' ||
-    norm.startsWith('plugins/sqlite-database-integration/')
+    norm.startsWith('plugins/sqlite-database-integration/') ||
+    // Playground's importWxr installs wordpress-importer at runtime; setup.sh pins it separately.
+    norm === 'plugins/wordpress-importer' ||
+    norm.startsWith('plugins/wordpress-importer/')
   );
 }
 

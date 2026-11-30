@@ -1024,6 +1024,8 @@ describe('wpai export (production handoff bridge)', () => {
       fs.writeFileSync(path.join(wpContent, 'object-cache.php'), '<?php // cache drop-in');
       fs.writeFileSync(path.join(wpContent, 'database', 'db.copy'), 'sqlite');
       fs.writeFileSync(path.join(wpContent, 'plugins', 'sqlite-database-integration', 'load.php'), '<?php');
+      fs.mkdirSync(path.join(wpContent, 'plugins', 'wordpress-importer'), { recursive: true });
+      fs.writeFileSync(path.join(wpContent, 'plugins', 'wordpress-importer', 'wordpress-importer.php'), '<?php');
       fs.writeFileSync(path.join(wpContent, 'mu-plugins', '0-sqlite.php'), '<?php');
       fs.writeFileSync(path.join(wpContent, 'mu-plugins', 'site-helper.php'), '<?php // keep me');
 
@@ -1033,6 +1035,7 @@ describe('wpai export (production handoff bridge)', () => {
       assert.deepEqual(res.wp_content_files, [path.join('wp-content', 'mu-plugins', 'site-helper.php')]);
       assert.equal(fs.existsSync(path.join(outDir, 'wp-content', 'db.php')), false);
       assert.equal(fs.existsSync(path.join(outDir, 'wp-content', 'database')), false);
+      assert.equal(fs.existsSync(path.join(outDir, 'wp-content', 'plugins', 'wordpress-importer')), false);
 
       // Explicit writeFile to /wordpress/wp-content/db.php must fail closed
       writeBlueprint(srcDir, {
