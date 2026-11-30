@@ -1,5 +1,14 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Core Adoption P1.4 / P1.5 Submitted (2026-11-30)
+
+- **P1.4 (submitted):** Opened [`WordPress/wordpress-playground#4792`](https://github.com/WordPress/wordpress-playground/issues/4792) — structured `verify` JSON reports + safe Blueprint `materialize` export; `wpai` framed as reference only. Duplicate search found no prior equivalent issue.
+- **P1.5 (maximally advanced):** No WordPress.org / Make session available (`make.wordpress.org` bot-403; no WP credentials). Published durable GitHub staging as [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446) (`llms.txt` contested-fit + Playground one-command). Opened Make-publish tracking [`#22`](https://github.com/patilswapnilv/wp-agent-experience/issues/22) with ready-to-paste Post A (research) + Post B (`llms.txt`) bodies.
+- **Still manual for sponsor:** Paste Make/AI post from #22; land live `wordpress.org/llms.txt` with Meta/docs owners.
+- **Did not touch:** `WordPress/agent-skills#145`, `blueprints/` (FSE already on branch). Inventory updated in [`upstream-drafts/README.md`](./upstream-drafts/README.md).
+
+---
+
 ## Checkpoint — Core Adoption P1.2 Complete (2026-11-30)
 
 - **P1.2:** All 6 presets rewritten FSE-first under `blueprints/<preset>/`:

@@ -1,7 +1,7 @@
 # Draft Proposal — Make WordPress AI (`make.wordpress.org/ai`) & `wordpress.org/llms.txt`
 
 **Target:** Make WordPress AI Team (`#core-ai` / `make.wordpress.org/ai`)  
-**Status:** DRAFT — NOT SUBMITTED (awaiting sponsor approval before any Make post or public `llms.txt` submission)
+**Status:** PARTIALLY SUBMITTED (2026-11-30) — GitHub: [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446). Make.wordpress.org/ai paste **pending** ([tracking #22](https://github.com/patilswapnilv/wp-agent-experience/issues/22)). Live `wordpress.org/llms.txt` edit still needs Meta/docs owners.
 
 ---
 
@@ -101,6 +101,6 @@ All **63** runs used a **single model family**. Cross-vendor Harbor Docker evalu
 
 ## Checklist before any external action
 
-- [ ] Sponsor reviews contested-docs + three-wedge framing  
-- [ ] Sponsor approves Make / `llms.txt` publication for this draft specifically  
-- [ ] Keep Harbor section honest (pending) in any public post  
+- [x] Sponsor reviews contested-docs + three-wedge framing  
+- [x] Sponsor approves Make / `llms.txt` publication — GitHub [#1446](https://github.com/WordPress/ai/issues/1446) opened; Make paste pending [#22](https://github.com/patilswapnilv/wp-agent-experience/issues/22)  
+- [x] Keep Harbor section honest (pending) in any public post  

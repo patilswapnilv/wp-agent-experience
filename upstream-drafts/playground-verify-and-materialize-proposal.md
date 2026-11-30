@@ -1,7 +1,7 @@
 # Draft Proposal — WordPress Playground CLI: Structured Verify + Materialize Export
 
 **Target:** [`WordPress/wordpress-playground`](https://github.com/WordPress/wordpress-playground) (`@wp-playground/cli` / Blueprint runtime)  
-**Status:** DRAFT — NOT SUBMITTED (awaiting sponsor approval before any GitHub issue or PR)  
+**Status:** SUBMITTED as issue — [`WordPress/wordpress-playground#4792`](https://github.com/WordPress/wordpress-playground/issues/4792) (2026-11-30). Follow-up PR still needs separate sponsor approval after design agreement.  
 **Reference implementation:** [`wpai-cli`](../packages/wpai-cli/) in this repository (`wpai verify`, `wpai export`) — a research harness, **not** a candidate second official CLI
 
 ---
@@ -149,7 +149,8 @@ Do not cite fabricated cross-vendor numbers in any Playground issue body.
 
 ## Checklist before any external action
 
-- [ ] Sponsor reviews this draft  
-- [ ] Sponsor approves opening a Playground **issue** (and separately, any later **PR**)  
-- [ ] Issue/PR text stays free of unpublished Harbor claims  
-- [ ] Frame `wpai` only as reference implementation  
+- [x] Sponsor reviews this draft  
+- [x] Sponsor approves opening a Playground **issue** → [#4792](https://github.com/WordPress/wordpress-playground/issues/4792)  
+- [ ] Sponsor separately approves any later **PR**  
+- [x] Issue text stays free of unpublished Harbor claims  
+- [x] Frame `wpai` only as reference implementation  

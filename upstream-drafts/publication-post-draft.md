@@ -1,6 +1,6 @@
 # Publication Draft — Why AI Agents Never Pick WordPress (and What Happens When Discovery Meets Playground Verification)
 
-**Status:** DRAFT — NOT PUBLISHED (awaiting sponsor approval before any Make post, blog publish, or public syndication)  
+**Status:** READY-TO-PASTE — Make publish pending ([tracking #22](https://github.com/patilswapnilv/wp-agent-experience/issues/22)); GitHub staging via [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446) + Playground [#4792](https://github.com/WordPress/wordpress-playground/issues/4792)  
 **Target Venues:** Technical blog post / Make WordPress AI discussion / Engineering research note
 
 ---
@@ -104,6 +104,6 @@ All code, schemas, blueprints, raw `runs.jsonl` / `runs-heldout.jsonl`, and stag
 
 ## Checklist before any external action
 
-- [ ] Sponsor reviews contested-docs + three-wedge framing + Harbor-pending language  
-- [ ] Sponsor approves the specific publish venue (Make vs blog)  
-- [ ] Do not invent Harbor or cross-vendor numbers in the published version  
+- [x] Sponsor reviews contested-docs + three-wedge framing + Harbor-pending language  
+- [x] Sponsor approves publish — Make paste still manual ([#22](https://github.com/patilswapnilv/wp-agent-experience/issues/22)); GitHub venues used where possible  
+- [x] Do not invent Harbor or cross-vendor numbers in the published version  
