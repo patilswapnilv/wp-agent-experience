@@ -9,6 +9,7 @@ Starter WordPress Blueprint for local small businesses, service providers, and c
 - **MU-Plugin (`/wordpress/wp-content/mu-plugins/wpai-business.php`):**
   - Registers `GET /wp-json/wpai/v1/business-info` exposing opening hours, contact details, and services.
   - Registers WordPress 6.9+ Abilities API category `wpai` and ability `wpai/get-business-info` (cleanly guarded with `function_exists()`).
+  - Ability `meta` is mcp-adapter-oriented: `public`, `show_in_rest`, `mcp.public` + `mcp.type: tool`, and read-only MCP annotation hints. With [`mcp-adapter`](https://github.com/WordPress/mcp-adapter) installed on a live site, the ability can surface via the default MCP server; Playground `verify.json` still asserts `wpai/get-business-info` without requiring mcp-adapter.
 
 
 ## FSE layout (P1.2)

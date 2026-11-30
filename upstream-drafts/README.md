@@ -18,6 +18,7 @@
 3. [`wordpress-llms-txt-proposal.md`](./wordpress-llms-txt-proposal.md) — Make AI / `wordpress.org/llms.txt` proposal with contested-docs rubric, 63-run evidence, Harbor-pending honesty, and three-wedge adoption framing. **Submitted to GitHub:** [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446). **Make.wordpress.org/ai paste still pending** ([tracking #22](https://github.com/patilswapnilv/wp-agent-experience/issues/22)).
 4. [`publication-post-draft.md`](./publication-post-draft.md) — Technical research post: contested-docs rubric, verified 63-run results (36 main + 27 held-out), Condition D, three-wedge framing, Harbor-pending limitations. **Make publish pending** ([tracking #22](https://github.com/patilswapnilv/wp-agent-experience/issues/22) has ready-to-paste body).
 5. [`playground-verify-and-materialize-proposal.md`](./playground-verify-and-materialize-proposal.md) — Playground CLI proposal: structured verify JSON report + materialize export (WXR + declarative state; zero raw `runPHP` replay); frames `wpai` as reference implementation only. **Submitted:** [`WordPress/wordpress-playground#4792`](https://github.com/WordPress/wordpress-playground/issues/4792).
+6. [`playground-blueprint-gallery.md`](./playground-blueprint-gallery.md) — Official-ready **small-business** + **publishing** gallery packaging (WordPress naming, no `wpai-*` branding). **Not submitted** — approval required before gallery/examples PR.
 
 ## Sponsor Approval Checklist (Before Further External Actions)
 
@@ -28,4 +29,5 @@
 - [ ] Confirm repository visibility / license expectations for linking reproducible artifacts from upstream PRs.
 - [ ] Approve Harbor multi-vendor runs (keys) and any subsequent #26 evidence refresh.
 - [ ] Sponsor pastes Make/AI post from [#22](https://github.com/patilswapnilv/wp-agent-experience/issues/22) and lands live `wordpress.org/llms.txt` edit with Meta/docs owners.
+- [ ] Approve opening a Playground **gallery / examples PR** from `playground-blueprint-gallery.md`.
 - [ ] Approve any follow-up Playground **PR** after #4792 design agreement (issue only was approved).

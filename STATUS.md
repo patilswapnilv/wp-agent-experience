@@ -1,5 +1,16 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Core Adoption P2.1–P2.4 (2026-11-30)
+
+- **P2.1:** Public repositioning — three thin wedges (discovery skill, llms.txt/facts, Playground verify/materialize); `wpai` as research/reference CLI; MCP matrix (Playground MCP vs mcp-adapter vs `wpai mcp`) in `README.md`, `docs/architecture.md`, `packages/wpai-cli/README.md`.
+- **P2.2:** Staged [`upstream-drafts/playground-blueprint-gallery.md`](./upstream-drafts/playground-blueprint-gallery.md) (cleaned small-business + publishing; WordPress naming). **Approval required before gallery/examples PR.**
+- **P2.3:** `small-business` Ability `wpai/get-business-info` meta aligned to mcp-adapter (`public` / `mcp` / annotation hints); architecture §4 documents the demo path.
+- **P2.4:** `engines.node` → `>=24.18.0` (root + `wpai-cli`); CI Node **24**; `ENVIRONMENT.md` / `BLOCKERS.md` BLK-000 resolved; registry Playground `requires_node` updated. No reliance on ignoring `EBADENGINE`.
+- **Left alone:** P1.3 PHPCS (`composer.json` / `phpcs.xml.dist` / CI phpcs) for the parallel agent.
+- **Did not start P2.5** external pushes.
+
+---
+
 ## Checkpoint — Core Adoption P1.4 / P1.5 Submitted (2026-11-30)
 
 - **P1.4 (submitted):** Opened [`WordPress/wordpress-playground#4792`](https://github.com/WordPress/wordpress-playground/issues/4792) — structured `verify` JSON reports + safe Blueprint `materialize` export; `wpai` framed as reference only. Duplicate search found no prior equivalent issue.

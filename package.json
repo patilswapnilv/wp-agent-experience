@@ -10,7 +10,7 @@
     "url": "https://github.com/patilswapnilv/wp-agent-experience.git"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=24.18.0"
   },
   "workspaces": [
     "packages/*"

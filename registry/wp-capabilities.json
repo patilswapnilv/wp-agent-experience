@@ -198,7 +198,7 @@
       "command": "wpai init small-business --dir ./site && wpai verify ./site",
       "requires_docker": false,
       "requires_mysql": false,
-      "requires_node": ">=22.0.0",
+      "requires_node": ">=24.18.0",
       "database_engine": "SQLite (via WordPress Playground WASM)",
       "best_for": "One-command agent scaffolding, Git-versionable Blueprints, and automated functional verification with JSON output.",
       "limitations": [
@@ -212,7 +212,7 @@
       "command": "npx @wp-playground/cli@3.1.66 server --blueprint=./blueprint.json",
       "requires_docker": false,
       "requires_mysql": false,
-      "requires_node": ">=20.18.0",
+      "requires_node": ">=24.18.0",
       "database_engine": "SQLite (WebAssembly PHP)",
       "best_for": "Zero-Docker, zero-MySQL local WordPress server, headless Blueprint execution (`run-blueprint`), and ZIP snapshots.",
       "limitations": [

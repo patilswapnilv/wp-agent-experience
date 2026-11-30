@@ -3,6 +3,10 @@
  * Plugin Name: WPAI Small Business Starter
  * Description: Exposes business info via REST API (/wpai/v1/business-info) and WordPress Abilities API (wpai/get-business-info).
  * Version: 1.0.0
+ *
+ * Intentionally public read-only demo: permission_callback is __return_true for the
+ * business-info REST route and Ability only. Do not copy this pattern for write/mutating
+ * abilities. Ability meta follows WordPress/mcp-adapter opt-in (meta.public / meta.mcp).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -112,12 +116,22 @@ add_action(
 					'execute_callback'    => static function (): array {
 						return wpai_get_business_info_data();
 					},
+					// Public read-only demo metadata only — never use __return_true for writes.
 					'permission_callback' => '__return_true',
 					'meta'                => array(
-						'annotations'  => array(
-							'readonly' => true,
+						// mcp-adapter: abilities are private by default; opt into clients + MCP.
+						'public'       => true,
+						'show_in_rest' => true, // Required for REST on WP 6.9/7.0; WP 7.1+ also honors public.
+						'mcp'          => array(
+							'public' => true,
+							'type'   => 'tool',
 						),
-						'show_in_rest' => true,
+						'annotations'  => array(
+							'readonly'        => true, // Legacy / Abilities consumers.
+							'readOnlyHint'    => true, // MCP annotation hints (mcp-adapter).
+							'destructiveHint' => false,
+							'openWorldHint'   => false,
+						),
 					),
 				)
 			);

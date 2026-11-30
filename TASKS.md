@@ -26,10 +26,10 @@ Operating rules: external pushes/PRs/issues/Make posts require per-action sponso
 
 ### P2 — Positioning & adoption
 
-- [ ] **P2.1** Reposition README/architecture: three wedges + MCP matrix
-- [ ] **P2.2** Stage official-ready small-business + publishing gallery draft; ask before PR
-- [ ] **P2.3** Abilities/MCP Adapter demo path in small-business preset
-- [ ] **P2.4** Align Node engines/CI toward `>=24` with Playground pins
+- [x] **P2.1** Reposition README/architecture/`wpai-cli` README: three wedges + MCP matrix; `wpai` as research/reference CLI
+- [x] **P2.2** Stage official-ready small-business + publishing gallery draft (`upstream-drafts/playground-blueprint-gallery.md`) — **ask before gallery PR**
+- [x] **P2.3** Abilities/MCP Adapter demo path in `small-business` (mcp-oriented `meta` + architecture note)
+- [x] **P2.4** Align Node engines/CI to `>=24.18.0` with `@php-wasm` pins; retire EBADENGINE workaround
 - [ ] **P2.5** Execute adoption checklist with per-action approval (incl. #26 refresh)
 
 ### P0-B — Harbor multi-vendor evidence (keys required)
