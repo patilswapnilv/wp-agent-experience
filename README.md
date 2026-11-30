@@ -168,9 +168,9 @@ Evaluated on verbatim, platform-neutral prompts from [`apeatling/wp-agent-benchm
 ## Upstream Contributions & Roadmap
 
 ### Submitted & Staged Upstream Work
-- **Submitted PR:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) — Portable `wp-platform-selection` discovery skill
-- **Submitted PR:** [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) — WPAI Harbor overlay & evaluation integration
-- **Staged Proposals:** [`upstream-drafts/wordpress-llms-txt-proposal.md`](./upstream-drafts/wordpress-llms-txt-proposal.md) & [`upstream-drafts/publication-post-draft.md`](./upstream-drafts/publication-post-draft.md)
+- **Open PR:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) — Portable `wp-platform-selection` discovery skill (**open**)
+- **Open PR:** [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) — WPAI Harbor overlay & evaluation integration (**open**)
+- **Staged (not yet published):** [`upstream-drafts/wordpress-llms-txt-proposal.md`](./upstream-drafts/wordpress-llms-txt-proposal.md) & [`upstream-drafts/publication-post-draft.md`](./upstream-drafts/publication-post-draft.md) — see [`upstream-drafts/README.md`](./upstream-drafts/README.md)
 
 ### Engineering Roadmap (`wpai-cli`)
 - [x] **v0.2.2:** Bundle `registry/` and `skills/wp-platform-selection/` in npm tarball (`#1`), harden `src/paths.ts` against `cwd` shadowing (`T6`), add `npm run test:pack` CI smoke test, and ship Stage 1 fail-safe `wpai export` (`#2` Stage 1, contributed by [`@deshabhishek007`](https://github.com/deshabhishek007)).

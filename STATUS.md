@@ -1,5 +1,17 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Core Adoption Roadmap In Progress (2026-11-29)
+
+- **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Work proceeds in locked order; Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
+- **Package / version truth:** `wpai-cli@0.2.2` is the current published line; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
+- **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval. Do not claim “nothing submitted.”
+- **P0.3 (this checkpoint):** Governance docs updated for truthful PR/version status (`upstream-drafts/README.md`, `RELEASE.md`, `STATUS.md`, `TASKS.md`; `README.md` accuracy only).
+- **P0.4:** Harbor overlay runbook hardened in [`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/); placeholder Harbor result paths documented under [`benchmarks/results/`](./benchmarks/results/). No live Harbor agent trials; no fabricated Harbor metrics.
+- **Concurrent work:** Skill/registry sync (P0.1) may land separately under `skills/` / `registry/` — do not conflict with those edits from this meta/Harbor track.
+- **Next:** Complete P0.1 locally → ask approval before any push/re-review on #145 (P0.2) → then P1 craft items. Harbor live runs only after keys + approval.
+
+---
+
 ## Checkpoint `v0.2.2` — Stage 2 Materialized Export & Gate 3 MariaDB Parity Complete (2026-11-28T08:15Z)
 
 - **Stage 2 Hybrid Materialized Export (`#2`, `packages/wpai-cli/src/export.ts`):**
