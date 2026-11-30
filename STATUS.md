@@ -1,5 +1,15 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Core Adoption P1.4 / P1.5 Drafts (2026-11-30)
+
+- **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2).
+- **P1.4:** Staged [`upstream-drafts/playground-verify-and-materialize-proposal.md`](./upstream-drafts/playground-verify-and-materialize-proposal.md) — structured verify JSON + materialize export; `wpai` as reference only. **Approval required before Playground issue/PR.**
+- **P1.5:** Refreshed [`wordpress-llms-txt-proposal.md`](./upstream-drafts/wordpress-llms-txt-proposal.md) and [`publication-post-draft.md`](./upstream-drafts/publication-post-draft.md) with contested-docs rubric, 63-run evidence, Harbor-pending honesty, three-wedge framing. **Approval required before Make / public publish.**
+- **Inventory:** [`upstream-drafts/README.md`](./upstream-drafts/README.md) lists all five staged drafts.
+- **Did not touch:** `registry/` or `skills/` (owned elsewhere). No external publishes.
+
+---
+
 ## Checkpoint — Core Adoption P1.1 Complete (2026-11-30)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
