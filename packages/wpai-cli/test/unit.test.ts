@@ -226,12 +226,20 @@ describe('wpai init (all 6 presets)', () => {
         assert.equal(res.preset, preset);
         assert.equal(res.name, customName);
 
-        for (const requiredFile of ['blueprint.json', 'verify.json', 'package.json', 'README.md']) {
+        for (const requiredFile of ['blueprint.json', 'verify.json', 'package.json', 'README.md', 'content.wxr']) {
           assert.ok(
             fs.existsSync(path.join(tmpDir, requiredFile)),
             `Expected ${requiredFile} to exist for preset ${preset}`
           );
         }
+        assert.ok(
+          fs.existsSync(path.join(tmpDir, 'wp-content', 'mu-plugins')),
+          `Expected wp-content/mu-plugins for preset ${preset}`
+        );
+        assert.ok(
+          fs.existsSync(path.join(tmpDir, 'wp-content', 'themes')),
+          `Expected wp-content/themes for preset ${preset}`
+        );
 
         const bpPath = path.join(tmpDir, 'blueprint.json');
         const val = validateBlueprintFile(bpPath);
@@ -257,6 +265,7 @@ describe('wpai init (all 6 presets)', () => {
           fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8')
         ) as { scripts: Record<string, string> };
         assert.ok(pkgJson.scripts.start?.includes('@wp-playground/cli'));
+        assert.ok(pkgJson.scripts.start?.includes('--mount=./wp-content/'), 'start script must mount local wp-content');
         assert.ok(pkgJson.scripts.verify?.includes('wpai verify'));
 
         const readme = fs.readFileSync(path.join(tmpDir, 'README.md'), 'utf8');

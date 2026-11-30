@@ -1,5 +1,28 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Core Adoption P1.2 FSE Blueprints (2026-11-30)
+
+- **P1.2 (in progress / code landed):** All 6 presets rewritten FSE-first under `blueprints/<preset>/`:
+  - Block themes in `wp-content/themes/<slug>/` (`theme.json`, templates, parts, `functions.php`)
+  - Reviewable mu-plugins in `wp-content/mu-plugins/`
+  - Starter content via `content.wxr` + `importWxr`; `runPHP` limited to front-page / `wp_navigation` / role glue
+  - Blueprint steps: `setSiteOptions` → `activateTheme` → `importWxr` → glue `runPHP` (no `installTheme`/`writeFile` against mounts — hangs Playground)
+  - `verify.json` gains `required_theme`; probe + export handle bundled/local themes; `wpai init` mounts sibling `wp-content`
+- **Verified here:** `npm run validate` + `npm test` (45/45) green.
+- **Blocked here:** `npm run test:integration` cannot complete in this agent sandbox (`fetch failed` / `EPERM` / `0 CPU(s)`). Needs unsandboxed re-run: `npm run test:integration`.
+- **Generator:** `scripts/generate-fse-presets.py` (re-runnable). Did not start P1.3 PHPCS.
+
+---
+
+## Checkpoint — Core Adoption P0.2 Complete (2026-11-30)
+
+- **P0.2:** Synced contested-docs skill onto `WordPress/agent-skills#145` head `patilswapnilv:feat/wp-platform-selection` at **`4b989a05db1359123f698d0a96fe31dcaf380cc1`** (regular push from `9d9db1b`). PR remains **OPEN** (not merged).
+- **PR actions:** Comment + review-thread reply stating contested-docs evidence-based sync; `@flexseth` remains on requested reviewers (also `agent-skills-maintainers` team). Formal `RequestReviews` API is forbidden for fork authors without write on `WordPress/agent-skills`.
+- **Scope:** Updated upstream `skills/wp-platform-selection/SKILL.md` only (decision-matrix / evidence-facts / evals already matched). Did not add WPAI-only `evaluate-fit.mjs`. Did not touch Make posts or other upstreams.
+- **Next:** Await `#145` review; continue P1.2 FSE-first blueprints. Harbor live runs only after keys + approval.
+
+---
+
 ## Checkpoint — Core Adoption P1.4 / P1.5 Drafts (2026-11-30)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2).

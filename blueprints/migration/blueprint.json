@@ -1,15 +1,10 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "landingPage": "/",
-  "meta": {
-    "title": "Migrated Editable Site",
-    "author": "WPAI",
-    "description": "Reproducible static-HTML-to-WordPress migration starter with .html 301 redirects and Abilities API."
-  },
   "preferredVersions": {
     "php": "8.3",
     "wp": "latest"
   },
+  "landingPage": "/",
   "login": true,
   "steps": [
     {
@@ -21,17 +16,21 @@
       }
     },
     {
-      "step": "mkdir",
-      "path": "/wordpress/wp-content/mu-plugins"
+      "step": "activateTheme",
+      "themeFolderName": "editable-classic"
     },
     {
-      "step": "writeFile",
-      "path": "/wordpress/wp-content/mu-plugins/wpai-migration.php",
-      "data": "<?php\n/**\n * Plugin Name: WPAI Migration Essentials\n * Description: Legacy .html -> clean URL 301 redirect support, REST status route, and WP 6.9+ Abilities API registration.\n */\nif ( ! defined( 'ABSPATH' ) ) {\n    exit;\n}\n\nadd_action( 'template_redirect', function () {\n    $uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';\n    $path = (string) wp_parse_url( $uri, PHP_URL_PATH );\n    if ( preg_match( '#^/([a-z0-9_-]+)\\.html$#i', $path, $m ) ) {\n        $slug = strtolower( $m[1] );\n        $target = ( $slug === 'index' ) ? home_url( '/' ) : home_url( '/' . $slug . '/' );\n        wp_safe_redirect( $target, 301 );\n        exit;\n    }\n} );\n\nadd_action( 'rest_api_init', function () {\n    register_rest_route( 'wpai/v1', '/migration-status', array(\n        'methods'             => 'GET',\n        'permission_callback' => '__return_true',\n        'callback'            => function () {\n            $pages = wp_count_posts( 'page' );\n            return rest_ensure_response( array(\n                'site_name'         => get_bloginfo( 'name' ),\n                'editable_pages'    => isset( $pages->publish ) ? (int) $pages->publish : 0,\n                'legacy_redirects'  => true,\n            ) );\n        },\n    ) );\n} );\n\nadd_action( 'wp_abilities_api_categories_init', function () {\n    if ( function_exists( 'wp_register_ability_category' ) ) {\n        wp_register_ability_category( 'wpai', array(\n            'label'       => 'WPAI Migration',\n            'description' => 'Static-to-WordPress migration metadata abilities.',\n        ) );\n    }\n} );\n\nadd_action( 'wp_abilities_api_init', function () {\n    if ( function_exists( 'wp_register_ability' ) ) {\n        wp_register_ability( 'wpai/get-migration-status', array(\n            'label'               => 'Get Migration Status',\n            'description'         => 'Returns editable page count and legacy .html redirect status.',\n            'category'            => 'wpai',\n            'execute_callback'    => function () {\n                $pages = wp_count_posts( 'page' );\n                return array(\n                    'editable_pages'   => isset( $pages->publish ) ? (int) $pages->publish : 0,\n                    'legacy_redirects' => true,\n                );\n            },\n            'permission_callback' => '__return_true',\n            'meta'                => array( 'annotations' => array( 'readonly' => true ) ),\n        ) );\n    }\n} );\n"
+      "step": "importWxr",
+      "file": {
+        "resource": "bundled",
+        "path": "/content.wxr"
+      },
+      "importUsers": true,
+      "rewriteUrls": true
     },
     {
       "step": "runPHP",
-      "code": "<?php\nrequire_once '/wordpress/wp-load.php';\n\n$pages = array(\n    'home'    => array( 'title' => 'Home', 'content' => '<!-- wp:heading {\"level\":1} --><h1>Now Visually Editable in WordPress</h1><!-- /wp:heading --><!-- wp:paragraph --><p>All migrated sections can be edited directly in the Block Editor without touching HTML files.</p><!-- /wp:paragraph -->' ),\n    'about'   => array( 'title' => 'About', 'content' => '<!-- wp:heading {\"level\":1} --><h1>About Us</h1><!-- /wp:heading -->' ),\n    'contact' => array( 'title' => 'Contact', 'content' => '<!-- wp:heading {\"level\":1} --><h1>Contact</h1><!-- /wp:heading -->' ),\n);\n\n$home_id = 0;\nforeach ( $pages as $slug => $cfg ) {\n    $existing = get_page_by_path( $slug );\n    if ( ! $existing ) {\n        $id = wp_insert_post( array(\n            'post_type'    => 'page',\n            'post_status'  => 'publish',\n            'post_name'    => $slug,\n            'post_title'   => $cfg['title'],\n            'post_content' => $cfg['content'],\n        ) );\n    } else {\n        $id = $existing->ID;\n    }\n    if ( $slug === 'home' ) {\n        $home_id = (int) $id;\n    }\n}\n\nif ( $home_id > 0 ) {\n    update_option( 'show_on_front', 'page' );\n    update_option( 'page_on_front', $home_id );\n}\nflush_rewrite_rules();\n"
+      "code": "<?php\nrequire '/wordpress/wp-load.php';\n\n$front = get_page_by_path( 'home', OBJECT, 'page' );\nif ( $front ) {\n\tupdate_option( 'show_on_front', 'page' );\n\tupdate_option( 'page_on_front', (int) $front->ID );\n}\n\n\n// Prefer wp_navigation CPT (block themes) over classic menus.\n$nav_links = '';\n$pages = get_pages( array( 'sort_column' => 'menu_order,post_title' ) );\nforeach ( $pages as $page ) {\n\t$nav_links .= sprintf(\n\t\t'<!-- wp:navigation-link {\"label\":%s,\"type\":\"page\",\"id\":%d,\"url\":%s,\"kind\":\"post-type\"} /-->\\n',\n\t\twp_json_encode( $page->post_title ),\n\t\t(int) $page->ID,\n\t\twp_json_encode( get_permalink( $page ) )\n\t);\n}\n\n$existing_nav = get_posts(\n\tarray(\n\t\t'post_type'      => 'wp_navigation',\n\t\t'name'           => 'primary',\n\t\t'post_status'    => 'publish',\n\t\t'posts_per_page' => 1,\n\t)\n);\n\n$nav_post = array(\n\t'post_type'    => 'wp_navigation',\n\t'post_status'  => 'publish',\n\t'post_title'   => 'Primary',\n\t'post_name'    => 'primary',\n\t'post_content' => $nav_links,\n);\nif ( $existing_nav ) {\n\t$nav_post['ID'] = (int) $existing_nav[0]->ID;\n\twp_update_post( $nav_post, true );\n} else {\n\twp_insert_post( $nav_post, true );\n}\n\nflush_rewrite_rules( true );\n"
     }
   ]
 }

@@ -1,6 +1,8 @@
 {
   "blueprint": "commerce",
   "expected_blogname": "Northline Bike Parts",
+  "required_theme": "northline",
+  "required_front_page_slug": "shop",
   "required_pages": [
     "shop",
     "shipping",

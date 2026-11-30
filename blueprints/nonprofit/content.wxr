@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- WordPress eXtended RSS for WPAI FSE blueprint starter content -->
+<rss version="2.0"
+	xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:wp="http://wordpress.org/export/1.2/">
+<channel>
+	<title>Community Nonprofit Starter</title>
+	<link>https://example.com</link>
+	<description>Nonprofit community hub</description>
+	<pubDate>Sat, 01 Jun 2024 12:00:00 +0000</pubDate>
+	<language>en-US</language>
+	<wp:wxr_version>1.2</wp:wxr_version>
+	<wp:base_site_url>https://example.com</wp:base_site_url>
+	<wp:base_blog_url>https://example.com</wp:base_blog_url>
+
+	<item>
+		<title><![CDATA[Home]]></title>
+		<link>https://example.com/home/</link>
+		<pubDate>Sat, 01 Jun 2024 12:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://example.com/?p=2</guid>
+		<description></description>
+		<content:encoded><![CDATA[<!-- wp:heading {"level":1} --><h1>Serving Our Community Together</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Edit our mission, events, and impact stories directly in the WordPress Block Editor.</p><!-- /wp:paragraph -->]]></content:encoded>
+		<excerpt:encoded><![CDATA[]]></excerpt:encoded>
+		<wp:post_id>2</wp:post_id>
+		<wp:post_date>2024-06-01 12:00:00</wp:post_date>
+		<wp:post_date_gmt>2024-06-01 12:00:00</wp:post_date_gmt>
+		<wp:post_modified>2024-06-01 12:00:00</wp:post_modified>
+		<wp:post_modified_gmt>2024-06-01 12:00:00</wp:post_modified_gmt>
+		<wp:comment_status>closed</wp:comment_status>
+		<wp:ping_status>closed</wp:ping_status>
+		<wp:post_name>home</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_parent>0</wp:post_parent>
+		<wp:menu_order>0</wp:menu_order>
+		<wp:post_type>page</wp:post_type>
+		<wp:post_password></wp:post_password>
+		<wp:is_sticky>0</wp:is_sticky>
+	</item>
+	<item>
+		<title><![CDATA[Events]]></title>
+		<link>https://example.com/events/</link>
+		<pubDate>Sat, 01 Jun 2024 12:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://example.com/?p=3</guid>
+		<description></description>
+		<content:encoded><![CDATA[<!-- wp:heading {"level":1} --><h1>Upcoming Community Events</h1><!-- /wp:heading -->]]></content:encoded>
+		<excerpt:encoded><![CDATA[]]></excerpt:encoded>
+		<wp:post_id>3</wp:post_id>
+		<wp:post_date>2024-06-01 12:00:00</wp:post_date>
+		<wp:post_date_gmt>2024-06-01 12:00:00</wp:post_date_gmt>
+		<wp:post_modified>2024-06-01 12:00:00</wp:post_modified>
+		<wp:post_modified_gmt>2024-06-01 12:00:00</wp:post_modified_gmt>
+		<wp:comment_status>closed</wp:comment_status>
+		<wp:ping_status>closed</wp:ping_status>
+		<wp:post_name>events</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_parent>0</wp:post_parent>
+		<wp:menu_order>0</wp:menu_order>
+		<wp:post_type>page</wp:post_type>
+		<wp:post_password></wp:post_password>
+		<wp:is_sticky>0</wp:is_sticky>
+	</item>
+	<item>
+		<title><![CDATA[Donate]]></title>
+		<link>https://example.com/donate/</link>
+		<pubDate>Sat, 01 Jun 2024 12:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://example.com/?p=4</guid>
+		<description></description>
+		<content:encoded><![CDATA[<!-- wp:heading {"level":1} --><h1>Support Our Mission</h1><!-- /wp:heading --><!-- wp:paragraph --><p>Connect GiveWP or Stripe to accept one-time and recurring donations.</p><!-- /wp:paragraph -->]]></content:encoded>
+		<excerpt:encoded><![CDATA[]]></excerpt:encoded>
+		<wp:post_id>4</wp:post_id>
+		<wp:post_date>2024-06-01 12:00:00</wp:post_date>
+		<wp:post_date_gmt>2024-06-01 12:00:00</wp:post_date_gmt>
+		<wp:post_modified>2024-06-01 12:00:00</wp:post_modified>
+		<wp:post_modified_gmt>2024-06-01 12:00:00</wp:post_modified_gmt>
+		<wp:comment_status>closed</wp:comment_status>
+		<wp:ping_status>closed</wp:ping_status>
+		<wp:post_name>donate</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_parent>0</wp:post_parent>
+		<wp:menu_order>0</wp:menu_order>
+		<wp:post_type>page</wp:post_type>
+		<wp:post_password></wp:post_password>
+		<wp:is_sticky>0</wp:is_sticky>
+	</item>
+	<item>
+		<title><![CDATA[Volunteer]]></title>
+		<link>https://example.com/volunteer/</link>
+		<pubDate>Sat, 01 Jun 2024 12:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://example.com/?p=5</guid>
+		<description></description>
+		<content:encoded><![CDATA[<!-- wp:heading {"level":1} --><h1>Volunteer Signup</h1><!-- /wp:heading -->]]></content:encoded>
+		<excerpt:encoded><![CDATA[]]></excerpt:encoded>
+		<wp:post_id>5</wp:post_id>
+		<wp:post_date>2024-06-01 12:00:00</wp:post_date>
+		<wp:post_date_gmt>2024-06-01 12:00:00</wp:post_date_gmt>
+		<wp:post_modified>2024-06-01 12:00:00</wp:post_modified>
+		<wp:post_modified_gmt>2024-06-01 12:00:00</wp:post_modified_gmt>
+		<wp:comment_status>closed</wp:comment_status>
+		<wp:ping_status>closed</wp:ping_status>
+		<wp:post_name>volunteer</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_parent>0</wp:post_parent>
+		<wp:menu_order>0</wp:menu_order>
+		<wp:post_type>page</wp:post_type>
+		<wp:post_password></wp:post_password>
+		<wp:is_sticky>0</wp:is_sticky>
+	</item>
+	<item>
+		<title><![CDATA[Community Park Cleanup]]></title>
+		<link>https://example.com/community-park-cleanup/</link>
+		<pubDate>Sat, 01 Jun 2024 12:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://example.com/?p=30</guid>
+		<description></description>
+		<content:encoded><![CDATA[<!-- wp:paragraph --><p>Join our volunteers for Community Park Cleanup.</p><!-- /wp:paragraph -->]]></content:encoded>
+		<excerpt:encoded><![CDATA[]]></excerpt:encoded>
+		<wp:post_id>30</wp:post_id>
+		<wp:post_date>2024-06-01 12:00:00</wp:post_date>
+		<wp:post_date_gmt>2024-06-01 12:00:00</wp:post_date_gmt>
+		<wp:post_modified>2024-06-01 12:00:00</wp:post_modified>
+		<wp:post_modified_gmt>2024-06-01 12:00:00</wp:post_modified_gmt>
+		<wp:comment_status>closed</wp:comment_status>
+		<wp:ping_status>closed</wp:ping_status>
+		<wp:post_name>community-park-cleanup</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_parent>0</wp:post_parent>
+		<wp:menu_order>0</wp:menu_order>
+		<wp:post_type>wpai_event</wp:post_type>
+		<wp:post_password></wp:post_password>
+		<wp:is_sticky>0</wp:is_sticky>
+		<wp:postmeta>
+			<wp:meta_key>_wpai_event_date</wp:meta_key>
+			<wp:meta_value><![CDATA[2026-12-06]]></wp:meta_value>
+		</wp:postmeta>
+	</item>
+	<item>
+		<title><![CDATA[Annual Winter Fundraiser]]></title>
+		<link>https://example.com/annual-winter-fundraiser/</link>
+		<pubDate>Sat, 01 Jun 2024 12:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://example.com/?p=31</guid>
+		<description></description>
+		<content:encoded><![CDATA[<!-- wp:paragraph --><p>Join our volunteers for Annual Winter Fundraiser.</p><!-- /wp:paragraph -->]]></content:encoded>
+		<excerpt:encoded><![CDATA[]]></excerpt:encoded>
+		<wp:post_id>31</wp:post_id>
+		<wp:post_date>2024-06-01 12:00:00</wp:post_date>
+		<wp:post_date_gmt>2024-06-01 12:00:00</wp:post_date_gmt>
+		<wp:post_modified>2024-06-01 12:00:00</wp:post_modified>
+		<wp:post_modified_gmt>2024-06-01 12:00:00</wp:post_modified_gmt>
+		<wp:comment_status>closed</wp:comment_status>
+		<wp:ping_status>closed</wp:ping_status>
+		<wp:post_name>annual-winter-fundraiser</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_parent>0</wp:post_parent>
+		<wp:menu_order>0</wp:menu_order>
+		<wp:post_type>wpai_event</wp:post_type>
+		<wp:post_password></wp:post_password>
+		<wp:is_sticky>0</wp:is_sticky>
+		<wp:postmeta>
+			<wp:meta_key>_wpai_event_date</wp:meta_key>
+			<wp:meta_value><![CDATA[2026-12-18]]></wp:meta_value>
+		</wp:postmeta>
+	</item>
+</channel>
+</rss>

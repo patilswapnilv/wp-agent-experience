@@ -70,6 +70,8 @@ export type ExportMode = 'auto' | 'materialized' | 'static';
 export interface VerifySpec {
   blueprint?: string;
   expected_blogname?: string;
+  /** Active theme stylesheet slug (e.g. block theme folder name). */
+  required_theme?: string;
   required_front_page_slug?: string;
   required_pages?: string[];
   required_posts_min?: number | Record<string, number>;

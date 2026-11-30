@@ -171,7 +171,14 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       assert.equal(sbExp.ok, true, JSON.stringify(sbExp.skipped_steps));
       assert.equal(sbExp.complete, true);
       assert.equal(sbExp.mode, 'materialized');
-      assert.deepEqual(sbExp.wp_content_files, [path.join('wp-content', 'mu-plugins', 'wpai-business.php')]);
+      assert.ok(
+        sbExp.wp_content_files.includes(path.join('wp-content', 'mu-plugins', 'wpai-business.php')),
+        `expected mu-plugin in export, got ${JSON.stringify(sbExp.wp_content_files)}`
+      );
+      assert.ok(
+        sbExp.wp_content_files.some((f) => f.includes(`${path.sep}themes${path.sep}hearthstone${path.sep}`)),
+        `expected hearthstone theme files in export, got ${JSON.stringify(sbExp.wp_content_files)}`
+      );
       assert.equal(sbExp.materialized?.page_on_front_slug, 'home');
       assert.equal(sbExp.materialized?.page_for_posts_slug, 'updates');
 

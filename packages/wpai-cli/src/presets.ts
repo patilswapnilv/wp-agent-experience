@@ -205,6 +205,39 @@ function slugifyPackageName(input: string): string {
   return slug || 'wpai-site';
 }
 
+/**
+ * Build `--mount=./wp-content/...` flags so plain `@wp-playground/cli` can see local
+ * block themes and mu-plugins the same way `wpai verify` does.
+ */
+export function buildPlaygroundMountFlags(projectDir: string): string[] {
+  const flags: string[] = [];
+  const wpContent = path.join(projectDir, 'wp-content');
+  const rootStat = fs.lstatSync(wpContent, { throwIfNoEntry: false });
+  if (!rootStat || rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
+    return flags;
+  }
+
+  for (const kind of ['themes', 'plugins'] as const) {
+    const kindDir = path.join(wpContent, kind);
+    const kindStat = fs.lstatSync(kindDir, { throwIfNoEntry: false });
+    if (!kindStat || kindStat.isSymbolicLink() || !kindStat.isDirectory()) continue;
+    for (const entry of fs.readdirSync(kindDir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue;
+      const entryPath = path.join(kindDir, entry.name);
+      const entryStat = fs.lstatSync(entryPath, { throwIfNoEntry: false });
+      if (!entryStat || entryStat.isSymbolicLink() || !entryStat.isDirectory()) continue;
+      flags.push(`--mount=./wp-content/${kind}/${entry.name}:/wordpress/wp-content/${kind}/${entry.name}`);
+    }
+  }
+
+  const muDir = path.join(wpContent, 'mu-plugins');
+  const muStat = fs.lstatSync(muDir, { throwIfNoEntry: false });
+  if (muStat && !muStat.isSymbolicLink() && muStat.isDirectory()) {
+    flags.push('--mount=./wp-content/mu-plugins:/wordpress/wp-content/mu-plugins');
+  }
+  return flags;
+}
+
 export function initProject(options: InitOptions): InitResult {
   const template = loadPreset(options.preset);
   const targetDir = path.resolve(options.dir);
@@ -235,7 +268,10 @@ export function initProject(options: InitOptions): InitResult {
 
   const siteName = options.name ?? template.defaultName;
 
-  // Write package.json with @wp-playground/cli scripts
+  // Write package.json with @wp-playground/cli scripts.
+  // Mount sibling themes/plugins/mu-plugins so FSE presets activate without installTheme.
+  const pgMountFlags = buildPlaygroundMountFlags(targetDir).join(' ');
+  const mountArgs = pgMountFlags ? ` ${pgMountFlags}` : '';
   const pkgPath = path.join(targetDir, 'package.json');
   const pkgJson = {
     name: slugifyPackageName(siteName),
@@ -243,8 +279,8 @@ export function initProject(options: InitOptions): InitResult {
     private: true,
     description: `${siteName} — WordPress Playground project scaffolded by wpai (${options.preset}).`,
     scripts: {
-      start: 'npx -y @wp-playground/cli@3.1.66 server --blueprint=./blueprint.json --blueprint-may-read-adjacent-files --port=9400',
-      'run-blueprint': 'npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint=./blueprint.json --blueprint-may-read-adjacent-files',
+      start: `npx -y @wp-playground/cli@3.1.66 server --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs} --port=9400`,
+      'run-blueprint': `npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs}`,
       verify: 'wpai verify .',
     },
   };

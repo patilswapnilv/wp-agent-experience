@@ -10,18 +10,26 @@ Starter WordPress Blueprint for local small businesses, service providers, and c
   - Registers `GET /wp-json/wpai/v1/business-info` exposing opening hours, contact details, and services.
   - Registers WordPress 6.9+ Abilities API category `wpai` and ability `wpai/get-business-info` (cleanly guarded with `function_exists()`).
 
+
+## FSE layout (P1.2)
+
+- Block theme under `wp-content/themes/` (`theme.json`, templates, template parts; Navigation via `wp_navigation` + page-list).
+- Reviewable mu-plugin under `wp-content/mu-plugins/` (referenced from `blueprint.json` via bundled resource, not inline JSON-escaped PHP).
+- Starter content in `content.wxr` (`importWxr`); `runPHP` is limited to front-page options, navigation, role glue, and rewrite flush.
+- Playground CLI needs `--blueprint-may-read-adjacent-files` (included in `wpai init` package scripts).
+
 ## Usage
 
 Run headlessly to verify setup:
 
 ```bash
-npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint=blueprints/small-business/blueprint.json
+npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/small-business/blueprint.json
 ```
 
 Start a local interactive preview server:
 
 ```bash
-npx -y @wp-playground/cli@3.1.66 server --blueprint=blueprints/small-business/blueprint.json
+npx -y @wp-playground/cli@3.1.66 server --blueprint-may-read-adjacent-files --blueprint=blueprints/small-business/blueprint.json
 ```
 
 ## Verification Spec
