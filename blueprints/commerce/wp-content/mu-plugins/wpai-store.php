@@ -3,6 +3,8 @@
  * Plugin Name: WPAI Commerce Starter
  * Description: Deterministic online store catalog (wpai_product CPT), weight-based shipping REST endpoint, and Abilities API registration.
  * Version: 1.0.0
+ *
+ * @package wpai
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -49,6 +51,12 @@ add_action(
 	}
 );
 
+/**
+ * Deterministic weight-based shipping quote for the demo store.
+ *
+ * @param float $weight_kg Parcel weight in kilograms.
+ * @return array{weight_kg: float, tier: string, currency: string, rate: float}
+ */
 function wpai_calculate_shipping_quote( float $weight_kg ): array {
 	$weight = max( 0.0, $weight_kg );
 	if ( $weight <= 0.5 ) {
@@ -72,6 +80,11 @@ function wpai_calculate_shipping_quote( float $weight_kg ): array {
 	);
 }
 
+/**
+ * List published wpai_product posts for the catalog Ability/REST surface.
+ *
+ * @return list<array<string, mixed>>
+ */
 function wpai_list_store_products(): array {
 	$posts = get_posts(
 		array(
@@ -182,6 +195,6 @@ add_action(
 					),
 				)
 			);
-		}
+		}//end if
 	}
 );

@@ -3,12 +3,19 @@
  * Plugin Name: WPAI Publishing Starter
  * Description: Exposes editorial metrics via REST (/wpai/v1/editorial-summary) and WordPress Abilities API (wpai/editorial-summary).
  * Version: 1.0.0
+ *
+ * @package wpai
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Build the editorial-summary payload for REST and Abilities.
+ *
+ * @return array<string, mixed>
+ */
 function wpai_get_editorial_summary(): array {
 	$post_counts = wp_count_posts( 'post' );
 	$categories  = get_categories( array( 'hide_empty' => false ) );
@@ -112,6 +119,6 @@ add_action(
 					),
 				)
 			);
-		}
+		}//end if
 	}
 );

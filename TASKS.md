@@ -20,7 +20,7 @@ Operating rules: external pushes/PRs/issues/Make posts require per-action sponso
 
 - [x] **P1.1** Align registry `blueprint_preset` maps to all 6 presets + bump version (`nonprofit-org`→`nonprofit`, `make-editable`→`migration`, `course-membership`→`course`; registry `0.1.1`)
 - [x] **P1.2** FSE-first rewrite of all 6 blueprints (theme.json, WXR, file mu-plugins) — `activateTheme` + mounts; `required_theme`; export excludes runtime importer; integration **9/9**
-- [ ] **P1.3** Add WPCS/PHPCS + i18n/escape hygiene and CI gate for bundled PHP
+- [x] **P1.3** Add WPCS/PHPCS + i18n/escape hygiene and CI gate for bundled PHP
 - [x] **P1.4** Draft + open Playground issue — [`WordPress/wordpress-playground#4792`](https://github.com/WordPress/wordpress-playground/issues/4792) (verify JSON + materialize export; `wpai` reference only). Follow-up **PR** still needs separate approval after design bikeshed.
 - [x] **P1.5** Refresh drafts + advance publish — GitHub [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446); Make paste **pending** via tracking [`#22`](https://github.com/patilswapnilv/wp-agent-experience/issues/22) (ready-to-paste bodies; no Make session in agent env)
 

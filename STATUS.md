@@ -1,12 +1,19 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Core Adoption P1.3 PHPCS + Publishing Authorship (2026-12-02)
+
+- **P1.3:** Shipped WPCS/PHPCS gate — root `composer.json` + `composer.lock` (`wp-coding-standards/wpcs`), `phpcs.xml.dist` scoped to `packages/wpai-cli/src/php` and `blueprints/*/wp-content`, `composer`/`npm` `lint:php`, CI job **PHPCS (WPCS)**. `./vendor/bin/phpcs` exits **0**. `vendor/` gitignored; lockfile committed.
+- **Production Parity fix:** Publishing glue remaps article authors after `importWxr` (Playground assigned posts to admin); targets `maya_editor` / `david_author` / `priya_contributor` by slug so MariaDB authorship assertion passes.
+- **Left alone:** P0-B (keys) and P2.5 (sponsor approval). Local Docker unavailable — parity confirmation via CI after push.
+
+---
+
 ## Checkpoint — Core Adoption P2.1–P2.4 (2026-11-30)
 
 - **P2.1:** Public repositioning — three thin wedges (discovery skill, llms.txt/facts, Playground verify/materialize); `wpai` as research/reference CLI; MCP matrix (Playground MCP vs mcp-adapter vs `wpai mcp`) in `README.md`, `docs/architecture.md`, `packages/wpai-cli/README.md`.
 - **P2.2:** Staged [`upstream-drafts/playground-blueprint-gallery.md`](./upstream-drafts/playground-blueprint-gallery.md) (cleaned small-business + publishing; WordPress naming). **Approval required before gallery/examples PR.**
 - **P2.3:** `small-business` Ability `wpai/get-business-info` meta aligned to mcp-adapter (`public` / `mcp` / annotation hints); architecture §4 documents the demo path.
 - **P2.4:** `engines.node` → `>=24.18.0` (root + `wpai-cli`); CI Node **24**; `ENVIRONMENT.md` / `BLOCKERS.md` BLK-000 resolved; registry Playground `requires_node` updated. No reliance on ignoring `EBADENGINE`.
-- **Left alone:** P1.3 PHPCS (`composer.json` / `phpcs.xml.dist` / CI phpcs) for the parallel agent.
 - **Did not start P2.5** external pushes.
 
 ---

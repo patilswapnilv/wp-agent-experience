@@ -7,26 +7,33 @@
  * Intentionally public read-only demo: permission_callback is __return_true for the
  * business-info REST route and Ability only. Do not copy this pattern for write/mutating
  * abilities. Ability meta follows WordPress/mcp-adapter opt-in (meta.public / meta.mcp).
+ *
+ * @package wpai
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Build the bakery business-info payload for REST and Abilities.
+ *
+ * @return array<string, mixed>
+ */
 function wpai_get_business_info_data(): array {
 	return array(
-		'name'        => get_bloginfo( 'name' ),
-		'tagline'     => get_bloginfo( 'description' ),
-		'address'     => '412 Market Street, Suite B',
-		'phone'       => '(555) 014-8920',
-		'email'       => 'hello@hearthstonebakery.example',
-		'hours'       => array(
+		'name'     => get_bloginfo( 'name' ),
+		'tagline'  => get_bloginfo( 'description' ),
+		'address'  => '412 Market Street, Suite B',
+		'phone'    => '(555) 014-8920',
+		'email'    => 'hello@hearthstonebakery.example',
+		'hours'    => array(
 			'tuesday_friday' => '07:00 - 17:00',
 			'saturday'       => '08:00 - 16:00',
 			'sunday'         => '08:00 - 14:00',
 			'monday'         => 'Closed',
 		),
-		'services'    => array(
+		'services' => array(
 			array(
 				'name'        => 'Daily Sourdough & Pastries',
 				'description' => 'Naturally leavened country loaves, croissants, and seasonal tarts baked fresh every morning.',
@@ -121,20 +128,23 @@ add_action(
 					'meta'                => array(
 						// mcp-adapter: abilities are private by default; opt into clients + MCP.
 						'public'       => true,
-						'show_in_rest' => true, // Required for REST on WP 6.9/7.0; WP 7.1+ also honors public.
-						'mcp'          => array(
-							'public' => true,
-							'type'   => 'tool',
-						),
+						'show_in_rest' => true,
+						// Required for REST on WP 6.9/7.0; WP 7.1+ also honors public.
+														'mcp' => array(
+															'public' => true,
+															'type' => 'tool',
+														),
 						'annotations'  => array(
-							'readonly'        => true, // Legacy / Abilities consumers.
-							'readOnlyHint'    => true, // MCP annotation hints (mcp-adapter).
-							'destructiveHint' => false,
-							'openWorldHint'   => false,
+							'readonly'      => true,
+							// Legacy / Abilities consumers.
+																'readOnlyHint' => true,
+							// MCP annotation hints (mcp-adapter).
+																'destructiveHint' => false,
+							'openWorldHint' => false,
 						),
 					),
 				)
 			);
-		}
+		}//end if
 	}
 );

@@ -740,6 +740,32 @@ foreach ( $user_defs as $u ) {
 	}
 }
 
+// Playground importWxr often assigns posts to admin even when WXR creators are present.
+// Remap known article slugs onto editorial logins so materialize + MariaDB parity keep authorship.
+$author_by_slug = array(
+	'town-council-approves-riverwalk-trail'   => 'maya_editor',
+	'saturday-farmers-market-expands-vendors' => 'david_author',
+	'civic-theater-announces-winter-season'   => 'david_author',
+	'why-protected-bike-lanes-matter-downtown'=> 'priya_contributor',
+);
+foreach ( $author_by_slug as $slug => $login ) {
+	$post = get_page_by_path( $slug, OBJECT, 'post' );
+	$user = get_user_by( 'login', $login );
+	if ( ! $post || ! $user ) {
+		continue;
+	}
+	if ( (int) $post->post_author === (int) $user->ID ) {
+		continue;
+	}
+	wp_update_post(
+		array(
+			'ID'          => (int) $post->ID,
+			'post_author' => (int) $user->ID,
+		),
+		true
+	);
+}
+
 $nav_links = '';
 $pages = get_pages( array( 'sort_column' => 'menu_order,post_title' ) );
 foreach ( $pages as $page ) {
