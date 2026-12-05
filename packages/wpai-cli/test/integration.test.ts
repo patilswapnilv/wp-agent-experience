@@ -17,17 +17,36 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const cliEntry = path.resolve(__dirname, '../../dist/cli.js');
 
+/** Playground boots + WXR import regularly need >90s under suite load; keep headroom. */
+const VERIFY_TIMEOUT_MS = '120000';
+const EXPORT_TIMEOUT_MS = '180000';
+/** Pretty-printed export JSON can exceed Node's default 1 MiB maxBuffer once themes are bundled. */
+const CLI_MAX_BUFFER = 32 * 1024 * 1024;
+
+function runCliJson<T>(args: string[], timeoutMs = 180_000): T {
+  const raw = execFileSync(process.execPath, [cliEntry, ...args], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: CLI_MAX_BUFFER,
+    timeout: timeoutMs,
+  });
+  return JSON.parse(raw) as T;
+}
+
 describe('wpai live WordPress Playground integration smoke test', () => {
   it('runs wpai init small-business -> wpai validate -> wpai verify against real WordPress Playground', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-smoke-'));
     try {
       // 1. Init small-business preset
-      const initOut = execFileSync(
-        process.execPath,
-        [cliEntry, 'init', 'small-business', '--dir', tmpDir, '--name', 'Sunny Bakery', '--json'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-      );
-      const initJson = JSON.parse(initOut) as { ok: boolean; preset: string; name: string; source: string };
+      const initJson = runCliJson<{ ok: boolean; preset: string; name: string; source: string }>([
+        'init',
+        'small-business',
+        '--dir',
+        tmpDir,
+        '--name',
+        'Sunny Bakery',
+        '--json',
+      ]);
       assert.equal(initJson.ok, true);
       assert.equal(initJson.preset, 'small-business');
       assert.equal(initJson.name, 'Sunny Bakery');
@@ -35,21 +54,14 @@ describe('wpai live WordPress Playground integration smoke test', () => {
 
       // 2. Validate generated blueprint
       const bpPath = path.join(tmpDir, 'blueprint.json');
-      const valOut = execFileSync(
-        process.execPath,
-        [cliEntry, 'validate', bpPath, '--json'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-      );
-      const valJson = JSON.parse(valOut) as { valid: boolean; errors: unknown[] };
+      const valJson = runCliJson<{ valid: boolean; errors: unknown[] }>(['validate', bpPath, '--json']);
       assert.equal(valJson.valid, true, JSON.stringify(valJson.errors));
 
       // 3. Verify against REAL WordPress Playground
-      const verifyOut = execFileSync(
-        process.execPath,
-        [cliEntry, 'verify', tmpDir, '--timeout', '90000', '--json'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+      const report = runCliJson<VerifyReport>(
+        ['verify', tmpDir, '--timeout', VERIFY_TIMEOUT_MS, '--json'],
+        180_000
       );
-      const report = JSON.parse(verifyOut) as VerifyReport;
 
       assert.equal(report.ok, true, JSON.stringify(report, null, 2));
       assert.equal(report.wordpress_loaded, true);
@@ -73,12 +85,10 @@ describe('wpai live WordPress Playground integration smoke test', () => {
   for (const preset of PRESET_NAMES) {
     it(`verifies repo blueprint "${preset}" end-to-end in WordPress Playground`, () => {
       const bpDir = path.resolve(__dirname, '../../../../blueprints', preset);
-      const verifyOut = execFileSync(
-        process.execPath,
-        [cliEntry, 'verify', bpDir, '--timeout', '90000', '--json'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+      const report = runCliJson<VerifyReport>(
+        ['verify', bpDir, '--timeout', VERIFY_TIMEOUT_MS, '--json'],
+        180_000
       );
-      const report = JSON.parse(verifyOut) as VerifyReport;
       assert.equal(report.ok, true, JSON.stringify(report, null, 2));
       assert.equal(report.wordpress_loaded, true);
       assert.equal(report.abilities_api, true);
@@ -114,10 +124,11 @@ describe('wpai live WordPress Playground integration smoke test', () => {
 
       const res = spawnSync(
         process.execPath,
-        [cliEntry, 'verify', commerceDir, '--checks', strictChecksPath, '--timeout', '90000', '--json'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+        [cliEntry, 'verify', commerceDir, '--checks', strictChecksPath, '--timeout', VERIFY_TIMEOUT_MS, '--json'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: CLI_MAX_BUFFER, timeout: 180_000 }
       );
       assert.equal(res.status, 1, `Expected exit status 1 when minimums/requirements are unmet, got ${res.status}`);
+      assert.ok(res.stdout, `Expected JSON stdout when verification fails; stderr=${res.stderr}`);
       const report = JSON.parse(res.stdout) as VerifyReport;
       assert.equal(report.ok, false);
       const byName = new Map(report.checks.map((c) => [c.name, c]));
@@ -137,10 +148,11 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       );
       const scalarRes = spawnSync(
         process.execPath,
-        [cliEntry, 'verify', publishingDir, '--checks', scalarChecksPath, '--timeout', '90000', '--json'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+        [cliEntry, 'verify', publishingDir, '--checks', scalarChecksPath, '--timeout', VERIFY_TIMEOUT_MS, '--json'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: CLI_MAX_BUFFER, timeout: 180_000 }
       );
       assert.equal(scalarRes.status, 1);
+      assert.ok(scalarRes.stdout, `Expected JSON stdout for scalar checks; stderr=${scalarRes.stderr}`);
       const scalarReport = JSON.parse(scalarRes.stdout) as VerifyReport;
       assert.equal(scalarReport.ok, false);
       const scalarByName = new Map(scalarReport.checks.map((c) => [c.name, c]));
@@ -157,21 +169,27 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       // 1. CLI Stage 2 export on small-business (5 pages + 1 post + static front page + posts page)
       const sbSite = path.join(tmpDir, 'sb-site');
       const sbOut = path.join(tmpDir, 'sb-dist');
-      execFileSync(
-        process.execPath,
-        [cliEntry, 'init', 'small-business', '--dir', sbSite, '--name', 'Test Co', '--json'],
-        { encoding: 'utf8' }
+      runCliJson(['init', 'small-business', '--dir', sbSite, '--name', 'Test Co', '--json']);
+      const sbExp = runCliJson<ExportResult>(
+        ['export', sbSite, '--out', sbOut, '--timeout', EXPORT_TIMEOUT_MS, '--json'],
+        240_000
       );
-      const sbExpRaw = execFileSync(
-        process.execPath,
-        [cliEntry, 'export', sbSite, '--out', sbOut, '--timeout', '90000', '--json'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-      );
-      const sbExp = JSON.parse(sbExpRaw) as ExportResult;
       assert.equal(sbExp.ok, true, JSON.stringify(sbExp.skipped_steps));
       assert.equal(sbExp.complete, true);
       assert.equal(sbExp.mode, 'materialized');
-      assert.deepEqual(sbExp.wp_content_files, [path.join('wp-content', 'mu-plugins', 'wpai-business.php')]);
+      assert.ok(
+        sbExp.wp_content_files.includes(path.join('wp-content', 'mu-plugins', 'wpai-business.php')),
+        `expected mu-plugin in export, got ${JSON.stringify(sbExp.wp_content_files)}`
+      );
+      assert.ok(
+        sbExp.wp_content_files.some((f) => f.includes(`${path.sep}themes${path.sep}hearthstone${path.sep}`)),
+        `expected hearthstone theme files in export, got ${JSON.stringify(sbExp.wp_content_files)}`
+      );
+      assert.equal(
+        sbExp.wp_content_files.some((f) => f.includes(`${path.sep}wordpress-importer${path.sep}`)),
+        false,
+        'Playground runtime wordpress-importer must not be exported (setup.sh pins it)'
+      );
       assert.equal(sbExp.materialized?.page_on_front_slug, 'home');
       assert.equal(sbExp.materialized?.page_for_posts_slug, 'updates');
 
@@ -202,7 +220,10 @@ describe('wpai live WordPress Playground integration smoke test', () => {
         jsonrpc: '2.0',
         id: 42,
         method: 'tools/call',
-        params: { name: 'wpai_export', arguments: { target: pubDir, out_dir: pubOut } },
+        params: {
+          name: 'wpai_export',
+          arguments: { target: pubDir, out_dir: pubOut, timeout_ms: Number(EXPORT_TIMEOUT_MS) },
+        },
       })) as { result: { isError: boolean; content: Array<{ text: string }> } };
       assert.equal(mcpResp.result.isError, false, mcpResp.result.content[0]?.text);
       const pubExp = JSON.parse(mcpResp.result.content[0]!.text) as ExportResult;
@@ -237,9 +258,10 @@ describe('wpai live WordPress Playground integration smoke test', () => {
         }),
         'utf8'
       );
-      const edgeExp = JSON.parse(
-        execFileSync(process.execPath, [cliEntry, 'export', edgeDir, '--out', edgeOut, '--json'], { encoding: 'utf8' })
-      ) as ExportResult;
+      const edgeExp = runCliJson<ExportResult>(
+        ['export', edgeDir, '--out', edgeOut, '--timeout', EXPORT_TIMEOUT_MS, '--json'],
+        240_000
+      );
       assert.equal(edgeExp.ok, true, JSON.stringify(edgeExp.skipped_steps));
       assert.equal(
         fs.readFileSync(path.join(edgeOut, 'wp-content', 'uploads', 'brand.css'), 'utf8'),
@@ -273,8 +295,8 @@ describe('wpai live WordPress Playground integration smoke test', () => {
       );
       const tblFail = spawnSync(
         process.execPath,
-        [cliEntry, 'export', customTblDir, '--out', customTblOut, '--json'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+        [cliEntry, 'export', customTblDir, '--out', customTblOut, '--timeout', EXPORT_TIMEOUT_MS, '--json'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: CLI_MAX_BUFFER, timeout: 240_000 }
       );
       assert.equal(tblFail.status, 1);
       const tblFailJson = JSON.parse(tblFail.stdout) as ExportResult;

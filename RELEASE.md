@@ -1,34 +1,57 @@
-# RELEASE.md — Release Candidate Checklist & Verification Evidence
+# RELEASE.md — Release Narrative & Verification Evidence
 
-**Version:** `v0.1.0-rc.1`  
-**Status:** Ready / Verified  
-**Verified At (UTC):** `2026-11-26T12:56:31Z`
+**Current published package:** `wpai-cli@0.2.2` (repo root `package.json` / `packages/wpai-cli` aligned)  
+**Current checkpoint:** Core Adoption Roadmap in progress (see [`STATUS.md`](./STATUS.md), [`TASKS.md`](./TASKS.md))  
+**Historical RC:** `v0.1.0-rc.1` (mission deliverables freeze; evidence retained below)
 
-## Release Readiness Checklist (12/12 Deliverables)
+## Version Lineage
 
-- [x] **Deliverable 1:** [`docs/upstream-gap-analysis.md`](./docs/upstream-gap-analysis.md) — Complete technical audit of all 7 upstream repos/docs + `wordpress.org/llms.txt` with exact issue/commit/metric citations.
-- [x] **Deliverable 2:** [`skills/wp-platform-selection/`](./skills/wp-platform-selection/) — Portable `SKILL.md`, `references/decision-matrix.md`, `references/evidence-facts.md`, and zero-dependency `scripts/evaluate-fit.mjs`.
-- [x] **Deliverable 3:** [`registry/wp-capabilities.json`](./registry/wp-capabilities.json) + [`registry/schema/wp-capabilities.schema.json`](./registry/schema/wp-capabilities.schema.json) — Validated against JSON Schema Draft 2020-12.
-- [x] **Deliverable 4:** [`packages/wpai-cli/`](./packages/wpai-cli/) — Minimal TypeScript CLI wrapping pinned `@wp-playground/cli@3.1.66` (`init`, `validate`, `boot`, `verify`, `catalog`, `check-fit`, `validate-registry`, all supporting `--json`).
-- [x] **Deliverable 5:** [`blueprints/`](./blueprints/) — Reproducible `small-business`, `commerce` (deterministic + full WooCommerce variant), and `publishing` blueprints validated and booted in live WordPress Playground (`WP 7.1.5`, `PHP 8.3.36`).
-- [x] **Deliverable 6:** Functional verification tests passing (`19/19` Node unit tests + `4/4` live WordPress Playground end-to-end integration tests + `19/19` Python harness unit tests).
-- [x] **Deliverable 7:** [`benchmarks/`](./benchmarks/) — `apeatling/wp-agent-benchmark` integration (`12` verbatim `Suite 0.4.0` prompts, unmodified `editable-2` HTML fixture, ported `detect.py`, `wpab-integration/` Docker overlay, and schema-verified `wpab-choose-export.jsonl`).
-- [x] **Deliverable 8:** [`benchmarks/results/runs.jsonl`](./benchmarks/results/runs.jsonl) — **36/36 controlled experiments completed** (`12` Condition A + `12` Condition B + `12` Condition C, including `3` negative controls per arm) with real execution timings, live Playground verification, [`summary.json`](./benchmarks/results/summary.json), and [`artifact-manifest.json`](./benchmarks/results/artifact-manifest.json).
-- [x] **Deliverable 9:** [`README.md`](./README.md), [`docs/architecture.md`](./docs/architecture.md), and [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) — Reproducible documentation & automated GitHub Actions CI pipeline.
-- [x] **Deliverable 10:** [`docs/research-report.md`](./docs/research-report.md) — Empirical research report with Wilson 95% CIs, exact Fisher's exact tests (`p = 2.057e-05`), `B-business-3` runtime failure diagnosis, artifact inspections, and 10 honest threats to validity / limitations.
-- [x] **Deliverable 11:** Release candidate `v0.1.0-rc.1` verified end-to-end via full test battery and annotated Git tag.
-- [x] **Deliverable 12:** [`upstream-drafts/`](./upstream-drafts/) — 4 staged drafts (`wordpress-agent-skills-pr.md`, `wp-agent-benchmark-pr.md`, `wordpress-llms-txt-proposal.md`, `publication-post-draft.md`) — **unsubmitted pending explicit sponsor approval**.
-- [x] **Credential Audit:** Zero secrets or tokens committed.
+| Tag / Version | Status | Notes |
+|---|---|---|
+| `v0.1.0-rc.1` | Historical RC | 12/12 mission deliverables; 36-run main study; staged (then later opened) upstream drafts |
+| `v0.2.0` | Shipped line | MCP server, production export bridge, 3 additional blueprints, held-out + Condition D evidence |
+| **`0.2.2`** | **Current** | Bundled registry/skills in npm tarball, path hardening (`T6`), `test:pack`, Stage 2 materialized export, Gate 3 MariaDB parity CI |
+
+Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag remains valid historical evidence, but the active package and checkpoint are **`wpai-cli@0.2.2`**.
+
+## Upstream Status (Truthful)
+
+- [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) — **OPEN**
+- [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) — **OPEN**
+- Make / `llms.txt` / publication drafts — still staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval
+
+## `0.2.2` Checkpoint Checklist (Current)
+
+- [x] Six live-verified blueprint presets + shared `verify-probe.php`
+- [x] Stage 2 materialized export (`content.wxr` + `wpai-state.json` + `MANIFEST.sha256`; zero raw `runPHP` replay)
+- [x] Gate 3 MariaDB production parity CI path (`npm run test:parity`)
+- [x] npm packaging: bundled `registry/` + `skills/`; `npm run test:pack`
+- [x] Empirical evidence: 36 main + 27 held-out runs on disk (no Harbor multi-vendor numbers yet)
+- [ ] Core Adoption Roadmap P0→P2 (active board in [`TASKS.md`](./TASKS.md))
+- [ ] Harbor multi-vendor runs (blocked on keys; runbook ready in [`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/))
+
+## Historical `v0.1.0-rc.1` Deliverables (Retained)
+
+- [x] **Deliverable 1:** [`docs/upstream-gap-analysis.md`](./docs/upstream-gap-analysis.md)
+- [x] **Deliverable 2:** [`skills/wp-platform-selection/`](./skills/wp-platform-selection/)
+- [x] **Deliverable 3:** [`registry/wp-capabilities.json`](./registry/wp-capabilities.json) + schema
+- [x] **Deliverable 4:** [`packages/wpai-cli/`](./packages/wpai-cli/) wrapping `@wp-playground/cli@3.1.66`
+- [x] **Deliverable 5:** Initial blueprints (`small-business`, `commerce`, `publishing`) — later expanded to 6 presets
+- [x] **Deliverable 6–10:** Tests, benchmarks, docs/CI, research report
+- [x] **Deliverable 11:** Annotated RC tag `v0.1.0-rc.1`
+- [x] **Deliverable 12:** Upstream drafts staged; **subsequent reality:** PRs #145 and #26 opened (still open)
 
 ---
 
-## Verification Battery Evidence (`v0.1.0-rc.1`)
+## Verification Battery Evidence (`v0.1.0-rc.1` freeze)
 
 | Verification Command | Scope | Result |
 |---|---|---|
 | `npm run build` | TypeScript compilation (`packages/wpai-cli`) | **Exit 0** |
-| `npm run validate` | `registry/wp-capabilities.json` (AJV Draft 2020-12) + all 3 `blueprints/*/blueprint.json` | **Exit 0 (4/4 valid)** |
-| `npm test` | CLI unit, Blueprint validator, preset scaffolding, `check-fit`, registry tests | **19/19 passed (0 failed)** |
-| `npm run test:integration` | Live `@wp-playground/cli@3.1.66` (`WP 7.1.5`, `PHP 8.3.36`) verification across `wpai init` + all 3 repo blueprints (`84.3s`) | **4/4 passed (0 failed)** |
-| `python3 -m unittest discover -s benchmarks/harness -p 'test_*.py' -v` | Ported `detect.py` parity, Wilson CI, Fisher's exact test, `runs.jsonl` & `choose-run` export | **19/19 passed (0 failed)** |
-| `python3 benchmarks/harness/analyze.py` | Regenerates `benchmarks/results/summary.json` from `36/36` recorded trials | **Exit 0 (36 runs verified)** |
+| `npm run validate` | Registry + blueprints | **Exit 0** |
+| `npm test` | CLI / blueprint / check-fit / registry unit tests | **Passed** |
+| `npm run test:integration` | Live Playground verification | **Passed** |
+| `python3 -m unittest discover -s benchmarks/harness -p 'test_*.py' -v` | Harness unit tests | **19/19 passed** |
+| `python3 benchmarks/harness/analyze.py` | Regenerates `benchmarks/results/summary.json` from recorded trials | **Exit 0** |
+
+For post-RC verification (including Gate 3 parity), see the `v0.2.2` checkpoint in [`STATUS.md`](./STATUS.md) and run `npm run build && npm run validate && npm test && npm run test:pack` locally before release PRs.

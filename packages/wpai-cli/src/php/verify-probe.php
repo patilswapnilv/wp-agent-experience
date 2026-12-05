@@ -199,6 +199,19 @@ if ( $wp_loaded ) {
         }
     }
 
+    if ( isset( $spec['required_theme'] ) && is_string( $spec['required_theme'] ) && $spec['required_theme'] !== '' ) {
+        $expected_theme = strtolower( trim( (string) $spec['required_theme'] ) );
+        $active_stylesheet = strtolower( (string) ( $active_theme['stylesheet'] ?? '' ) );
+        $theme_ok = ( $active_stylesheet === $expected_theme );
+        $add_check(
+            'required_theme',
+            $theme_ok,
+            $theme_ok
+                ? "Active theme stylesheet is '{$active_stylesheet}'"
+                : "Expected theme stylesheet '{$expected_theme}', got '{$active_stylesheet}'"
+        );
+    }
+
     // Abilities API (WordPress 6.9+)
     $abilities_api = class_exists( 'WP_Ability' );
     $registered_ability_names = array();

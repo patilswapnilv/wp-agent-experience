@@ -1,5 +1,7 @@
 {
   "expected_blogname": "Migrated Editable Site",
+  "required_theme": "editable-classic",
+  "required_front_page_slug": "home",
   "required_pages": [
     "home",
     "about",
@@ -9,5 +11,8 @@
     "/wp/v2/types",
     "/wpai/v1/migration-status"
   ],
-  "require_abilities_api": true
+  "require_abilities_api": true,
+  "required_mu_plugins": [
+    "wpai-migration.php"
+  ]
 }

@@ -101,7 +101,7 @@ export function evaluateFit(promptText, registry) {
     domain_id: null,
     domain_label: 'Ambiguous request',
     matched_signals: [],
-    rationale: 'Ask who will edit content after launch and whether this is a content/commerce site vs a custom web app, developer docs, or single static page.',
+    rationale: 'Ask who will edit content after launch and whether this is a content/commerce site, a contested docs/course case, a custom web app, or a single static page.',
     blueprint_preset: null,
   };
 }

@@ -1,5 +1,7 @@
 {
   "expected_blogname": "Community Nonprofit Starter",
+  "required_theme": "community-hub",
+  "required_front_page_slug": "home",
   "required_pages": [
     "home",
     "events",
@@ -13,5 +15,8 @@
     "/wp/v2/types",
     "/wpai/v1/nonprofit-summary"
   ],
-  "require_abilities_api": true
+  "require_abilities_api": true,
+  "required_mu_plugins": [
+    "wpai-nonprofit.php"
+  ]
 }
