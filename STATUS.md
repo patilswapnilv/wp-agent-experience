@@ -1,5 +1,13 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Release Promotion `develop` → `main` (2026-12-05)
+
+- **Shipped:** [PR #23](https://github.com/patilswapnilv/wp-agent-experience/pull/23) merged to `main` (`12d1ff2`): Core Adoption P0–P2.4 (10 commits, 130 files). CI on the PR: Build/Validate/Unit, PHPCS (WPCS), Live Playground Verification, MariaDB Production Parity all passed; local `npm test` 45/45 and `npm run validate` valid. CodeRabbit skipped (over 100-file limit), so no automated review.
+- **Version:** `wpai-cli` / root remain `0.2.2`; no npm publish performed.
+- **Branches:** `develop` re-synced with `main` via `docs/post-release-closeout`.
+- **Still open:** P2.5 (per-action sponsor approval: #26 refresh, Playground follow-up PR, gallery PR, Make post via #22), P0-B (Harbor multi-vendor runs, blocked on API keys), Final checkpoint.
+
+---
 ## Checkpoint — Core Adoption P1.3 PHPCS + Publishing Authorship (2026-12-02)
 
 - **P1.3:** Shipped WPCS/PHPCS gate — root `composer.json` + `composer.lock` (`wp-coding-standards/wpcs`), `phpcs.xml.dist` scoped to `packages/wpai-cli/src/php` and `blueprints/*/wp-content`, `composer`/`npm` `lint:php`, CI job **PHPCS (WPCS)**. `./vendor/bin/phpcs` exits **0**. `vendor/` gitignored; lockfile committed.
