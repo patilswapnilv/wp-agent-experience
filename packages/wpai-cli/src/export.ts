@@ -219,7 +219,10 @@ export function isExcludedWpContentRuntimePath(relPosixPath: string): boolean {
     norm === 'advanced-cache.php' ||
     norm.startsWith('mu-plugins/0-') ||
     norm === 'plugins/sqlite-database-integration' ||
-    norm.startsWith('plugins/sqlite-database-integration/')
+    norm.startsWith('plugins/sqlite-database-integration/') ||
+    // Playground's importWxr installs wordpress-importer at runtime; setup.sh pins it separately.
+    norm === 'plugins/wordpress-importer' ||
+    norm.startsWith('plugins/wordpress-importer/')
   );
 }
 
@@ -928,6 +931,51 @@ function analyzeBlueprintStatic(
         ) {
           const activate = !step.options || (step.options as Record<string, unknown>).activate !== false;
           addInstall(location, name, 'theme', themeData.slug.trim(), activate);
+        } else if (
+          themeData &&
+          themeData.resource === 'bundled' &&
+          typeof themeData.path === 'string' &&
+          themeData.path.trim()
+        ) {
+          // Local/bundled block themes ship under sibling wp-content/themes/<slug>/ and are
+          // copied into the production bundle; Playground materializes them in Stage 2.
+          const bundledThemePath = themeData.path.trim().replace(/^\/+/, '');
+          const themeSlugMatch = bundledThemePath.match(/(?:^|\/)themes\/([^/]+)\/?$/);
+          const themeSlug = themeSlugMatch?.[1] ?? '';
+          if (options.materializeMode) {
+            hasMaterializableSteps = true;
+            if (themeSlug && SLUG_RE.test(themeSlug)) {
+              const activate =
+                !step.options || (step.options as Record<string, unknown>).activate !== false;
+              if (activate) {
+                const cmd = `wp theme activate ${shellEscapeSingle(themeSlug)}`;
+                wpCliCommands.push(cmd);
+                preImportCommands.push(cmd);
+              }
+            }
+            break;
+          }
+          if (themeSlug && SLUG_RE.test(themeSlug)) {
+            const activate =
+              !step.options || (step.options as Record<string, unknown>).activate !== false;
+            if (activate) {
+              const cmd = `wp theme activate ${shellEscapeSingle(themeSlug)}`;
+              wpCliCommands.push(cmd);
+              preImportCommands.push(cmd);
+            }
+            skip(
+              location,
+              name,
+              `Bundled theme "${themeSlug}" is expected under local wp-content/themes/; copy that folder into the production bundle (no WordPress.org install).`,
+              false
+            );
+          } else {
+            skip(
+              location,
+              name,
+              'Bundled theme path does not resolve to wp-content/themes/<slug>; install this theme manually.'
+            );
+          }
         } else {
           const source = themeData && typeof themeData.resource === 'string' ? themeData.resource : 'unknown';
           skip(location, name, `Theme source "${source}" has no usable WordPress.org slug; install this theme manually.`);

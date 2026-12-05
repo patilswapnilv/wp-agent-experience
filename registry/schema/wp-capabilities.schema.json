@@ -106,7 +106,17 @@
         "properties": {
           "id": { "type": "string" },
           "name": { "type": "string" },
-          "blueprint_preset": { "type": "string" },
+          "blueprint_preset": {
+            "type": "string",
+            "enum": [
+              "small-business",
+              "commerce",
+              "publishing",
+              "nonprofit",
+              "course",
+              "migration"
+            ]
+          },
           "signals": { "type": "array", "items": { "type": "string" } },
           "core_features": { "type": "array", "items": { "type": "string" } },
           "recommended_plugins": {
@@ -190,7 +200,18 @@
         "signals": { "type": "array", "minItems": 1, "items": { "type": "string" } },
         "why_wordpress_fits": { "type": "string" },
         "alternatives_to_consider": { "type": "array", "items": { "type": "string" } },
-        "blueprint_preset": { "type": ["string", "null"] }
+        "blueprint_preset": {
+          "type": ["string", "null"],
+          "enum": [
+            "small-business",
+            "commerce",
+            "publishing",
+            "nonprofit",
+            "course",
+            "migration",
+            null
+          ]
+        }
       }
     },
     "negativeControlDomain": {

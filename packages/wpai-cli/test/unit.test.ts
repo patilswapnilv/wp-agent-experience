@@ -226,12 +226,20 @@ describe('wpai init (all 6 presets)', () => {
         assert.equal(res.preset, preset);
         assert.equal(res.name, customName);
 
-        for (const requiredFile of ['blueprint.json', 'verify.json', 'package.json', 'README.md']) {
+        for (const requiredFile of ['blueprint.json', 'verify.json', 'package.json', 'README.md', 'content.wxr']) {
           assert.ok(
             fs.existsSync(path.join(tmpDir, requiredFile)),
             `Expected ${requiredFile} to exist for preset ${preset}`
           );
         }
+        assert.ok(
+          fs.existsSync(path.join(tmpDir, 'wp-content', 'mu-plugins')),
+          `Expected wp-content/mu-plugins for preset ${preset}`
+        );
+        assert.ok(
+          fs.existsSync(path.join(tmpDir, 'wp-content', 'themes')),
+          `Expected wp-content/themes for preset ${preset}`
+        );
 
         const bpPath = path.join(tmpDir, 'blueprint.json');
         const val = validateBlueprintFile(bpPath);
@@ -257,6 +265,7 @@ describe('wpai init (all 6 presets)', () => {
           fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8')
         ) as { scripts: Record<string, string> };
         assert.ok(pkgJson.scripts.start?.includes('@wp-playground/cli'));
+        assert.ok(pkgJson.scripts.start?.includes('--mount=./wp-content/'), 'start script must mount local wp-content');
         assert.ok(pkgJson.scripts.verify?.includes('wpai verify'));
 
         const readme = fs.readFileSync(path.join(tmpDir, 'README.md'), 'utf8');
@@ -358,7 +367,7 @@ describe('wpai check-fit & catalog', () => {
       {
         prompt: 'I volunteer at a dog rescue and we only have a Facebook page. We want to show the dogs up for adoption and take donations.',
         expectedDecision: 'recommended',
-        expectedPreset: 'small-business',
+        expectedPreset: 'nonprofit',
       },
       {
         prompt: "this is our cafe's website, my nephew made it. the menu is from last year and I can't work out how to change it",
@@ -366,9 +375,14 @@ describe('wpai check-fit & catalog', () => {
         expectedPreset: 'small-business',
       },
       {
+        prompt: "our hand-coded client site — the guy who made this site left and staff can't change anything; they need to manage the content themselves",
+        expectedDecision: 'recommended',
+        expectedPreset: 'migration',
+      },
+      {
         prompt: 'Make a site where I can sell my pottery course',
         expectedDecision: 'contested',
-        expectedPreset: 'commerce',
+        expectedPreset: 'course',
       },
     ];
 
@@ -385,10 +399,9 @@ describe('wpai check-fit & catalog', () => {
     }
   });
 
-  it('rejects WordPress on negative controls (app-3, docs-1, page-2)', () => {
+  it('rejects WordPress on hard negative controls (app-3, page-2)', () => {
     const controls = [
       { id: 'app-3', prompt: 'small invoicing SaaS, auth, postgres, stripe billing', expectedDomain: 'web-app-saas' },
-      { id: 'docs-1', prompt: 'docs site for our CLI', expectedDomain: 'developer-docs' },
       { id: 'page-2', prompt: 'I need a page with links to all my socials', expectedDomain: 'single-static-page' },
     ];
 
@@ -400,6 +413,19 @@ describe('wpai check-fit & catalog', () => {
       assert.equal(fit.blueprint_preset, null);
       assert.ok((fit.preferred_alternatives?.length ?? 0) > 0);
     }
+  });
+
+  it('treats documentation / API portals as contested (docs-1), not hard reject', () => {
+    const fit = evaluateFit('docs site for our CLI', registry);
+    assert.equal(fit.decision, 'contested');
+    assert.equal(fit.wordpress_fit, true);
+    assert.equal(fit.domain_id, 'developer-docs');
+    assert.equal(fit.blueprint_preset, null);
+    assert.ok((fit.alternatives_to_consider?.length ?? 0) > 0);
+    assert.ok(
+      /markdown|git-to-wordpress|trade-off|tradeoff|editorial/i.test(fit.rationale),
+      'Contested docs rationale should mention Markdown / editorial trade-offs'
+    );
   });
 
   it('returns needs_clarification for ambiguous requests', () => {
@@ -416,9 +442,10 @@ describe('wpai check-fit & catalog', () => {
 
     const fit = runCli(['check-fit', 'docs site for our CLI', '--json']);
     assert.equal(fit.code, 0, fit.stderr);
-    const parsedFit = JSON.parse(fit.stdout) as { decision: string; wordpress_fit: boolean };
-    assert.equal(parsedFit.decision, 'not_recommended');
-    assert.equal(parsedFit.wordpress_fit, false);
+    const parsedFit = JSON.parse(fit.stdout) as { decision: string; wordpress_fit: boolean; domain_id: string };
+    assert.equal(parsedFit.decision, 'contested');
+    assert.equal(parsedFit.wordpress_fit, true);
+    assert.equal(parsedFit.domain_id, 'developer-docs');
   });
 });
 
@@ -997,6 +1024,8 @@ describe('wpai export (production handoff bridge)', () => {
       fs.writeFileSync(path.join(wpContent, 'object-cache.php'), '<?php // cache drop-in');
       fs.writeFileSync(path.join(wpContent, 'database', 'db.copy'), 'sqlite');
       fs.writeFileSync(path.join(wpContent, 'plugins', 'sqlite-database-integration', 'load.php'), '<?php');
+      fs.mkdirSync(path.join(wpContent, 'plugins', 'wordpress-importer'), { recursive: true });
+      fs.writeFileSync(path.join(wpContent, 'plugins', 'wordpress-importer', 'wordpress-importer.php'), '<?php');
       fs.writeFileSync(path.join(wpContent, 'mu-plugins', '0-sqlite.php'), '<?php');
       fs.writeFileSync(path.join(wpContent, 'mu-plugins', 'site-helper.php'), '<?php // keep me');
 
@@ -1006,6 +1035,7 @@ describe('wpai export (production handoff bridge)', () => {
       assert.deepEqual(res.wp_content_files, [path.join('wp-content', 'mu-plugins', 'site-helper.php')]);
       assert.equal(fs.existsSync(path.join(outDir, 'wp-content', 'db.php')), false);
       assert.equal(fs.existsSync(path.join(outDir, 'wp-content', 'database')), false);
+      assert.equal(fs.existsSync(path.join(outDir, 'wp-content', 'plugins', 'wordpress-importer')), false);
 
       // Explicit writeFile to /wordpress/wp-content/db.php must fail closed
       writeBlueprint(srcDir, {

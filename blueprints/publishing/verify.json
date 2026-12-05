@@ -1,6 +1,7 @@
 {
   "blueprint": "publishing",
   "expected_blogname": "Rivertown Dispatch",
+  "required_theme": "rivertown",
   "required_pages": [
     "about",
     "editorial-policy"

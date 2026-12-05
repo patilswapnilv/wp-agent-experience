@@ -11,5 +11,5 @@
 
 | ID | Description | Resolution | Resolved At (UTC) |
 |---|---|---|---|
-| BLK-000 | `@php-wasm/node-*@3.1.66` emits `EBADENGINE` warning requesting `node >= 24.18.0` while VM runs `v22.23.5` | Verified end-to-end with `run-blueprint` + `--mount`: WordPress 7.1.5 + PHP 8.3.36 + Abilities API (`WP_Ability`) booted and returned clean JSON in ~20s on Node v22.23.5. Warning is non-blocking. | 2026-11-26T07:49:01Z |
+| BLK-000 | `@php-wasm/node-*@3.1.66` required `node >= 24.18.0` while early hosts ran Node 22 (`EBADENGINE`) | **Resolved (P2.4):** project + `wpai-cli` `engines.node` set to `>=24.18.0`; CI jobs use Node 24; `ENVIRONMENT.md` documents the pin. Do not ignore `EBADENGINE` — upgrade Node. | 2026-11-30 |
 | BLK-003 | Subagent rate limit (`resource_exhausted`) hit after Run 33/36 (`09:31:25Z`) | After rate-limit recovery, clean sandboxes for the final 3 Condition C negative controls (`C-docs-1`, `C-page-2`, `C-app-3`) ran cleanly to completion on `inherit`. | 2026-11-26T11:04:23Z |

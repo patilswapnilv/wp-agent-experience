@@ -507,7 +507,9 @@ async function main(): Promise<number> {
         const blocking = result.skipped_steps.filter((s) => s.blocking);
 
         if (asJson) {
-          console.log(JSON.stringify(result, null, 2));
+          // Compact JSON: materialized exports can list many wp-content paths; pretty-print
+          // previously blew past a 64KiB stdout truncation observed in some CI/host pipes.
+          console.log(JSON.stringify(result));
         } else if (!result.ok) {
           console.error(`Export failed: ${blocking.length} Blueprint operation(s) cannot be translated to production.`);
           for (const s of blocking) {

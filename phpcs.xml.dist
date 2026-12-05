@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<ruleset name="WPAI">
+	<description>WordPress Coding Standards for WPAI bundled PHP (CLI probes + blueprint wp-content).</description>
+
+	<file>packages/wpai-cli/src/php</file>
+	<!-- Scope to blueprint shipped PHP only (themes + mu-plugins). -->
+	<file>blueprints/commerce/wp-content</file>
+	<file>blueprints/course/wp-content</file>
+	<file>blueprints/migration/wp-content</file>
+	<file>blueprints/nonprofit/wp-content</file>
+	<file>blueprints/publishing/wp-content</file>
+	<file>blueprints/small-business/wp-content</file>
+
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/.tmp/*</exclude-pattern>
+	<exclude-pattern>*/tmp/*</exclude-pattern>
+
+	<arg name="basepath" value="."/>
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+	<arg value="s"/>
+	<arg value="p"/>
+	<arg name="report" value="full"/>
+	<arg name="colors"/>
+
+	<!-- Theme + mu-plugin text domains used across presets. -->
+	<config name="text_domain" value="wpai,hearthstone,rivertown,northline,course-studio,community-hub,editable-classic"/>
+	<config name="minimum_supported_wp_version" value="6.4"/>
+
+	<rule ref="WordPress">
+		<!-- CLI probes and theme bootstraps use short procedural filenames. -->
+		<exclude name="WordPress.Files.FileName"/>
+		<!-- Demo mu-plugins intentionally expose public read-only REST/Abilities. -->
+		<exclude name="WordPress.Security.NonceVerification"/>
+	</rule>
+
+	<!-- Mu-plugin helpers use the wpai_ prefix. Theme bootstraps are closure-only. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="wpai"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!--
+		CLI probes are standalone procedural scripts executed via wp eval-file /
+		Playground runPHP — not plugins/themes. Top-level locals trip PrefixAllGlobals;
+		they also intentionally use space indent, direct FS, json_encode, and silence.
+	-->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.WhiteSpace.DisallowSpaceIndent">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.YodaConditions">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.NoSilencedErrors">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.DB.DirectDatabaseQuery">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.DB.PreparedSQL">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.PHP.NoSilencedErrors">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="PEAR.Functions.FunctionCallSignature">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Formatting.MultipleStatementAlignment">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Arrays.MultipleStatementAlignment">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.ValidatedSanitizedInput">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.EscapeOutput">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Arrays.ArrayDeclarationSpacing">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Functions.MultiLineFunctionDeclaration">
+		<exclude-pattern>packages/wpai-cli/src/php/*</exclude-pattern>
+	</rule>
+</ruleset>

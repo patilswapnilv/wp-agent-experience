@@ -1,6 +1,8 @@
 {
   "blueprint": "small-business",
   "expected_blogname": "Hearthstone Bakery",
+  "required_theme": "hearthstone",
+  "required_front_page_slug": "home",
   "required_pages": [
     "home",
     "services",

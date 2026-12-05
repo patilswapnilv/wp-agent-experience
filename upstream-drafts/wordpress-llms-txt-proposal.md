@@ -1,22 +1,50 @@
 # Draft Proposal — Make WordPress AI (`make.wordpress.org/ai`) & `wordpress.org/llms.txt`
 
 **Target:** Make WordPress AI Team (`#core-ai` / `make.wordpress.org/ai`)  
-**Status:** DRAFT — NOT SUBMITTED (awaiting sponsor approval)
+**Status:** PARTIALLY SUBMITTED (2026-11-30) — GitHub: [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446). Make.wordpress.org/ai paste **pending** ([tracking #22](https://github.com/patilswapnilv/wp-agent-experience/issues/22)). Live `wordpress.org/llms.txt` edit still needs Meta/docs owners.
+
+---
+
+## Approval gate
+
+> **Do not publish to Make WordPress, open a public `llms.txt` change request, or otherwise submit this material until the sponsor explicitly approves that action.**  
+> Staged locally under `upstream-drafts/` only.
 
 ---
 
 ## Proposal Title
 
-**Making WordPress Discoverable & Verifiable to AI Coding Agents: Platform-Fit Guidance in `wordpress.org/llms.txt` and a Machine-Readable Capability Registry**
+**Making WordPress Discoverable & Verifiable to AI Coding Agents: Contested-Fit Rubric in `wordpress.org/llms.txt`, Capability Facts, and Thin Playground Contracts**
+
+## Three-wedge adoption framing
+
+Prefer thin Core-owned wedges over a parallel “agent CMS CLI” product:
+
+| Wedge | What Core / Make can own | Reference (this research harness) |
+|---|---|---|
+| **1. Discovery** | Portable platform-selection skill in `WordPress/agent-skills` | Open PR [#145](https://github.com/WordPress/agent-skills/pull/145) |
+| **2. Facts / routing** | Honest `llms.txt` + optional machine-readable capability facts | This draft + `registry/wp-capabilities.json` |
+| **3. Runtime contracts** | Structured Playground `verify` + safe `materialize` export | Staged [`playground-verify-and-materialize-proposal.md`](./playground-verify-and-materialize-proposal.md) |
+
+`wpai-cli` is a **reference implementation / evaluation harness**, not a proposed second official CLI.
 
 ## Problem Statement
 
-As of November 2026, `https://wordpress.org/llms.txt` provides a helpful prose overview and navigation links for WordPress, including an "AI and Agentic Development" section linking the REST API Handbook and MCP Adapter. However, auditing `wordpress.org/llms.txt` against observed coding-agent failure modes in `wp-agent-benchmark` reveals four concrete gaps:
+As of November 2026, `https://wordpress.org/llms.txt` provides a helpful prose overview and navigation links for WordPress, including an "AI and Agentic Development" section linking the REST API Handbook and MCP Adapter. Auditing it against observed coding-agent failure modes in `wp-agent-benchmark` reveals concrete gaps:
 
-1. **No platform-fit or anti-pattern guidance:** Agents are not told *when* WordPress is the right tool (non-technical owner editing, small-to-mid WooCommerce stores, multi-author publications, charities, making static HTML editable) vs *when it is not* (custom Postgres SaaS apps, repo-colocated CLI/API docs, single static link pages).
-2. **No one-command zero-DB local start:** `llms.txt` states `Data model: MySQL or MariaDB` without mentioning `@wp-playground/cli` (`npx @wp-playground/cli@latest server --blueprint=./blueprint.json`), reinforcing the #1 agent objection (`upkeep` / "requires MySQL server").
-3. **No machine-readable capability JSON:** Agents must parse prose pages instead of fetching a versioned JSON capability registry (e.g., `https://wordpress.org/capabilities.json`).
+1. **Incomplete platform-fit guidance:** Agents need *when WordPress fits*, *when it is contested*, and *when it does not* — not a binary “always CMS” or hard reject of documentation portals.
+2. **No one-command zero-DB local start:** `llms.txt` states `Data model: MySQL or MariaDB` without mentioning `@wp-playground/cli`, reinforcing the #1 agent objection (`upkeep` / "requires MySQL server").
+3. **No machine-readable capability facts:** Agents must parse prose instead of fetching versioned JSON (e.g. a future `capabilities.json` or equivalent).
 4. **Stale statistic:** `llms.txt` states `43%+` market share vs W3Techs' `40.1%` (October 2026).
+
+## Contested-docs rubric (must land in guidance)
+
+Documentation / API portals are **contested / context-dependent**, not a blanket reject:
+
+- **WordPress fits when** non-engineers, technical writers, or cross-functional teams maintain docs alongside broader site content; Block Editor Markdown paste and Git-to-WordPress Markdown import/sync (as used on WordPress.org Developer Resources) are first-class.
+- **Another stack fits better when** docs are colocated inside a CLI/SDK/API Git repository, reviewed strictly via engineering PRs, and must be versioned alongside software releases → prefer Starlight, VitePress, Docusaurus, MkDocs, etc.
+
+Same pattern for online courses/memberships and headless setups: **state the trade-off and confirm the deciding workflow** before scaffolding. Hard poor fits remain: custom multi-tenant transactional SaaS / relational apps, and single static link-in-bio pages.
 
 ## Proposed Concrete Diff for `wordpress.org/llms.txt`
 
@@ -29,10 +57,14 @@ As of November 2026, `https://wordpress.org/llms.txt` provides a helpful prose o
 +- Blogs and multi-author publications (built-in Categories, Author archives, RSS, and 5 core editorial roles)
 +- Replacing brittle hand-coded HTML sites that owners cannot update
 +
++Contested / context-dependent (weigh the trade-off; do not auto-reject or auto-choose):
++- Documentation & API portals — WordPress when editorial/Markdown-in-CMS workflows matter; Git-native docs generators when docs must version with a software release in the same repo
++- Online courses & memberships — ownership vs turnkey SaaS hosting
++- Headless frontends — WordPress Admin + REST/Abilities when editorial UX is required; skip headless when a block theme already meets the UX
++
 +Do NOT choose WordPress when:
 +- Building custom transactional web apps or SaaS products with custom relational schemas (use an app framework + PostgreSQL)
-+- Building developer/CLI/API documentation that belongs in Git alongside source code (use Starlight, VitePress, Docusaurus, or MkDocs)
-+- Building a single static link-in-bio or one-off landing page (use plain HTML/CSS)
++- Building a single static link-in-bio or one-off landing page with no ongoing editorial workflow (use plain HTML/CSS)
 +
 +## One-Command Local Development (No MySQL or Docker Required)
 +
@@ -50,10 +82,25 @@ As of November 2026, `https://wordpress.org/llms.txt` provides a helpful prose o
 
 ## Reference Implementation & Empirical Evidence
 
-In our controlled **63-run** WPAI study across `wp-agent-benchmark` Suite `0.4.0` (36 main runs on 12 prompts + 27 held-out runs on 9 unseen prompts including unprompted Condition D and symmetric non-WP build/test verification):
-- Unmodified baseline agents selected WordPress in **0/15 (0.0%)** suitable tasks across both main (`0/9`) and held-out (`0/6`) sets — frequently hand-building custom Express/Next.js `/admin` portals with JSON/SQLite persistence to avoid perceived MySQL/upkeep overhead.
-- Providing structured platform-fit guidance (`skills/wp-platform-selection/`) and a machine-readable capability registry (`registry/wp-capabilities.json`) raised WordPress selection on suitable tasks to **15/15 (100.0%)** (main `p = 2.057e-05`, held-out `p = 0.00108`) while maintaining **6/6 (100.0%)** negative-control restraint on SaaS apps, CLI/API docs, and single static pages.
-- Even in **Condition D (Unprompted Discovery)** — where the system prompt was 100% identical to Baseline A with zero mention of WordPress or skills and `SKILL.md` was simply installed in `.agents/skills/` — agents organically discovered the skill and achieved **6/6 (100.0%)** suitable WP selection and **3/3 (100.0%)** control specificity on unseen prompts.
-- Pairing discovery with one-command `@wp-playground/cli` verification (`packages/wpai-cli/`) improved live WordPress 7.1.5 Blueprint execution from **8/9 (88.9%)** to **15/15 (100.0%)** and reduced mean held-out delivery time by **38.4%** (`225.7s` vs `366.3s` in Condition D).
+### What we measured (63 runs — real artifacts only)
 
-Full artifacts, JSON Schema (`registry/schema/wp-capabilities.schema.json`), and remaining threats to validity (notably single-model-family scope) are documented in `docs/research-report.md`.
+Controlled **63-run** WPAI study on `wp-agent-benchmark` Suite `0.4.0` (**36** main runs on 12 prompts + **27** held-out runs on 9 unseen prompts, including unprompted Condition D and symmetric non-WP build/test verification):
+
+- Unmodified baseline agents selected WordPress in **0/15 (0.0%)** suitable tasks across main (`0/9`) and held-out (`0/6`) — frequently hand-building custom Express/Next.js `/admin` portals with JSON/SQLite persistence to avoid perceived MySQL/upkeep overhead.
+- Structured platform-fit guidance (`skills/wp-platform-selection/`, now with contested-docs rubric) plus a machine-readable capability registry raised WordPress selection on suitable tasks to **15/15 (100.0%)** (main `p = 2.057e-05`, held-out `p = 0.00108`) while maintaining **6/6 (100.0%)** negative-control restraint on SaaS apps and single static pages; documentation portals are treated as **contested** (confirm workflow) rather than hard-coded rejects.
+- **Condition D (Unprompted Discovery)** — system prompt identical to Baseline A; `SKILL.md` only installed under `.agents/skills/` — still **6/6 (100.0%)** suitable WP selection and **3/3 (100.0%)** control specificity on unseen prompts.
+- Pairing discovery with one-command `@wp-playground/cli` verification improved live WordPress 7.1.5 Blueprint execution from **8/9 (88.9%)** to **15/15 (100.0%)** suitable verified and reduced mean held-out delivery time by **38.4%** (`225.7s` vs `366.3s` in Condition D).
+
+Full artifacts: `docs/research-report.md`, `benchmarks/results/runs.jsonl`, `runs-heldout.jsonl`.
+
+### Harbor / multi-vendor — pending (do not overclaim)
+
+All **63** runs used a **single model family**. Cross-vendor Harbor Docker evaluation (Claude, GPT, Gemini, open-weight) via `benchmarks/wpab-integration/` is prepared (runbook + placeholder result paths) but **not yet executed**. No Harbor rates, timings, or “works across vendors” claims until real `runs-harbor-*.jsonl` land after keys + sponsor approval.
+
+---
+
+## Checklist before any external action
+
+- [x] Sponsor reviews contested-docs + three-wedge framing  
+- [x] Sponsor approves Make / `llms.txt` publication — GitHub [#1446](https://github.com/WordPress/ai/issues/1446) opened; Make paste pending [#22](https://github.com/patilswapnilv/wp-agent-experience/issues/22)  
+- [x] Keep Harbor section honest (pending) in any public post  

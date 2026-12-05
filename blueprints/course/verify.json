@@ -1,5 +1,7 @@
 {
   "expected_blogname": "Online Course Studio",
+  "required_theme": "course-studio",
+  "required_front_page_slug": "home",
   "required_pages": [
     "home",
     "courses",
@@ -14,5 +16,8 @@
     "/wp/v2/types",
     "/wpai/v1/courses"
   ],
-  "require_abilities_api": true
+  "require_abilities_api": true,
+  "required_mu_plugins": [
+    "wpai-course.php"
+  ]
 }
