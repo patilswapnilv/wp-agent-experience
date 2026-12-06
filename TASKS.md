@@ -1,7 +1,7 @@
 # TASKS.md — WPAI Execution Board
 
 **Priority Rule:** Never compromise P0 for P1 or P2.  
-**Active board:** Core Adoption Roadmap (below). Historical mission board retained at the bottom (complete).
+**Active board:** Core Adoption Roadmap (below). P0–P2.4 promoted to `main` in PR #23 (2026-12-05); P2.5, P0-B and Final remain open. Historical mission board retained at the bottom (complete).
 
 ---
 
