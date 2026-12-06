@@ -51,7 +51,7 @@ Updated rubric:
 Auditing `WordPress/agent-skills`, `WordPress/wordpress-playground`, `WordPress/mcp-adapter`, `WordPress/wp-bench`, the WordPress Abilities API, and `wordpress.org/llms.txt` revealed three specific gaps:
 
 1. **Zero pre-scaffold platform-selection guidance:** Skills assumed a WordPress repository *already exists*. Nothing helped an agent decide *whether* WordPress fits — including contested docs cases.
-2. **Outdated mental models in `llms.txt` and model weights:** Agents cite `upkeep`, `overkill`, `security`, and `git` — unaware that `@wp-playground/cli` boots WordPress + PHP + SQLite in seconds with zero MySQL/Docker, that Blueprints are declarative JSON in Git, and that WP 6.9+ ships a native Abilities registry.
+2. **Outdated mental models in model weights and public content (including `llms.txt`):** Agents cite `upkeep`, `overkill`, `security`, and `git` — unaware that `@wp-playground/cli` boots WordPress + PHP + SQLite in seconds with zero MySQL/Docker, that Blueprints are declarative JSON in Git, and that WP 6.9+ ships a native Abilities registry.
 3. **No closed-loop functional verification / safe materialize:** `run-blueprint` runs headlessly, but agents lacked a JSON-emitting verify report and a production export that materializes WXR + declarative state **without** replaying raw `runPHP` on MySQL hosts.
 
 ---
@@ -95,6 +95,7 @@ To verify gains were not prompt-overlap artifacts, we ran 27 trials on **9 compl
 To keep these findings grounded:
 
 - **Single model family & small `n`:** All **63** runs executed within one model family. Multi-vendor Harbor trials (Claude, GPT, Gemini, open-weight) via [`benchmarks/wpab-integration/`](../benchmarks/wpab-integration/) are the essential next step. The runbook and placeholder result paths exist; **no Harbor metrics are claimed here** — Phase P0-B waits on API keys and sponsor approval.
+- **`llms.txt` efficacy is untested:** We did not measure whether `llms.txt` changes agent choices, and maintainers have questioned its value. We do not claim it does. The fit guidance and one-command start are proposed first as regular site/developer content; `llms.txt` is optional.
 - **Workspace-local vs open-web discovery:** Condition D proves organic discovery from `.agents/skills/`, not yet from `wordpress.org/llms.txt` or a remote MCP with zero local setup.
 - **Local SQLite vs production MySQL:** Playground SQLite is for local/CI; production dynamic/WooCommerce still needs MySQL/MariaDB or managed WordPress. Materialize export (WXR + declarative state, zero `runPHP` replay) is the proposed Playground contract for that handoff.
 
