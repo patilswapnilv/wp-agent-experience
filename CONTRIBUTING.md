@@ -63,7 +63,6 @@ We use a **`develop` → `main`** branching model:
 
 ## Good Places to Contribute
 
-- **Export Security Hardening (`T1`, `T3`, `T4`, `T5`, `T7`)** & **Stage 2 Materialized Export (`#2`)** — see [`docs/export-security-and-parity.md`](./docs/export-security-and-parity.md).
 - **Cross-Model Benchmark Runs** — run [`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/) against additional frontier models via Harbor and share empirical results.
 - **New Verified Blueprint Presets** — open a [Blueprint Preset Proposal](https://github.com/patilswapnilv/wp-agent-experience/issues/new?template=blueprint_preset.yml) before implementing.
 - **Documentation & Tests** — improve CLI/MCP ergonomics, Windows/macOS edge cases, or test coverage.
