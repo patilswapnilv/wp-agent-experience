@@ -7,7 +7,7 @@ Thank you for your interest in contributing to **WPAI**! Whether you're reportin
 ## Quick Start for Contributors
 
 ### Prerequisites
-- **Node.js `>= 24.18.0`** (`npm`) — required by `@php-wasm/*@3.1.66` / `@wp-playground/cli@3.1.66` (do not ignore `EBADENGINE`)
+- **Node.js `>= 24.18.0`** (`npm`) — required by `@php-wasm/*@3.1.68` / `@wp-playground/cli@3.1.68` (do not ignore `EBADENGINE`)
 - **Python `>= 3.12`** (only needed if working on `benchmarks/harness/`)
 - Zero Docker or local MySQL required for `wpai-cli` development or live Playground tests.
 
