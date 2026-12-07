@@ -38,7 +38,7 @@ Operating rules: external pushes/PRs/issues/Make posts require per-action sponso
 
 ### Final
 
-- [ ] **Final checkpoint** Full verification battery + STATUS/TASKS closeout
+- [x] **Final checkpoint** Full verification battery + STATUS/TASKS closeout
 
 ---
 

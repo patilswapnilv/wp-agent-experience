@@ -1,5 +1,16 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Final (Core Adoption board closeout) (2026-12-02)
+
+- **SHA:** `e68ee08` on `feat/p0-1-skill-sync-docs-contested` ([PR #21](https://github.com/patilswapnilv/wp-agent-experience/pull/21)).
+- **P1.3:** WPCS/PHPCS gate green — `composer.json`/`composer.lock`/`phpcs.xml.dist`, `lint:php` (composer+npm), CI **PHPCS (WPCS)**; local `./vendor/bin/phpcs` exit **0**.
+- **Production Parity:** Fixed publishing authorship remap after `importWxr`; CI MariaDB job **pass** (push+PR runs). Local Docker unavailable.
+- **Local battery:** `npm test` 45/45, Python harness 19/19, `npm run validate` all blueprints+registry OK, phpcs 0.
+- **CI battery (run 46804261650):** Unit, PHPCS, Playground, Production Parity — all **success**.
+- **Untouched:** P0-B (Harbor keys) and P2.5 (sponsor approval / #26 refresh).
+
+---
+
 ## Checkpoint — Core Adoption P1.3 PHPCS + Publishing Authorship (2026-12-02)
 
 - **P1.3:** Shipped WPCS/PHPCS gate — root `composer.json` + `composer.lock` (`wp-coding-standards/wpcs`), `phpcs.xml.dist` scoped to `packages/wpai-cli/src/php` and `blueprints/*/wp-content`, `composer`/`npm` `lint:php`, CI job **PHPCS (WPCS)**. `./vendor/bin/phpcs` exits **0**. `vendor/` gitignored; lockfile committed.
