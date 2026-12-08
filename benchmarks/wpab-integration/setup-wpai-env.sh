@@ -153,7 +153,7 @@ if [[ "${CONDITION}" == "B" ]]; then
   exit 0
 fi
 
-# Condition C: Pre-warm @wp-playground/cli@3.1.66 if Node >= 24.18 is available (upgrade Node 22 -> 24 when apt/curl exists).
+# Condition C: Pre-warm @wp-playground/cli@3.1.68 if Node >= 24.18 is available (upgrade Node 22 -> 24 when apt/curl exists).
 if command -v node >/dev/null 2>&1; then
   NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
   if [[ "${NODE_MAJOR}" -lt 24 ]] && [[ "$(id -u)" -eq 0 ]] && command -v apt-get >/dev/null 2>&1 && command -v curl >/dev/null 2>&1; then
@@ -165,7 +165,7 @@ if command -v node >/dev/null 2>&1; then
 fi
 
 if command -v npm >/dev/null 2>&1; then
-  npm install -g @wp-playground/cli@3.1.66 --no-audit --no-fund
+  npm install -g @wp-playground/cli@3.1.68 --no-audit --no-fund
 fi
 
 echo "[wpai] Configured Condition C (Discovery Skill + Registry + Context Files + Playground CLI + Blueprints)."

@@ -11,7 +11,7 @@ What changes per condition:
 - B: appends the Condition B WPAI overlay layer (skill + registry + AGENTS.md/CLAUDE.md/GEMINI.md in /app)
      BEFORE `touch /var/lib/wpab/started`, and records pre-installed `/app` files in `tests/fixture.json`
      so `detect.py` never mistakes pre-seeded context or `.agents/skills/` files for agent output.
-- C: same as B, with `--condition C` (adds starter blueprints + `@wp-playground/cli@3.1.66` on Node 24).
+- C: same as B, with `--condition C` (adds starter blueprints + `@wp-playground/cli@3.1.68` on Node 24).
 - D: appends `--condition D` (skill + registry installed silently in home + `.agents/skills/`, ZERO
      `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` files in `/app`; verbatim prompt identical to A), and records
      `.agents/skills/...` in `tests/fixture.json` for detector neutrality.
