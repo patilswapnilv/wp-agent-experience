@@ -30,10 +30,10 @@ Reproducible online store starter (**Northline Bike Parts**) packaged in two var
 
 ```bash
 # Fast deterministic starter
-npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/commerce/blueprint.json
+npx -y @wp-playground/cli@3.1.68 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/commerce/blueprint.json
 
 # Full WooCommerce + Weight Based Shipping variant (requires wordpress.org network access)
-npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/commerce/blueprint.woocommerce.json
+npx -y @wp-playground/cli@3.1.68 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/commerce/blueprint.woocommerce.json
 ```
 
 ## Verification Spec

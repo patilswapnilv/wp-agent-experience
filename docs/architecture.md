@@ -33,7 +33,7 @@ Platform-Neutral User Request
 │   validate / verify /     │  └──────────────────────────────┘
 │   export / mcp            │
 └─────────────┬─────────────┘
-              │ invokes pinned @wp-playground/cli@3.1.66
+              │ invokes pinned @wp-playground/cli@3.1.68
               ▼
 ┌──────────────────────────────────────────────────────────┐
 │  Disposable Runtime & Functional Verification            │

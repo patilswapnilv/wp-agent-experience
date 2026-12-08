@@ -279,8 +279,8 @@ export function initProject(options: InitOptions): InitResult {
     private: true,
     description: `${siteName} — WordPress Playground project scaffolded by wpai (${options.preset}).`,
     scripts: {
-      start: `npx -y @wp-playground/cli@3.1.66 server --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs} --port=9400`,
-      'run-blueprint': `npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs}`,
+      start: `npx -y @wp-playground/cli@3.1.68 server --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs} --port=9400`,
+      'run-blueprint': `npx -y @wp-playground/cli@3.1.68 run-blueprint --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs}`,
       verify: 'wpai verify .',
     },
   };

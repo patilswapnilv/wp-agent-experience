@@ -111,7 +111,7 @@ function parseTimeoutFlag(
 }
 
 function printHelp(): void {
-  console.log(`wpai v${VERSION} — WordPress Agent Experience CLI (wraps @wp-playground/cli@3.1.66)
+  console.log(`wpai v${VERSION} — WordPress Agent Experience CLI (wraps @wp-playground/cli@3.1.68)
 
 Usage:
   wpai init <${PRESET_NAMES.join('|')}> [--dir <path>] [--name <title>] [--wp <ver>] [--php <ver>] [--json]
