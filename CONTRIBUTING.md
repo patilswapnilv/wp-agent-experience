@@ -7,7 +7,7 @@ Thank you for your interest in contributing to **WPAI**! Whether you're reportin
 ## Quick Start for Contributors
 
 ### Prerequisites
-- **Node.js `>= 24.18.0`** (`npm`) — required by `@php-wasm/*@3.1.66` / `@wp-playground/cli@3.1.66` (do not ignore `EBADENGINE`)
+- **Node.js `>= 24.18.0`** (`npm`) — required by `@php-wasm/*@3.1.68` / `@wp-playground/cli@3.1.68` (do not ignore `EBADENGINE`)
 - **Python `>= 3.12`** (only needed if working on `benchmarks/harness/`)
 - Zero Docker or local MySQL required for `wpai-cli` development or live Playground tests.
 
@@ -63,7 +63,6 @@ We use a **`develop` → `main`** branching model:
 
 ## Good Places to Contribute
 
-- **Export Security Hardening (`T1`, `T3`, `T4`, `T5`, `T7`)** & **Stage 2 Materialized Export (`#2`)** — see [`docs/export-security-and-parity.md`](./docs/export-security-and-parity.md).
 - **Cross-Model Benchmark Runs** — run [`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/) against additional frontier models via Harbor and share empirical results.
 - **New Verified Blueprint Presets** — open a [Blueprint Preset Proposal](https://github.com/patilswapnilv/wp-agent-experience/issues/new?template=blueprint_preset.yml) before implementing.
 - **Documentation & Tests** — improve CLI/MCP ergonomics, Windows/macOS edge cases, or test coverage.

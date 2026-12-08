@@ -26,7 +26,7 @@ Multi-author blog and local news publication starter (**Rivertown Dispatch**) wi
 ## Usage
 
 ```bash
-npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/publishing/blueprint.json
+npx -y @wp-playground/cli@3.1.68 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/publishing/blueprint.json
 ```
 
 ## Verification Spec

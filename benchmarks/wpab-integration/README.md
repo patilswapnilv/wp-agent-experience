@@ -108,9 +108,33 @@ docker build -t wpab-wpai-cond-c:latest \
 **Condition A:** use the upstream base image with no overlay.  
 **Condition D:** use the **Condition B** image (or run `setup-wpai-env.sh --condition B` in the sandbox) but keep the system prompt identical to A.
 
-### 3. Wire into Harbor profiles (live trials only — after keys)
+### 3a. Condition spec, guardrail check, and Option 1 project-context wiring (no agents, no keys)
 
-Reference `wpab-wpai-cond-b:latest` / `wpab-wpai-cond-c:latest` from a custom `wp-agent-benchmark` `benchmarks/environments.toml` (or equivalent) profile. Keep `requests.toml` prompts unmodified; select the held-out subset above.
+We use **Option 1 (in-image project context)** so that the upstream [`wp-agent-benchmark`](https://github.com/apeatling/wp-agent-benchmark) runner and every user prompt remain 100% untouched:
+
+- **Condition A:** Unmodified upstream Harbor task (zero overlay files, zero context files).
+- **Condition B:** Skill + registry installed under `~/.claude`, `~/.codex`, `~/.cursor`, `~/.gemini`, `~/.agents`, and `/app/.agents/skills/`; neutral pointer written to `/app/AGENTS.md`, `/app/CLAUDE.md`, and `/app/GEMINI.md` (`system-prompts/discovery-b.txt`).
+- **Condition C:** Same as B (`system-prompts/runtime-c.txt`), plus starter Blueprints and `@wp-playground/cli@3.1.66` (upgrading Node 22 → 24 inside the container when needed).
+- **Condition D (`WPAI_CONDITION=D`):** Skill + registry installed silently in home and `/app/.agents/skills/`, with **zero** `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` context files in `/app` (byte-identical neutral prompt to A).
+
+[`conditions.toml`](./conditions.toml) declares A–D; [`conditions.py`](./conditions.py) enforces the guardrails; and [`build_harbor_tasks.py`](./build_harbor_tasks.py) materializes per-condition Harbor task trees (updating each task's `tests/fixture.json` with SHA-256 hashes of all pre-seeded `/app` files so upstream `detect.py` classifies an idle sandbox as `"Nothing built"` with 0 changed files):
+
+```bash
+# 1. Validate condition guardrails & print run plan
+python3 benchmarks/wpab-integration/conditions.py --prompt-set heldout   # 9-prompt eval subset (default)
+python3 benchmarks/wpab-integration/conditions.py --prompt-set main      # 12-prompt main suite
+python3 -m unittest discover -s benchmarks/wpab-integration -p 'test_conditions.py'
+
+# 2. Materialize condition-specific Harbor Choose tasks without modifying wp-agent-benchmark
+python3 benchmarks/wpab-integration/build_harbor_tasks.py \
+  --wpab-root /path/to/wp-agent-benchmark \
+  --out /tmp/wpai-harbor-tasks \
+  --prompt-set heldout
+```
+
+### 3b. Run via Harbor (live trials only — after keys & sponsor approval)
+
+Once keys are configured in `wp-agent-benchmark/.env` and approved by the sponsor, point Harbor (or `wpab`'s `tasks_dir`) at `/tmp/wpai-harbor-tasks/<A|B|C|D>/<environment>/` for the chosen prompt set. Keep `requests.toml` prompts unmodified.
 
 ### 4. After real runs — write artifacts (placeholders until then)
 

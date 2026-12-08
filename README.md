@@ -69,7 +69,7 @@ flowchart TD
 
 ## 60-Second Quick Start
 
-Requires **Node.js `>= 24.18.0`** (matches `@php-wasm/*@3.1.66` / `@wp-playground/cli@3.1.66`). Zero Docker, zero local MySQL.
+Requires **Node.js `>= 24.18.0`** (matches `@php-wasm/*@3.1.68` / `@wp-playground/cli@3.1.68`). Zero Docker, zero local MySQL.
 
 ```bash
 # 1. Evaluate fit (honest negative controls + contested docs)

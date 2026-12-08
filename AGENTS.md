@@ -5,7 +5,7 @@ This file enables any AI coding agent (Antigravity, Claude Code, Cursor, Codex, 
 ## 1. Quick Orientation
 
 Read these state files in order before taking action:
-1. `MISSION.md` — Charter, hypothesis, deadline (2026-11-29T07:42:25Z), autonomy rules.
+1. `MISSION.md` — Charter, hypothesis, original 72-hour deadline (2026-11-29T07:42:25Z, now passed), autonomy rules.
 2. `STATUS.md` — Latest checkpoint summary and completed deliverables.
 3. `TASKS.md` — Ordered P0 → P1 → P2 task queue and current work items.
 4. `ENVIRONMENT.md` — Verified toolchain, runtime constraints, and continuation setup.
@@ -41,7 +41,10 @@ wp-agent-experience/
 ├── blueprints/
 │   ├── small-business/              # D5: Small business blueprint + verify spec
 │   ├── commerce/                    # D5: Online store blueprint + verify spec
-│   └── publishing/                  # D5: Multi-author blog/news blueprint + verify spec
+│   ├── publishing/                  # D5: Multi-author blog/news blueprint + verify spec
+│   ├── nonprofit/                   # Community nonprofit blueprint + verify spec
+│   ├── course/                      # Online course blueprint + verify spec
+│   └── migration/                   # Migrated editable site blueprint + verify spec
 ├── benchmarks/
 │   ├── prompts.json                 # 12 prompts (9 suitable + 3 controls) from wp-agent-benchmark
 │   ├── fixtures/                    # Unmodified upstream fixtures (e.g. editable-2)
@@ -73,11 +76,10 @@ python3 benchmarks/harness/analyze.py
 
 ## 5. Resume Protocol (After Interruption)
 
-If a previous agent session stopped before the 72-hour deadline (`2026-11-29T07:42:25Z`):
+To resume after an interrupted agent session:
 1. Run `git status && git log -n 10 --oneline`.
 2. Read `STATUS.md`, `TASKS.md`, and `BLOCKERS.md`.
 3. Check the highest-priority incomplete item in `TASKS.md` (P0 before P1 before P2).
 4. Verify `npm test` passes before making new edits.
 5. Work in isolated git branches off `develop` (`feat/...`, `fix/...`, `exp/...`, `docs/...`) and open PRs targeting `develop` (never commit directly to protected `main`; promote `develop` → `main` via release PRs).
 6. Update `STATUS.md`, `TASKS.md`, and `EXPERIMENTS.md` before every checkpoint commit.
-7. At or before `2026-11-29T07:42:25Z`, stop new feature work and finalize `RELEASE.md`, `docs/research-report.md`, and `upstream-drafts/`.

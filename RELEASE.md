@@ -2,7 +2,7 @@
 
 **Latest published package (npm):** `wpai-cli@0.2.1`  
 **In-repo version (unreleased):** `0.2.2` (repo root `package.json` / `packages/wpai-cli` aligned; the `v0.2.2` publish workflow runs failed, so it is not on npm)  
-**Current checkpoint:** Core Adoption Roadmap in progress (see [`STATUS.md`](./STATUS.md), [`TASKS.md`](./TASKS.md))  
+**Current checkpoint:** Core Adoption P0–P2.4 promoted to `main` via [PR #23](https://github.com/patilswapnilv/wp-agent-experience/pull/23) (2026-12-05); P2.5 and P0-B remain open (see [`STATUS.md`](./STATUS.md), [`TASKS.md`](./TASKS.md))  
 **Historical RC:** `v0.1.0-rc.1` (mission deliverables freeze; evidence retained below)
 
 ## Version Lineage
@@ -29,7 +29,8 @@ Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag rema
 - [x] Gate 3 MariaDB production parity CI path (`npm run test:parity`)
 - [x] npm packaging: bundled `registry/` + `skills/`; `npm run test:pack`
 - [x] Empirical evidence: 36 main + 27 held-out runs on disk (no Harbor multi-vendor numbers yet)
-- [ ] Core Adoption Roadmap P0→P2 (active board in [`TASKS.md`](./TASKS.md))
+- [x] Core Adoption Roadmap P0→P2.4 shipped to `main` (PR #23, merge `12d1ff2`); package version unchanged at `0.2.2`
+- [ ] P2.5 adoption checklist (per-action sponsor approval; see [`TASKS.md`](./TASKS.md))
 - [ ] Harbor multi-vendor runs (blocked on keys; runbook ready in [`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/))
 
 ## Historical `v0.1.0-rc.1` Deliverables (Retained)

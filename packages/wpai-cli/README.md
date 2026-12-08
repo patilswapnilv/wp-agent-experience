@@ -3,13 +3,13 @@
 [![npm version](https://img.shields.io/npm/v/wpai-cli.svg)](https://www.npmjs.com/package/wpai-cli)
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-blue.svg)](https://github.com/patilswapnilv/wp-agent-experience/blob/main/LICENSE)
 
-Minimal TypeScript CLI and stdio **MCP server** wrapping official [`@wp-playground/cli`](https://www.npmjs.com/package/@wp-playground/cli) (`3.1.66`). Part of [WordPress Agent Experience](https://github.com/patilswapnilv/wp-agent-experience).
+Minimal TypeScript CLI and stdio **MCP server** wrapping official [`@wp-playground/cli`](https://www.npmjs.com/package/@wp-playground/cli) (`3.1.68`). Part of [WordPress Agent Experience](https://github.com/patilswapnilv/wp-agent-experience).
 
 **Positioning:** research harness + reference implementation for Playground **verify** / **materialize** contracts — not a second official WordPress CLI. Prefer upstream skills (`blueprint`, `wp-playground`, `wp-block-themes`, `wp-env`) and, on live sites, [`mcp-adapter`](https://github.com/WordPress/mcp-adapter) for Abilities→MCP.
 
 ## Requirements
 
-- **Node.js `>= 24.18.0`** (matches `@php-wasm/*@3.1.66`; avoids `EBADENGINE`)
+- **Node.js `>= 24.18.0`** (matches `@php-wasm/*@3.1.68`; avoids `EBADENGINE`)
 - No Docker or local MySQL for Playground paths
 
 ## Quick Start (`npx`)

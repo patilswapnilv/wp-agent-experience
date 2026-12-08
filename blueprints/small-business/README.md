@@ -24,13 +24,13 @@ Starter WordPress Blueprint for local small businesses, service providers, and c
 Run headlessly to verify setup:
 
 ```bash
-npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/small-business/blueprint.json
+npx -y @wp-playground/cli@3.1.68 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/small-business/blueprint.json
 ```
 
 Start a local interactive preview server:
 
 ```bash
-npx -y @wp-playground/cli@3.1.66 server --blueprint-may-read-adjacent-files --blueprint=blueprints/small-business/blueprint.json
+npx -y @wp-playground/cli@3.1.68 server --blueprint-may-read-adjacent-files --blueprint=blueprints/small-business/blueprint.json
 ```
 
 ## Verification Spec
