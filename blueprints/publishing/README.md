@@ -26,7 +26,15 @@ Multi-author blog and local news publication starter (**Rivertown Dispatch**) wi
 ## Usage
 
 ```bash
-npx -y @wp-playground/cli@3.1.68 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/publishing/blueprint.json
+# Automated functional verification with wpai (stages granular wp-content mounts + runs verify.json)
+wpai verify blueprints/publishing
+
+# Or run directly with @wp-playground/cli (mount theme & mu-plugins individually)
+npx -y @wp-playground/cli@3.1.68 run-blueprint \
+  --blueprint-may-read-adjacent-files \
+  --blueprint=blueprints/publishing/blueprint.json \
+  --mount=blueprints/publishing/wp-content/themes/rivertown:/wordpress/wp-content/themes/rivertown \
+  --mount=blueprints/publishing/wp-content/mu-plugins:/wordpress/wp-content/mu-plugins
 ```
 
 ## Verification Spec
