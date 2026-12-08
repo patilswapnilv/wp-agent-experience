@@ -97,6 +97,11 @@ class ConditionSpec(unittest.TestCase):
                 "Prompt for business-1\n",
             )
 
+        # Condition C stages wpai-cli.tgz exclusively; B and D must NOT bundle wpai-cli.tgz
+        self.assertTrue((out / "C" / "dev-machine" / "business-1" / "environment" / "wpai_bundle" / "wpai-cli.tgz").is_file())
+        for cid in ("B", "D"):
+            self.assertFalse((out / cid / "dev-machine" / "business-1" / "environment" / "wpai_bundle" / "wpai-cli.tgz").exists())
+
         # Condition A leaves Dockerfile untouched; B/C/D inject before started marker
         self.assertNotIn("wpai_bundle", (out / "A" / "dev-machine" / "business-1" / "environment" / "Dockerfile").read_text())
         for cid in ("B", "C", "D"):

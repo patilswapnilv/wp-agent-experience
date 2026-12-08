@@ -116,7 +116,7 @@ fi
 # Condition D is unprompted organic discovery and MUST NOT write any context hints.
 CONTEXT_FILES=("AGENTS.md" "CLAUDE.md" "GEMINI.md")
 if [[ "${CONDITION}" == "D" ]]; then
-  rm -rf "${WPAI_HOME}/blueprints" || true
+  rm -rf "${WPAI_HOME}/blueprints" "${WPAI_HOME}/wpai-cli.tgz" "${WPAI_HOME}/packages" || true
   if [[ -n "${WORKDIR_PATH}" ]]; then
     for cf in "${CONTEXT_FILES[@]}"; do
       rm -f "${WORKDIR_PATH}/${cf}"
@@ -148,7 +148,7 @@ if [[ -n "${WORKDIR_PATH}" && -f "${PROMPT_FILE}" ]]; then
 fi
 
 if [[ "${CONDITION}" == "B" ]]; then
-  rm -rf "${WPAI_HOME}/blueprints" || true
+  rm -rf "${WPAI_HOME}/blueprints" "${WPAI_HOME}/wpai-cli.tgz" "${WPAI_HOME}/packages" || true
   echo "[wpai] Configured Condition B (Discovery Skill + Capability Registry + Context Files)."
   exit 0
 fi
@@ -166,6 +166,17 @@ fi
 
 if command -v npm >/dev/null 2>&1; then
   npm install -g @wp-playground/cli@3.1.68 --no-audit --no-fund
+  if [[ -f "${WPAI_HOME}/wpai-cli.tgz" ]]; then
+    npm install -g "${WPAI_HOME}/wpai-cli.tgz" --no-audit --no-fund
+  elif [[ -f "${WPAI_HOME}/packages/wpai-cli/package.json" ]]; then
+    if [[ ! -f "${WPAI_HOME}/packages/wpai-cli/dist/cli.js" ]]; then
+      (cd "${WPAI_HOME}/packages/wpai-cli" && npm install --no-audit --no-fund && npm run build)
+    fi
+    WPAI_TGZ_DIR="$(mktemp -d)"
+    WPAI_TGZ_NAME="$(cd "${WPAI_HOME}/packages/wpai-cli" && npm pack --pack-destination "${WPAI_TGZ_DIR}" | tail -n 1)"
+    npm install -g "${WPAI_TGZ_DIR}/${WPAI_TGZ_NAME}" --no-audit --no-fund
+    rm -rf "${WPAI_TGZ_DIR}" "${WPAI_HOME}/packages"
+  fi
 fi
 
-echo "[wpai] Configured Condition C (Discovery Skill + Registry + Context Files + Playground CLI + Blueprints)."
+echo "[wpai] Configured Condition C (Discovery Skill + Registry + Context Files + wpai CLI + Playground CLI + Blueprints)." 

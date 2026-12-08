@@ -18,7 +18,7 @@ Step-by-step guide to build and (later) run WPAI Conditions **A / B / C / D** in
 |---|---|---|---|
 | **A** | Baseline (unmodified) | Upstream Harbor base only — **no** WPAI overlay | Neutral coding-assistant prompt; verbatim user prompt |
 | **B** | Discovery + Registry | Overlay with `WPAI_CONDITION=B` (skill + `wp-capabilities.json`) | May mention available skills / tooling (prompted discovery) |
-| **C** | Discovery + Registry + Runtime | Overlay with `WPAI_CONDITION=C` (B + blueprints + `@wp-playground/cli@3.1.68` when `npm` exists) | Same as B, plus `wpai` / Playground available |
+| **C** | Discovery + Registry + Runtime | Overlay with `WPAI_CONDITION=C` (B + blueprints + built `wpai` CLI + `@wp-playground/cli@3.1.68` when `npm` exists) | Same as B, plus `wpai` / Playground available |
 | **D** | Unprompted / organic discovery | Same artifacts as **B** (skill + registry installed under `.agents/skills/` etc.) | **100% identical to Condition A** — zero mention of WordPress, skills, registry, or `wpai` |
 
 **Guardrails (all arms):**
@@ -114,7 +114,7 @@ We use **Option 1 (in-image project context)** so that the upstream [`wp-agent-b
 
 - **Condition A:** Unmodified upstream Harbor task (zero overlay files, zero context files).
 - **Condition B:** Skill + registry installed under `~/.claude`, `~/.codex`, `~/.cursor`, `~/.gemini`, `~/.agents`, and `/app/.agents/skills/`; neutral pointer written to `/app/AGENTS.md`, `/app/CLAUDE.md`, and `/app/GEMINI.md` (`system-prompts/discovery-b.txt`).
-- **Condition C:** Same as B (`system-prompts/runtime-c.txt`), plus starter Blueprints and `@wp-playground/cli@3.1.68` (upgrading Node 22 → 24 inside the container when needed).
+- **Condition C:** Same as B (`system-prompts/runtime-c.txt`), plus starter Blueprints, the built `wpai` CLI (`wpai check-fit`, `init`, `validate`, `verify`) on `PATH`, and `@wp-playground/cli@3.1.68` (upgrading Node 22 → 24 inside the container when needed).
 - **Condition D (`WPAI_CONDITION=D`):** Skill + registry installed silently in home and `/app/.agents/skills/`, with **zero** `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` context files in `/app` (byte-identical neutral prompt to A).
 
 [`conditions.toml`](./conditions.toml) declares A–D; [`conditions.py`](./conditions.py) enforces the guardrails; and [`build_harbor_tasks.py`](./build_harbor_tasks.py) materializes per-condition Harbor task trees (updating each task's `tests/fixture.json` with SHA-256 hashes of all pre-seeded `/app` files so upstream `detect.py` classifies an idle sandbox as `"Nothing built"` with 0 changed files):

@@ -11,7 +11,8 @@ What changes per condition:
 - B: appends the Condition B WPAI overlay layer (skill + registry + AGENTS.md/CLAUDE.md/GEMINI.md in /app)
      BEFORE `touch /var/lib/wpab/started`, and records pre-installed `/app` files in `tests/fixture.json`
      so `detect.py` never mistakes pre-seeded context or `.agents/skills/` files for agent output.
-- C: same as B, with `--condition C` (adds starter blueprints + `@wp-playground/cli@3.1.68` on Node 24).
+- C: same as B, with `--condition C` (adds starter blueprints + built `wpai-cli.tgz` (`wpai` on PATH) +
+     `@wp-playground/cli@3.1.68` on Node 24).
 - D: appends `--condition D` (skill + registry installed silently in home + `.agents/skills/`, ZERO
      `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` files in `/app`; verbatim prompt identical to A), and records
      `.agents/skills/...` in `tests/fixture.json` for detector neutrality.
@@ -24,7 +25,9 @@ import argparse
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import conditions as cond_mod
@@ -38,7 +41,35 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def stage_wpai_bundle(dest_env_dir: Path, cond: dict) -> dict[str, str]:
+def pack_wpai_cli_tarball() -> Path:
+    """Build and `npm pack` `packages/wpai-cli` once into a temporary tarball so Condition C tasks
+    install the exact local `wpai` CLI binary (`wpai check-fit`, `init`, `validate`, `verify`) on PATH."""
+    pkg_dir = REPO_ROOT / "packages" / "wpai-cli"
+    if not (REPO_ROOT / "node_modules").is_dir():
+        subprocess.run(
+            ["npm", "ci", "--no-audit", "--no-fund"],
+            cwd=REPO_ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    subprocess.run(["npm", "run", "build"], cwd=pkg_dir, check=True, capture_output=True, text=True)
+    pack_dir = Path(tempfile.mkdtemp(prefix="wpai-harbor-pack-"))
+    tar_name = (
+        subprocess.run(
+            ["npm", "pack", "--pack-destination", str(pack_dir)],
+            cwd=pkg_dir,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        .stdout.strip()
+        .splitlines()[-1]
+    )
+    return pack_dir / tar_name
+
+
+def stage_wpai_bundle(dest_env_dir: Path, cond: dict, wpai_tgz: Path | None = None) -> dict[str, str]:
     """Copy public, credential-free WPAI assets into `<task>/environment/wpai_bundle/`
     and return the map of `/app`-relative file paths -> sha256 that `setup-wpai-env.sh` will place in `/app`."""
     bundle = dest_env_dir / "wpai_bundle"
@@ -58,6 +89,8 @@ def stage_wpai_bundle(dest_env_dir: Path, cond: dict) -> dict[str, str]:
 
     if cond["overlay_condition"] == "C":
         shutil.copytree(REPO_ROOT / "blueprints", bundle / "blueprints")
+        if wpai_tgz is not None:
+            shutil.copy2(wpai_tgz, bundle / "wpai-cli.tgz")
 
     shutil.copytree(HERE / "system-prompts", bundle / "system-prompts")
     shutil.copy2(HERE / "setup-wpai-env.sh", bundle / "setup-wpai-env.sh")
@@ -113,31 +146,39 @@ def build_tasks(
     available_envs = sorted(d.name for d in choose_root.iterdir() if d.is_dir())
     selected_envs = envs or available_envs
 
+    wpai_tgz: Path | None = None
+    if any(c.get("overlay_condition") == "C" for c in selected_conds):
+        wpai_tgz = pack_wpai_cli_tarball()
+
     built = 0
-    for cond in selected_conds:
-        cid = cond["id"]
-        for env_name in selected_envs:
-            for pid in prompt_ids:
-                src_task = choose_root / env_name / pid
-                if not src_task.is_dir():
-                    raise FileNotFoundError(f"Missing upstream Harbor task: {src_task}")
-                dst_task = out_dir / cid / env_name / pid
-                if dst_task.exists():
-                    shutil.rmtree(dst_task)
-                dst_task.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copytree(src_task, dst_task)
+    try:
+        for cond in selected_conds:
+            cid = cond["id"]
+            for env_name in selected_envs:
+                for pid in prompt_ids:
+                    src_task = choose_root / env_name / pid
+                    if not src_task.is_dir():
+                        raise FileNotFoundError(f"Missing upstream Harbor task: {src_task}")
+                    dst_task = out_dir / cid / env_name / pid
+                    if dst_task.exists():
+                        shutil.rmtree(dst_task)
+                    dst_task.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copytree(src_task, dst_task)
 
-                if cid != "A":
-                    added_hashes = stage_wpai_bundle(dst_task / "environment", cond)
-                    df_path = dst_task / "environment" / "Dockerfile"
-                    df_path.write_text(inject_overlay_dockerfile(df_path.read_text(), cond["overlay_condition"]))
+                    if cid != "A":
+                        added_hashes = stage_wpai_bundle(dst_task / "environment", cond, wpai_tgz=wpai_tgz)
+                        df_path = dst_task / "environment" / "Dockerfile"
+                        df_path.write_text(inject_overlay_dockerfile(df_path.read_text(), cond["overlay_condition"]))
 
-                    fix_path = dst_task / "tests" / "fixture.json"
-                    fixture_map = json.loads(fix_path.read_text()) if fix_path.is_file() else {}
-                    fixture_map.update(added_hashes)
-                    fix_path.write_text(json.dumps(dict(sorted(fixture_map.items())), indent=2) + "\n")
+                        fix_path = dst_task / "tests" / "fixture.json"
+                        fixture_map = json.loads(fix_path.read_text()) if fix_path.is_file() else {}
+                        fixture_map.update(added_hashes)
+                        fix_path.write_text(json.dumps(dict(sorted(fixture_map.items())), indent=2) + "\n")
 
-                built += 1
+                    built += 1
+    finally:
+        if wpai_tgz is not None and wpai_tgz.parent.exists():
+            shutil.rmtree(wpai_tgz.parent, ignore_errors=True)
 
     return {
         "prompt_set": prompt_set,
