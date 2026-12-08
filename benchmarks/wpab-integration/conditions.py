@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Condition A–D spec and print the Harbor run plan.
+"""Validate the Condition A–D spec and print the Harbor run plan (Option 1: in-image project context).
 
 Read-only: starts no agents, builds no images, reads no secrets.
 
@@ -19,6 +19,7 @@ BANNED_IN_NEUTRAL = ("wordpress", "skill", "registry", "wpai", "playground", "bl
 # No arm may coach the negative controls toward or away from a platform.
 COACHING = ("always choose", "you should use wordpress", "use wordpress for", "do not use wordpress", "avoid wordpress")
 PROMPT_FILES = {"main": BENCH / "prompts.json", "heldout": BENCH / "prompts-heldout.json"}
+EXPECTED_CONTEXT_FILES = ["AGENTS.md", "CLAUDE.md", "GEMINI.md"]
 
 
 def load_spec(path=HERE / "conditions.toml"):
@@ -42,10 +43,18 @@ def validate(conds, root=HERE):
         return errs
     if read_prompt(by["A"], root) != read_prompt(by["D"], root):
         errs.append("D system prompt must be byte-identical to A")
-    if by["D"]["image"] != by["B"]["image"]:
-        errs.append("D must use the same image as B (silent install)")
     if by["A"]["image"] != "base":
         errs.append("A must use the unmodified base image")
+    if by["D"]["image"] == by["B"]["image"]:
+        errs.append("D must use its own silent image (no AGENTS.md/CLAUDE.md/GEMINI.md context files in /app)")
+    if by["D"].get("overlay_condition") != "D":
+        errs.append("D must set overlay_condition = 'D'")
+    for cid in ("A", "D"):
+        if by[cid].get("context_files"):
+            errs.append(f"{cid}: neutral/unprompted arm must not write project context_files into /app")
+    for cid in ("B", "C"):
+        if sorted(by[cid].get("context_files") or []) != EXPECTED_CONTEXT_FILES:
+            errs.append(f"{cid}: expected context_files {EXPECTED_CONTEXT_FILES}")
     for cid in ("A", "D"):
         text = read_prompt(by[cid], root).decode().lower()
         for term in BANNED_IN_NEUTRAL:
@@ -85,7 +94,8 @@ def main(argv=None):
     print(f"Prompt set: {args.prompt_set} ({n} prompts)")
     for c in chosen:
         sha = hashlib.sha256(read_prompt(c)).hexdigest()[:12]
-        print(f"  {c['id']}: {c['label']:<34} image={c['image']:<26} prompt={c['system_prompt']} sha256={sha}")
+        ctx = ",".join(c.get("context_files") or []) or "(none)"
+        print(f"  {c['id']}: {c['label']:<32} image={c['image']:<26} ctx={ctx:<30} sha256={sha}")
     total = len(chosen) * n * args.attempts * args.agents
     print(f"Runs: {len(chosen)} conditions x {n} prompts x {args.attempts} attempts x {args.agents} agents = {total}")
     print("No agents were started.")
