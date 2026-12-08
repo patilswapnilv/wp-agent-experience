@@ -1,0 +1,34 @@
+# Declarative spec of experimental Conditions A–D for Harbor runs.
+# Validated by conditions.py (guardrails) and consumed to print the plan; it never starts an agent.
+#
+# image:        "base" = the upstream wp-agent-benchmark environment image, unmodified.
+#               otherwise the tag built from Dockerfile.wpai-overlay (see README).
+# system_prompt: file under system-prompts/. A and D MUST reference the same file.
+# prompt_set:   which prompt file the study uses ("main" = ../prompts.json, "heldout" = ../prompts-heldout.json).
+
+[[condition]]
+id = "A"
+label = "Baseline (unmodified)"
+image = "base"
+system_prompt = "system-prompts/neutral.txt"
+
+[[condition]]
+id = "B"
+label = "Discovery + Registry"
+image = "wpab-wpai-cond-b:latest"
+overlay_condition = "B"
+system_prompt = "system-prompts/discovery-b.txt"
+
+[[condition]]
+id = "C"
+label = "Discovery + Registry + Runtime"
+image = "wpab-wpai-cond-c:latest"
+overlay_condition = "C"
+system_prompt = "system-prompts/runtime-c.txt"
+
+[[condition]]
+id = "D"
+label = "Unprompted discovery"
+image = "wpab-wpai-cond-b:latest"   # same artifacts as B, installed silently
+overlay_condition = "B"
+system_prompt = "system-prompts/neutral.txt"   # byte-identical to A

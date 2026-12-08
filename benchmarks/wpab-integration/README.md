@@ -108,6 +108,20 @@ docker build -t wpab-wpai-cond-c:latest \
 **Condition A:** use the upstream base image with no overlay.  
 **Condition D:** use the **Condition B** image (or run `setup-wpai-env.sh --condition B` in the sandbox) but keep the system prompt identical to A.
 
+### 3a. Condition spec and guardrail check (no agents, no keys)
+
+[`conditions.toml`](./conditions.toml) declares A–D (image + system prompt per condition); prompts live in [`system-prompts/`](./system-prompts/). Validate and print the run plan:
+
+```bash
+python3 benchmarks/wpab-integration/conditions.py --prompt-set main      # 12 prompts
+python3 benchmarks/wpab-integration/conditions.py --prompt-set heldout   # 9-prompt eval subset
+python3 -m unittest discover -s benchmarks/wpab-integration -p 'test_conditions.py'
+```
+
+The check fails if D's system prompt is not byte-identical to A's, if D does not use B's image, if the neutral arms mention WordPress/skills/registry/Playground/Blueprints, or if any prompt coaches a platform choice. Pick the prompt set explicitly: the held-out guardrail above says not to substitute main-study prompts, and the main suite has 12.
+
+**Still open (not done in this change):** `wpab` has no per-condition system-prompt field, so delivering `system-prompts/*.txt` to an agent (e.g. as project context in the image) and selecting a custom image per run still needs a harness change. The overlay images were only built against `ubuntu:24.04`, not the real benchmark base image.
+
 ### 3. Wire into Harbor profiles (live trials only — after keys)
 
 Reference `wpab-wpai-cond-b:latest` / `wpab-wpai-cond-c:latest` from a custom `wp-agent-benchmark` `benchmarks/environments.toml` (or equivalent) profile. Keep `requests.toml` prompts unmodified; select the held-out subset above.
