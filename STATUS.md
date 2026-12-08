@@ -70,7 +70,7 @@
 ## Checkpoint — Core Adoption P1.1 Complete (2026-11-30)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
-- **Package / version truth:** `wpai-cli@0.2.2` is the current published line; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
+- **Package / version truth:** `wpai-cli@0.2.1` is the latest version on npm; `0.2.2` is in-repo and unreleased; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
 - **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval.
 - **P1.1 (this checkpoint):** Registry `blueprint_preset` maps aligned to all 6 presets — `nonprofit-org`→`nonprofit`, `make-editable`→`migration`, `course-membership`→`course` (was `small-business` / `commerce`). `registry_version` bumped to `0.1.1`. Schema enum + `validateRegistry` semantic check enforce known presets. Contested `developer-docs` behavior from P0.1 unchanged (`blueprint_preset: null`).
 - **P0.1 / P0.3 / P0.4:** Contested-docs skill sync, governance truthfulness, and Harbor runbook prep already landed.
@@ -81,7 +81,7 @@
 ## Checkpoint — Core Adoption P0.1 Complete (2026-11-30)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
-- **Package / version truth:** `wpai-cli@0.2.2` is the current published line; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
+- **Package / version truth:** `wpai-cli@0.2.1` is the latest version on npm; `0.2.2` is in-repo and unreleased; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
 - **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval.
 - **P0.1 (this checkpoint):** Local skill synced to `WordPress/agent-skills#145` @ `9d9db1b` evidence-based contested-docs wording. `developer-docs` moved from `not_recommended_for` → `contested_for` in [`registry/wp-capabilities.json`](./registry/wp-capabilities.json); `evaluate-fit` / `check-fit` tests updated. Skill escalates to `blueprint` / `wp-playground` / `wp-block-themes` / `wp-env`; `wpai` optional. Nonprofit/course/migration preset remaps deferred to P1.1.
 - **P0.3 / P0.4:** Governance truthfulness + Harbor runbook prep already landed.
@@ -92,7 +92,7 @@
 ## Checkpoint — Core Adoption Roadmap In Progress (2026-11-29)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Work proceeds in locked order; Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
-- **Package / version truth:** `wpai-cli@0.2.2` is the current published line; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
+- **Package / version truth:** `wpai-cli@0.2.1` is the latest version on npm; `0.2.2` is in-repo and unreleased; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
 - **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval. Do not claim “nothing submitted.”
 - **P0.3 (this checkpoint):** Governance docs updated for truthful PR/version status (`upstream-drafts/README.md`, `RELEASE.md`, `STATUS.md`, `TASKS.md`; `README.md` accuracy only).
 - **P0.4:** Harbor overlay runbook hardened in [`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/); placeholder Harbor result paths documented under [`benchmarks/results/`](./benchmarks/results/). No live Harbor agent trials; no fabricated Harbor metrics.

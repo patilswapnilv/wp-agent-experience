@@ -1,6 +1,7 @@
 # RELEASE.md — Release Narrative & Verification Evidence
 
-**Current published package:** `wpai-cli@0.2.2` (repo root `package.json` / `packages/wpai-cli` aligned)  
+**Latest published package (npm):** `wpai-cli@0.2.1`  
+**In-repo version (unreleased):** `0.2.2` (repo root `package.json` / `packages/wpai-cli` aligned; the `v0.2.2` publish workflow runs failed, so it is not on npm)  
 **Current checkpoint:** Core Adoption P0–P2.4 promoted to `main` via [PR #23](https://github.com/patilswapnilv/wp-agent-experience/pull/23) (2026-12-05); P2.5 and P0-B remain open (see [`STATUS.md`](./STATUS.md), [`TASKS.md`](./TASKS.md))  
 **Historical RC:** `v0.1.0-rc.1` (mission deliverables freeze; evidence retained below)
 
@@ -10,9 +11,10 @@
 |---|---|---|
 | `v0.1.0-rc.1` | Historical RC | 12/12 mission deliverables; 36-run main study; staged (then later opened) upstream drafts |
 | `v0.2.0` | Shipped line | MCP server, production export bridge, 3 additional blueprints, held-out + Condition D evidence |
-| **`0.2.2`** | **Current** | Bundled registry/skills in npm tarball, path hardening (`T6`), `test:pack`, Stage 2 materialized export, Gate 3 MariaDB parity CI |
+| `0.2.1` | **Latest on npm** | Last version published to npm |
+| **`0.2.2`** | **In-repo, unreleased** | Bundled registry/skills in npm tarball, path hardening (`T6`), `test:pack`, Stage 2 materialized export, Gate 3 MariaDB parity CI |
 
-Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag remains valid historical evidence, but the active package and checkpoint are **`wpai-cli@0.2.2`**.
+Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag remains valid historical evidence, but the active in-repo checkpoint is **`0.2.2`** (unreleased); the latest npm release is **`wpai-cli@0.2.1`**.
 
 ## Upstream Status (Truthful)
 
@@ -20,7 +22,7 @@ Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag rema
 - [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) — **OPEN**
 - Make / `llms.txt` / publication drafts — still staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval
 
-## `0.2.2` Checkpoint Checklist (Current)
+## `0.2.2` Checkpoint Checklist (In-repo, not yet on npm)
 
 - [x] Six live-verified blueprint presets + shared `verify-probe.php`
 - [x] Stage 2 materialized export (`content.wxr` + `wpai-state.json` + `MANIFEST.sha256`; zero raw `runPHP` replay)
