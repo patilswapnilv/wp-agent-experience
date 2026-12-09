@@ -36,6 +36,7 @@ First npm release since `0.2.1`. It includes everything tagged as `v0.2.2` (that
 
 ### Fixed
 
+- `wpai init --name` now applies the name to the preset's `content.wxr`, not only the site title. Previously every preset's WXR kept its default name, so the scaffolded `small-business` homepage said "Welcome to Hearthstone Bakery" even with `--name "Sunrise Bakery"`, and the commerce and publishing headings showed the same mismatch. The name is markup-escaped. Commerce's alternate `blueprint.woocommerce.json` now receives `--name`, `--wp` and `--php` too.
 - Publishing preset: imported posts are reassigned to their intended authors after WXR import.
 - FSE preset READMEs: correct Playground `--mount` commands.
 
