@@ -1,6 +1,6 @@
 # Export Security Threat Model & Stage 2 Production Parity Architecture
 
-**Status:** Implemented & Active in CI (since in-repo `0.2.2`; ships to npm with `0.3.0`, pending publish)
+**Status:** Implemented & Active in CI (since in-repo `0.2.2`; shipped to npm with `0.3.0`)
 **Related Issues / PRs:** [#1](https://github.com/patilswapnilv/wp-agent-experience/issues/1) (PR [#3](https://github.com/patilswapnilv/wp-agent-experience/pull/3)), [#2](https://github.com/patilswapnilv/wp-agent-experience/issues/2)
 **Applies to:** `packages/wpai-cli` (`wpai export`, `wpai verify`, `wpai verify-target`, CI release gates)
 
