@@ -60,6 +60,6 @@ body:
     attributes:
       label: Environment
       description: OS, Node.js version, and wpai-cli version (`wpai --version` or `npm list wpai-cli`).
-      placeholder: "macOS 15 / Ubuntu 24.04, Node v22.14.0, wpai-cli@0.2.2"
+      placeholder: "macOS 15 / Ubuntu 24.04, Node v24.18.0, wpai-cli@0.3.0"
     validations:
       required: true

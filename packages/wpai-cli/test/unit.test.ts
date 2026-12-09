@@ -332,6 +332,14 @@ describe('wpai init (all 6 presets)', () => {
         ) as { expected_blogname?: string };
         assert.equal(verifyJson.expected_blogname, customName);
 
+        const defaultName = loadPreset(preset).defaultName;
+        const wxr = fs.readFileSync(path.join(tmpDir, 'content.wxr'), 'utf8');
+        assert.ok(
+          !wxr.includes(defaultName),
+          `${preset} content.wxr must not keep the default site name "${defaultName}" when --name is given`
+        );
+        assert.ok(wxr.includes(`<title>${customName}</title>`), `${preset} content.wxr channel title must use --name`);
+
         const pkgJson = JSON.parse(
           fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8')
         ) as { scripts: Record<string, string> };
@@ -377,6 +385,56 @@ describe('wpai init (all 6 presets)', () => {
       assert.ok(!res.files_written.includes('README.md'));
       assert.equal(res.source, 'built-in');
       assert.equal(res.asset_source, 'bundled-assets');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('puts --name into small-business page copy (markup-escaped) and leaves content untouched without --name', () => {
+    const named = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-content-'));
+    const unnamed = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-default-'));
+    try {
+      initProject({ preset: 'small-business', dir: named, name: `Ben & Jerry's <Bakery>` });
+      const wxr = fs.readFileSync(path.join(named, 'content.wxr'), 'utf8');
+      assert.ok(wxr.includes('<p>Welcome to Ben &amp; Jerry&#039;s &lt;Bakery&gt;. Everything on our counter'));
+      assert.ok(wxr.includes('About Ben &amp; Jerry&#039;s &lt;Bakery&gt;</h1>'));
+      assert.ok(!wxr.includes('Hearthstone Bakery'));
+      assert.ok(!wxr.includes(`Ben & Jerry's`), 'raw markup characters must not be written into WXR');
+
+      initProject({ preset: 'small-business', dir: unnamed });
+      assert.equal(
+        fs.readFileSync(path.join(unnamed, 'content.wxr'), 'utf8'),
+        fs.readFileSync(path.join(loadPreset('small-business').dir, 'content.wxr'), 'utf8')
+      );
+    } finally {
+      fs.rmSync(named, { recursive: true, force: true });
+      fs.rmSync(unnamed, { recursive: true, force: true });
+    }
+  });
+
+  it('writes --name literally into WXR even when it contains $ replacement patterns', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-dollar-'));
+    try {
+      const name = "Dollar $$ Shop $& $` $'";
+      initProject({ preset: 'small-business', dir: tmpDir, name });
+      const wxr = fs.readFileSync(path.join(tmpDir, 'content.wxr'), 'utf8');
+      assert.ok(wxr.includes(`<title>Dollar $$ Shop $&amp; $\` $&#039;</title>`), 'name must be inserted verbatim (escaped only)');
+      assert.ok(wxr.trimEnd().endsWith('</rss>'));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('applies --name to alternate commerce blueprint.woocommerce.json', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-woo-'));
+    try {
+      initProject({ preset: 'commerce', dir: tmpDir, name: 'Lakeside Cycles', php: '8.3' });
+      const woo = JSON.parse(fs.readFileSync(path.join(tmpDir, 'blueprint.woocommerce.json'), 'utf8')) as {
+        preferredVersions?: { php?: string };
+        steps: Array<{ step: string; options?: Record<string, unknown> }>;
+      };
+      assert.equal(woo.steps.find((s) => s.step === 'setSiteOptions')?.options?.blogname, 'Lakeside Cycles');
+      assert.equal(woo.preferredVersions?.php, '8.3');
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

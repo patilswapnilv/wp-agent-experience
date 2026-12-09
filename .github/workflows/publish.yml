@@ -27,7 +27,7 @@ jobs:
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
           package-manager-cache: false
 
       - name: Guard against non-tag real publish dispatches
@@ -82,7 +82,7 @@ jobs:
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
-          node-version: '24' # Includes npm >= 11.5.1 required for npm OIDC Trusted Publishing
+          node-version-file: '.nvmrc' # Node 24 bundles npm >= 11.5.1, required for npm OIDC Trusted Publishing
           package-manager-cache: false # Mitigate cache-poisoning exposure of OIDC/NPM credentials
 
       - name: Install dependencies

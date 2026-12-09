@@ -37,5 +37,5 @@ WPAI documents its explicit trust boundaries and `wpai export` threat catalog (`
 - **T3:** Path traversal & symlink escape during bundle export
 - **T4:** WP-CLI option/flag injection via plugin/theme slugs
 - **T5:** Credential & sensitive file leakage (`wp-config*.php`, `.env`, `*.sql`, `debug.log`)
-- **T6:** Untrusted `process.cwd()` asset shadowing (mitigated in-repo as of `0.2.2`; not yet on npm, where the latest is `0.2.1`)
-- **T7:** Unauthorized production mutation (offline bundle-only export, `wpai export --dry-run` zero-write preview, and `setup.sh --dry-run` / interactive confirmation guard; shipped in-repo on `0.2.2`, not yet on npm where `0.2.1` is latest)
+- **T6:** Untrusted `process.cwd()` asset shadowing (mitigated in-repo as of `0.2.2`; first shipped to npm with `0.3.0`, pending publish — the latest on npm is `0.2.1`)
+- **T7:** Unauthorized production mutation (offline bundle-only export, `wpai export --dry-run` zero-write preview, and `setup.sh --dry-run` / interactive confirmation guard; ships to npm with `0.3.0`, pending publish — the latest on npm is `0.2.1`)
