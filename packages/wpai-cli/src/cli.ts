@@ -18,6 +18,7 @@ interface ParsedArgs {
 const BOOLEAN_FLAGS = new Set([
   'json',
   'allow-partial',
+  'dry-run',
   'allow-root',
   'headless',
   'help',
@@ -115,11 +116,11 @@ function printHelp(): void {
 
 Usage:
   wpai init <${PRESET_NAMES.join('|')}> [--dir <path>] [--name <title>] [--wp <ver>] [--php <ver>] [--json]
-  wpai validate <blueprint-path> [--json]
+  wpai validate <dir-or-blueprint> [--json]
   wpai boot <dir-or-blueprint> [--headless] [--port <port>] [--wp <ver>] [--php <ver>] [--json]
   wpai verify <dir-or-blueprint> [--checks <verify.json>] [--timeout <ms>] [--wp <ver>] [--php <ver>] [--json]
   wpai verify-target <wp-path> --checks <verify.json> [--url <base-url>] [--allow-root] [--timeout <ms>] [--json]
-  wpai export <dir-or-blueprint> [--out <dir>] [--mode <auto|materialized|static>] [--allow-partial] [--timeout <ms>] [--wp <ver>] [--php <ver>] [--json]
+  wpai export <dir-or-blueprint> [--out <dir>] [--mode <auto|materialized|static>] [--dry-run] [--allow-partial] [--timeout <ms>] [--wp <ver>] [--php <ver>] [--json]
   wpai mcp
   wpai catalog [--registry <path>] [--json]
   wpai check-fit "<prompt>" [--registry <path>] [--json]
@@ -181,7 +182,7 @@ async function main(): Promise<number> {
           console.log(`Initialized WordPress preset "${result.preset}" in ${result.dir} (source: ${result.source})`);
           console.log(`Site name: ${result.name}`);
           console.log(`Files: ${result.files_written.join(', ')}`);
-          console.log(`\nNext steps:\n  wpai validate "${result.dir}/blueprint.json"\n  wpai verify "${result.dir}"\n  wpai boot "${result.dir}"`);
+          console.log(`\nNext steps:\n  wpai validate "${result.dir}"\n  wpai verify "${result.dir}"\n  wpai boot "${result.dir}"`);
         }
         return 0;
       }
@@ -189,7 +190,7 @@ async function main(): Promise<number> {
       case 'validate': {
         const target = positionals[0];
         if (!target) {
-          const msg = 'Missing <blueprint-path>. Usage: wpai validate <blueprint-path> [--json]';
+          const msg = 'Missing <dir-or-blueprint>. Usage: wpai validate <dir-or-blueprint> [--json]';
           if (asJson) {
             console.log(JSON.stringify({ valid: false, error: msg }, null, 2));
           } else {
@@ -460,6 +461,21 @@ async function main(): Promise<number> {
         const target = positionals[0] ?? '.';
         const outDir = getStringFlag(flags, 'out') ?? './dist-wp';
         const allowPartial = getBoolFlag(flags, 'allow-partial');
+        if (
+          Object.hasOwn(flags, 'dry-run') &&
+          typeof flags['dry-run'] === 'string' &&
+          flags['dry-run'] !== 'true' &&
+          flags['dry-run'] !== 'false'
+        ) {
+          const msg = `Invalid --dry-run value "${flags['dry-run']}". Expected true or false.`;
+          if (asJson) {
+            console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+          } else {
+            console.error(`Error: ${msg}`);
+          }
+          return 1;
+        }
+        const dryRun = getBoolFlag(flags, 'dry-run');
         let rawMode: string;
         if (!Object.hasOwn(flags, 'mode')) {
           rawMode = 'auto';
@@ -499,6 +515,7 @@ async function main(): Promise<number> {
           target,
           outDir,
           allowPartial,
+          dryRun,
           mode: rawMode as ExportMode,
           timeoutMs,
           wp: getStringFlag(flags, 'wp'),
@@ -511,11 +528,65 @@ async function main(): Promise<number> {
           // previously blew past a 64KiB stdout truncation observed in some CI/host pipes.
           console.log(JSON.stringify(result));
         } else if (!result.ok) {
-          console.error(`Export failed: ${blocking.length} Blueprint operation(s) cannot be translated to production.`);
+          const prefix = result.dry_run ? '[DRY RUN] Export preview failed (dry_run=true)' : 'Export failed';
+          console.error(`${prefix}: ${blocking.length} Blueprint operation(s) cannot be translated to production.`);
           for (const s of blocking) {
             console.error(`  [SKIPPED] ${s.location} (${s.step}): ${s.reason}`);
           }
-          console.error('No files were written. Re-run with --allow-partial to write an incomplete bundle marked as such.');
+          console.error(
+            result.dry_run
+              ? `No files were written (--out ${result.out_dir} left untouched). Re-run with --allow-partial to preview an incomplete bundle.`
+              : 'No files were written. Re-run with --allow-partial to write an incomplete bundle marked as such.'
+          );
+        } else if (result.dry_run) {
+          console.log(
+            `[DRY RUN] WordPress production export preview (dry_run=true, ${result.mode} mode)`
+          );
+          console.log(`  Source blueprint: ${result.source_blueprint}`);
+          console.log(`  Target --out:     ${result.out_dir} (untouched — zero files written)`);
+          console.log(
+            `  Would export ${result.planned_files.length} bundle file(s) (${result.wp_content_files.length} wp-content file(s)):`
+          );
+          const maxListedFiles = 50;
+          for (const f of result.planned_files.slice(0, maxListedFiles)) {
+            console.log(`    - ${f}`);
+          }
+          if (result.planned_files.length > maxListedFiles) {
+            console.log(
+              `    ... (${result.planned_files.length - maxListedFiles} more file(s); pass --json for full list)`
+            );
+          }
+          console.log(`  WP-CLI commands (${result.wp_cli_commands.length}):`);
+          for (const cmd of result.wp_cli_commands) {
+            console.log(`    - ${cmd}`);
+          }
+          if (result.materialized) {
+            console.log(
+              `  Materialized state (${result.materialized.wxr_file} + ${result.materialized.state_file}):`
+            );
+            console.log(
+              `    front_page=${result.materialized.page_on_front_slug ?? 'none'}, posts_page=${result.materialized.page_for_posts_slug ?? 'none'}, theme=${result.materialized.active_theme ?? 'default'}, plugins=${result.materialized.active_plugins?.length ?? 0}, users=${result.materialized.users_count}, attachments=${result.materialized.attachments_count}`
+            );
+            if (result.materialized.option_keys && result.materialized.option_keys.length > 0) {
+              console.log(`    options: ${result.materialized.option_keys.join(', ')}`);
+            }
+          }
+          if (result.php_inventory.length > 0) {
+            console.log(`  PHP SHA-256 inventory (${result.php_inventory.length}):`);
+            for (const item of result.php_inventory) {
+              console.log(`    - ${item.file} (sha256:${item.sha256})`);
+            }
+          }
+          for (const warn of result.secret_warnings) {
+            console.error(`  [WARN] Potential secret pattern (${warn.pattern}) in ${warn.file}:${warn.line}`);
+          }
+          if (!result.complete) {
+            console.error(`WARNING: incomplete export preview. ${blocking.length} Blueprint operation(s) were not exported:`);
+            for (const s of blocking) {
+              console.error(`  [SKIPPED] ${s.location} (${s.step}): ${s.reason}`);
+            }
+          }
+          console.log(`  Dry run complete (dry_run=true): ${result.out_dir} was left untouched.`);
         } else {
           console.log(`Exported WordPress production bundle (${result.mode} mode) to ${result.out_dir}`);
           console.log(`  Source blueprint: ${result.source_blueprint}`);

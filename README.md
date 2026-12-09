@@ -124,9 +124,9 @@ wpai --help
 | `wpai check-fit "<prompt>"` | Suitability with negative controls |
 | `wpai catalog` | Capabilities & presets |
 | `wpai init <preset>` | Scaffold Blueprint + `verify.json` |
-| `wpai validate` / `boot` / `verify` | Lint, boot, live Playground checks |
+| `wpai validate <dir-or-blueprint>` / `boot` / `verify` | Lint (directory or `.json` file), boot, live Playground checks |
 | `wpai verify-target` | Host MySQL/MariaDB verify via shared probe |
-| `wpai export` | Materialize `wp-content/` + WXR + state + `setup.sh` |
+| `wpai export [--dry-run]` | Materialize `wp-content/` + WXR + state + `setup.sh` (or zero-write `--dry-run` preview) |
 | `wpai validate-registry` | Schema-validate the capability registry |
 | `wpai mcp` | Research stdio MCP server |
 

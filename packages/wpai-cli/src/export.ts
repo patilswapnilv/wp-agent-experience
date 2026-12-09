@@ -18,6 +18,8 @@ export interface ExportOptions {
   outDir: string;
   /** Write the bundle even when some Blueprint operations could not be translated. */
   allowPartial?: boolean;
+  /** Preview export artifacts, state, and security warnings in an ephemeral staging area without creating or modifying `outDir`. */
+  dryRun?: boolean;
 }
 
 export interface MaterializedExportOptions extends ExportOptions {
@@ -52,6 +54,13 @@ export interface SecretScanWarning {
   pattern: string;
   /** 1-indexed line number inside `file`. */
   line: number;
+}
+
+export interface PhpFileDigest {
+  /** Relative POSIX path to the PHP file inside the export bundle. */
+  file: string;
+  /** Hex-encoded SHA-256 digest of the PHP file. */
+  sha256: string;
 }
 
 export interface MaterializedUser {
@@ -90,6 +99,8 @@ export interface ExportResult {
   ok: boolean;
   /** `true` when every Blueprint operation that affects production was translated. */
   complete: boolean;
+  /** `true` when executed in preview-only `--dry-run` mode (`out_dir` was left completely untouched). */
+  dry_run: boolean;
   /** Whether the bundle was produced via offline `'static'` translation or Stage 2 `'materialized'` Playground extraction. */
   mode: 'static' | 'materialized';
   source_blueprint: string;
@@ -98,6 +109,10 @@ export interface ExportResult {
   wp_cli_commands: string[];
   skipped_steps: SkippedStep[];
   secret_warnings: SecretScanWarning[];
+  php_inventory: PhpFileDigest[];
+  /** All bundle files staged for export (populated in both normal and `--dry-run` runs when `ok` is `true`). */
+  planned_files: string[];
+  /** Files actually written to `out_dir` (`[]` when `dry_run` is `true` or `ok` is `false`). */
   files_written: string[];
   materialized?: {
     wxr_file: string;
@@ -106,6 +121,9 @@ export interface ExportResult {
     attachments_count: number;
     page_on_front_slug: string | null;
     page_for_posts_slug: string | null;
+    active_theme?: string | null;
+    active_plugins?: string[];
+    option_keys?: string[];
   };
 }
 
@@ -1709,7 +1727,7 @@ function writeSanitizedBlueprintCopy(
   fs.writeFileSync(bpOut, `${JSON.stringify(sanitizedBp, null, 2)}\n`, 'utf8');
 }
 
-function collectPhpInventory(stageDir: string, wpContentFiles: string[]): Array<{ file: string; sha256: string }> {
+function collectPhpInventory(stageDir: string, wpContentFiles: string[]): PhpFileDigest[] {
   return wpContentFiles
     .map((f) => f.split(path.sep).join('/'))
     .filter((f) => f.toLowerCase().endsWith('.php'))
@@ -1720,10 +1738,29 @@ function collectPhpInventory(stageDir: string, wpContentFiles: string[]): Array<
     }));
 }
 
+function assertValidExportOutDir(outDir: string, baseDir: string): void {
+  if (outDir === path.parse(outDir).root || outDir === baseDir || isInside(outDir, baseDir)) {
+    throw new Error(`Export output directory (${outDir}) must be distinct from the source project directory (${baseDir}).`);
+  }
+  const existing = fs.lstatSync(outDir, { throwIfNoEntry: false });
+  if (existing && (existing.isSymbolicLink() || !existing.isDirectory())) {
+    throw new Error(`Export output path (${outDir}) exists and is not a regular directory.`);
+  }
+}
+
+function allocateExportStageDir(outDir: string, dryRun: boolean): string {
+  if (dryRun) {
+    return fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-export-dry-run-'));
+  }
+  fs.mkdirSync(path.dirname(outDir), { recursive: true });
+  return fs.mkdtempSync(path.join(path.dirname(outDir), `.wpai-export-${path.basename(outDir)}-`));
+}
+
 /**
  * Stage 1 synchronous static exporter (zero Playground boot; fails safe on `runPHP` unless `allowPartial: true`).
  */
 export function exportForProduction(options: ExportOptions): ExportResult {
+  const dryRun = options.dryRun === true;
   const plan = analyzeBlueprintStatic(options.target, options.outDir, { materializeMode: false });
   const {
     blueprintPath,
@@ -1747,6 +1784,7 @@ export function exportForProduction(options: ExportOptions): ExportResult {
     return {
       ok: false,
       complete: false,
+      dry_run: dryRun,
       mode: 'static',
       source_blueprint: blueprintPath,
       out_dir: outDir,
@@ -1754,20 +1792,20 @@ export function exportForProduction(options: ExportOptions): ExportResult {
       wp_cli_commands: wpCliCommands,
       skipped_steps: skippedSteps,
       secret_warnings: [],
+      php_inventory: [],
+      planned_files: [],
       files_written: [],
     };
   }
 
-  if (outDir === path.parse(outDir).root || outDir === baseDir || isInside(outDir, baseDir)) {
-    throw new Error(`Export output directory (${outDir}) must be distinct from the source project directory (${baseDir}).`);
-  }
+  assertValidExportOutDir(outDir, baseDir);
 
-  fs.mkdirSync(path.dirname(outDir), { recursive: true });
-  const stageDir = fs.mkdtempSync(path.join(path.dirname(outDir), `.wpai-export-${path.basename(outDir)}-`));
+  const stageDir = allocateExportStageDir(outDir, dryRun);
   const stageWpContent = path.join(stageDir, 'wp-content');
   const wpContentFiles: string[] = [];
-  const filesWritten: string[] = [];
+  const stagedFiles: string[] = [];
   let secretWarnings: SecretScanWarning[] = [];
+  let phpInventory: PhpFileDigest[] = [];
 
   try {
     for (const rel of filesToCopy) {
@@ -1791,22 +1829,22 @@ export function exportForProduction(options: ExportOptions): ExportResult {
 
     const bpOut = path.join(stageDir, 'blueprint.json');
     writeSanitizedBlueprintCopy(blueprintPath, bp, sensitiveWriteSteps, bpOut);
-    filesWritten.push('blueprint.json');
+    stagedFiles.push('blueprint.json');
 
     const setupShPath = path.join(stageDir, 'setup.sh');
     fs.writeFileSync(setupShPath, buildStaticSetupScript(wpCliCommands, complete, blocking.length), 'utf8');
     fs.chmodSync(setupShPath, 0o755);
-    filesWritten.push('setup.sh');
+    stagedFiles.push('setup.sh');
 
     for (const f of wpContentFiles) {
-      filesWritten.push(f);
+      stagedFiles.push(f);
     }
 
     secretWarnings = scanStageDirectorySecrets(
       stageDir,
-      filesWritten.map((f) => f.split(path.sep).join('/'))
+      stagedFiles.map((f) => f.split(path.sep).join('/'))
     );
-    const phpInventory = collectPhpInventory(stageDir, wpContentFiles);
+    phpInventory = collectPhpInventory(stageDir, wpContentFiles);
 
     const siteTitle =
       (bp.meta && typeof bp.meta.title === 'string' && bp.meta.title) ||
@@ -1825,18 +1863,22 @@ export function exportForProduction(options: ExportOptions): ExportResult {
       secretWarnings,
     });
     fs.writeFileSync(path.join(stageDir, 'DEPLOY.md'), deployMd, 'utf8');
-    filesWritten.push('DEPLOY.md');
+    stagedFiles.push('DEPLOY.md');
 
-    writeSha256Manifest(stageDir, filesWritten);
+    writeSha256Manifest(stageDir, stagedFiles);
 
-    publishStagedBundle(stageDir, outDir);
+    if (!dryRun) {
+      publishStagedBundle(stageDir, outDir);
+    }
   } finally {
     fs.rmSync(stageDir, { recursive: true, force: true });
   }
 
+  const sortedPlanned = [...stagedFiles].sort();
   return {
     ok: true,
     complete,
+    dry_run: dryRun,
     mode: 'static',
     source_blueprint: blueprintPath,
     out_dir: outDir,
@@ -1844,7 +1886,9 @@ export function exportForProduction(options: ExportOptions): ExportResult {
     wp_cli_commands: wpCliCommands,
     skipped_steps: skippedSteps,
     secret_warnings: secretWarnings,
-    files_written: filesWritten.sort(),
+    php_inventory: phpInventory,
+    planned_files: sortedPlanned,
+    files_written: dryRun ? [] : sortedPlanned,
   };
 }
 
@@ -1859,6 +1903,7 @@ export function exportForProduction(options: ExportOptions): ExportResult {
 export async function exportProjectForProduction(
   options: MaterializedExportOptions
 ): Promise<ExportResult> {
+  const dryRun = options.dryRun === true;
   const requestedMode: ExportMode = options.mode ?? 'auto';
   if (requestedMode === 'static') {
     return exportForProduction(options);
@@ -1896,6 +1941,7 @@ export async function exportProjectForProduction(
     return {
       ok: false,
       complete: false,
+      dry_run: dryRun,
       mode: 'materialized',
       source_blueprint: blueprintPath,
       out_dir: outDir,
@@ -1903,13 +1949,13 @@ export async function exportProjectForProduction(
       wp_cli_commands: [...preImportCommands, ...postImportWpCliCommands],
       skipped_steps: skippedSteps,
       secret_warnings: [],
+      php_inventory: [],
+      planned_files: [],
       files_written: [],
     };
   }
 
-  if (outDir === path.parse(outDir).root || outDir === baseDir || isInside(outDir, baseDir)) {
-    throw new Error(`Export output directory (${outDir}) must be distinct from the source project directory (${baseDir}).`);
-  }
+  assertValidExportOutDir(outDir, baseDir);
 
   // Boot Blueprint inside isolated WordPress Playground WASM sandbox to materialize content & state
   const bundledPaths = new Set<string>();
@@ -2100,6 +2146,7 @@ export async function exportProjectForProduction(
       return {
         ok: false,
         complete: false,
+        dry_run: dryRun,
         mode: 'materialized',
         source_blueprint: blueprintPath,
         out_dir: outDir,
@@ -2107,16 +2154,18 @@ export async function exportProjectForProduction(
         wp_cli_commands: allWpCliCommands,
         skipped_steps: skippedSteps,
         secret_warnings: [],
+        php_inventory: [],
+        planned_files: [],
         files_written: [],
       };
     }
 
-    fs.mkdirSync(path.dirname(outDir), { recursive: true });
-    const stageDir = fs.mkdtempSync(path.join(path.dirname(outDir), `.wpai-export-${path.basename(outDir)}-`));
+    const stageDir = allocateExportStageDir(outDir, dryRun);
     const stageWpContent = path.join(stageDir, 'wp-content');
     const wpContentFilesSet = new Set<string>();
-    const filesWritten: string[] = [];
+    const stagedFiles: string[] = [];
     let secretWarnings: SecretScanWarning[] = [];
+    let phpInventory: PhpFileDigest[] = [];
     const sanitizedAttachments: MaterializedAttachment[] = [];
 
     try {
@@ -2211,14 +2260,14 @@ export async function exportProjectForProduction(
 
       // 4. Write content.wxr, wpai-state.json, sanitized blueprint.json, and setup.sh
       fs.writeFileSync(path.join(stageDir, 'content.wxr'), wxrContent, 'utf8');
-      filesWritten.push('content.wxr');
+      stagedFiles.push('content.wxr');
 
       fs.writeFileSync(path.join(stageDir, 'wpai-state.json'), `${JSON.stringify(cleanState, null, 2)}\n`, 'utf8');
-      filesWritten.push('wpai-state.json');
+      stagedFiles.push('wpai-state.json');
 
       const bpOut = path.join(stageDir, 'blueprint.json');
       writeSanitizedBlueprintCopy(blueprintPath, bp, sensitiveWriteSteps, bpOut);
-      filesWritten.push('blueprint.json');
+      stagedFiles.push('blueprint.json');
 
       const muPluginFiles = wpContentFiles
         .map((f) => f.split(path.sep).join('/'))
@@ -2242,17 +2291,17 @@ export async function exportProjectForProduction(
       const setupShPath = path.join(stageDir, 'setup.sh');
       fs.writeFileSync(setupShPath, setupSh, 'utf8');
       fs.chmodSync(setupShPath, 0o755);
-      filesWritten.push('setup.sh');
+      stagedFiles.push('setup.sh');
 
       for (const f of wpContentFiles) {
-        filesWritten.push(f);
+        stagedFiles.push(f);
       }
 
       secretWarnings = scanStageDirectorySecrets(
         stageDir,
-        filesWritten.map((f) => f.split(path.sep).join('/'))
+        stagedFiles.map((f) => f.split(path.sep).join('/'))
       );
-      const phpInventory = collectPhpInventory(stageDir, wpContentFiles);
+      phpInventory = collectPhpInventory(stageDir, wpContentFiles);
 
       const siteTitle =
         (typeof sanitizedOptions.blogname === 'string' && sanitizedOptions.blogname) ||
@@ -2276,18 +2325,22 @@ export async function exportProjectForProduction(
         },
       });
       fs.writeFileSync(path.join(stageDir, 'DEPLOY.md'), deployMd, 'utf8');
-      filesWritten.push('DEPLOY.md');
+      stagedFiles.push('DEPLOY.md');
 
-      writeSha256Manifest(stageDir, filesWritten);
+      writeSha256Manifest(stageDir, stagedFiles);
 
-      publishStagedBundle(stageDir, outDir);
+      if (!dryRun) {
+        publishStagedBundle(stageDir, outDir);
+      }
     } finally {
       fs.rmSync(stageDir, { recursive: true, force: true });
     }
 
+    const sortedPlanned = [...stagedFiles].sort();
     return {
       ok: true,
       complete,
+      dry_run: dryRun,
       mode: 'materialized',
       source_blueprint: blueprintPath,
       out_dir: outDir,
@@ -2295,7 +2348,9 @@ export async function exportProjectForProduction(
       wp_cli_commands: allWpCliCommands,
       skipped_steps: skippedSteps,
       secret_warnings: secretWarnings,
-      files_written: filesWritten.sort(),
+      php_inventory: phpInventory,
+      planned_files: sortedPlanned,
+      files_written: dryRun ? [] : sortedPlanned,
       materialized: {
         wxr_file: 'content.wxr',
         state_file: 'wpai-state.json',
@@ -2303,6 +2358,9 @@ export async function exportProjectForProduction(
         attachments_count: sanitizedAttachments.length,
         page_on_front_slug: pageOnFrontSlug,
         page_for_posts_slug: pageForPostsSlug,
+        active_theme: activeThemeSlug,
+        active_plugins: activePluginIds,
+        option_keys: Object.keys(sanitizedOptions).sort(),
       },
     };
   } finally {
