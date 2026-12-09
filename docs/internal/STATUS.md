@@ -1,5 +1,11 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Productization & `0.3.0` Release Prep (2026-12-09)
+
+- **Repo presentation:** README rewritten for a first-time developer audience (plain-language hero, results-with-caveats, 3-command quickstart, demo/chart placeholders). Internal process files moved from the repo root to `docs/internal/`.
+- **Node:** single source of truth `.nvmrc` (`24`) used by every CI/publish job; `engines.node` stays `>=24.18.0` (floor set by `@php-wasm/*@3.1.68`).
+- **Version:** root + `wpai-cli` bumped `0.2.2` → `0.3.0` (minor: Node floor raised from `>=22`, FSE preset rewrite, stricter registry validation). `CHANGELOG.md` added. **Not tagged or published**; BLK-004 still blocks npm publish.
+
 ## Checkpoint — Release Promotion `develop` → `main` (2026-12-05)
 
 - **Shipped:** [PR #23](https://github.com/patilswapnilv/wp-agent-experience/pull/23) merged to `main` (`12d1ff2`): Core Adoption P0–P2.4 (10 commits, 130 files). CI on the PR: Build/Validate/Unit, PHPCS (WPCS), Live Playground Verification, MariaDB Production Parity all passed; local `npm test` 45/45 and `npm run validate` valid. CodeRabbit skipped (over 100-file limit), so no automated review.

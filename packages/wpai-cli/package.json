@@ -1,6 +1,6 @@
 {
   "name": "wpai-cli",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Minimal TypeScript CLI & MCP server wrapping @wp-playground/cli for WordPress project scaffolding, Blueprint validation, verification, production export, and capability discovery.",
   "keywords": [
     "wordpress",

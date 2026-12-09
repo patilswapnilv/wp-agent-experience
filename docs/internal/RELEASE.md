@@ -1,7 +1,7 @@
 # RELEASE.md — Release Narrative & Verification Evidence
 
 **Latest published package (npm):** `wpai-cli@0.2.1`  
-**In-repo version (unreleased):** `0.2.2` (repo root `package.json` / `packages/wpai-cli` aligned; the `v0.2.2` publish workflow runs failed, so it is not on npm)  
+**In-repo version (unreleased):** `0.3.0` (repo root `package.json` / `packages/wpai-cli` aligned). `v0.2.2` was tagged but its publish workflow runs failed, so it never reached npm; `0.3.0` supersedes it. See [`CHANGELOG.md`](../../CHANGELOG.md).  
 **Current checkpoint:** Core Adoption P0–P2.4 promoted to `main` via [PR #23](https://github.com/patilswapnilv/wp-agent-experience/pull/23) (2026-12-05); P2.5 and P0-B remain open (see [`STATUS.md`](./STATUS.md), [`TASKS.md`](./TASKS.md))  
 **Historical RC:** `v0.1.0-rc.1` (mission deliverables freeze; evidence retained below)
 
@@ -12,9 +12,10 @@
 | `v0.1.0-rc.1` | Historical RC | 12/12 mission deliverables; 36-run main study; staged (then later opened) upstream drafts |
 | `v0.2.0` | Shipped line | MCP server, production export bridge, 3 additional blueprints, held-out + Condition D evidence |
 | `0.2.1` | **Latest on npm** | Last version published to npm |
-| **`0.2.2`** | **In-repo, unreleased** | Bundled registry/skills in npm tarball, path hardening (`T6`), `test:pack`, Stage 2 materialized export, Gate 3 MariaDB parity CI |
+| `0.2.2` | Tagged, never on npm (BLK-004) | Bundled registry/skills in npm tarball, path hardening (`T6`), `test:pack`, Stage 2 materialized export, Gate 3 MariaDB parity CI |
+| **`0.3.0`** | **In-repo, unreleased** | Node `>=24.18.0`, `@wp-playground/cli@3.1.68`, FSE-first presets, contested docs in skill/registry, stricter registry validation, `required_theme` verify check, WPCS gate |
 
-Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag remains valid historical evidence, but the active in-repo checkpoint is **`0.2.2`** (unreleased); the latest npm release is **`wpai-cli@0.2.1`**.
+Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag remains valid historical evidence, but the active in-repo version is **`0.3.0`** (unreleased); the latest npm release is **`wpai-cli@0.2.1`**.
 
 ## Upstream Status (Truthful)
 
