@@ -27,6 +27,12 @@ npx wpai-cli export ./my-bakery --out ./dist-wp
 ```
 
 ```bash
+# 0.3.0 CLI conveniences (pending publish to npm, where 0.2.1 is currently latest):
+wpai validate ./my-bakery --json                  # resolves <dir>/blueprint.json or a .json file
+wpai export ./my-bakery --out ./dist-wp --dry-run # zero-write bundle/state/secret preview (--out untouched)
+```
+
+```bash
 npm install -g wpai-cli
 wpai --help
 ```
@@ -54,9 +60,9 @@ wpai --help
 - `wpai_check_fit` — Neutral platform-fit evaluator (`registry/wp-capabilities.json`)
 - `wpai_catalog` — Presets, suitable domains, negative controls
 - `wpai_init` — Scaffold verified Playground presets
-- `wpai_validate` — Blueprint v1 structural validator
+- `wpai_validate` — Blueprint v1 structural validator (accepts project directory or `blueprint.json` path)
 - `wpai_verify` — Live Playground verification (auto-mounts sibling `wp-content/`)
-- `wpai_export` — Materialize WXR + state + `setup.sh` (zero raw `runPHP` replay); fails safe unless `allow_partial`
+- `wpai_export` — Materialize WXR + state + `setup.sh` (zero raw `runPHP` replay; supports `dry_run` preview); fails safe unless `allow_partial`
 
 ### Resources
 - `wpai://registry/capabilities` — Capability registry JSON

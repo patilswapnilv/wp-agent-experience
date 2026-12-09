@@ -21,6 +21,8 @@ First npm release since `0.2.1`. It includes everything tagged as `v0.2.2` (that
 - `required_theme` check in `verify.json`, validated by the verify probe against the active theme stylesheet.
 - `wpai init` writes `start` / `run-blueprint` scripts that mount local `wp-content/themes`, `plugins` and `mu-plugins`, so plain `@wp-playground/cli` sees the same site as `wpai verify`.
 - `wpai export` translates bundled (local) block themes into `wp theme activate` commands instead of skipping them.
+- `wpai export --dry-run` (and MCP `wpai_export` `dry_run: true`) runs full static or Playground materialization, PHP SHA-256 inventory, and secret-token scanning in a self-cleaning temp directory with zero writes to `--out` (`T7`).
+- `wpai validate <dir>` (and MCP `wpai_validate`) accepts a project directory and resolves `<dir>/blueprint.json` automatically.
 - Discovery skill and registry treat documentation portals as **contested** (trade-offs stated) rather than a hard reject, and map the `nonprofit`, `course` and `migration` presets.
 - Preset mu-plugins register Abilities API entries with MCP-visibility metadata for use with `WordPress/mcp-adapter`.
 - WordPress Coding Standards (PHPCS) gate for bundled PHP (`npm run lint:php`).

@@ -166,16 +166,60 @@ describe('wpai live WordPress Playground integration smoke test', () => {
   it('materializes runPHP presets into content.wxr + wpai-state.json + MANIFEST.sha256 via CLI and MCP without --allow-partial', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-stage2-int-'));
     try {
-      // 1. CLI Stage 2 export on small-business (5 pages + 1 post + static front page + posts page)
+      // 1. CLI Stage 2 export (--dry-run first, then real write) on small-business
       const sbSite = path.join(tmpDir, 'sb-site');
+      const sbDryMissingOut = path.join(tmpDir, 'never-created-parent', 'sb-dry-dist');
+      const sbDryExistingOut = path.join(tmpDir, 'sb-existing-out');
       const sbOut = path.join(tmpDir, 'sb-dist');
       runCliJson(['init', 'small-business', '--dir', sbSite, '--name', 'Test Co', '--json']);
+
+      const dirVal = runCliJson<{ valid: boolean; file: string }>(['validate', sbSite, '--json']);
+      assert.equal(dirVal.valid, true);
+      assert.equal(dirVal.file, path.join(sbSite, 'blueprint.json'));
+
+      const sbDry = runCliJson<ExportResult>(
+        ['export', sbSite, '--out', sbDryMissingOut, '--dry-run', '--timeout', EXPORT_TIMEOUT_MS, '--json'],
+        240_000
+      );
+      assert.equal(sbDry.ok, true, JSON.stringify(sbDry.skipped_steps));
+      assert.equal(sbDry.complete, true);
+      assert.equal(sbDry.dry_run, true);
+      assert.equal(sbDry.mode, 'materialized');
+      assert.deepEqual(sbDry.files_written, []);
+      assert.ok(sbDry.planned_files.includes('content.wxr'));
+      assert.ok(sbDry.planned_files.includes('wpai-state.json'));
+      assert.ok(sbDry.planned_files.includes('MANIFEST.sha256'));
+      assert.equal(sbDry.materialized?.page_on_front_slug, 'home');
+      assert.equal(sbDry.materialized?.page_for_posts_slug, 'updates');
+      assert.equal(sbDry.materialized?.active_theme, 'hearthstone');
+      assert.ok(sbDry.php_inventory.length >= 1);
+      assert.equal(fs.existsSync(sbDryMissingOut), false, 'materialized --dry-run must not create --out');
+      assert.equal(
+        fs.existsSync(path.dirname(sbDryMissingOut)),
+        false,
+        'materialized --dry-run must not create missing parent of --out'
+      );
+
+      fs.mkdirSync(sbDryExistingOut, { recursive: true });
+      fs.writeFileSync(path.join(sbDryExistingOut, 'keep.txt'), 'UNTOUCHED', 'utf8');
+      const sbDryExistingHuman = spawnSync(
+        process.execPath,
+        [cliEntry, 'export', sbSite, '--out', sbDryExistingOut, '--dry-run', '--timeout', EXPORT_TIMEOUT_MS],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: CLI_MAX_BUFFER, timeout: 240_000 }
+      );
+      assert.equal(sbDryExistingHuman.status, 0, sbDryExistingHuman.stderr);
+      assert.match(sbDryExistingHuman.stdout, /\[DRY RUN\].*dry_run=true/);
+      assert.match(sbDryExistingHuman.stdout, /Materialized state \(content\.wxr \+ wpai-state\.json\)/);
+      assert.deepEqual(fs.readdirSync(sbDryExistingOut), ['keep.txt']);
+      assert.equal(fs.readFileSync(path.join(sbDryExistingOut, 'keep.txt'), 'utf8'), 'UNTOUCHED');
+
       const sbExp = runCliJson<ExportResult>(
         ['export', sbSite, '--out', sbOut, '--timeout', EXPORT_TIMEOUT_MS, '--json'],
         240_000
       );
       assert.equal(sbExp.ok, true, JSON.stringify(sbExp.skipped_steps));
       assert.equal(sbExp.complete, true);
+      assert.equal(sbExp.dry_run, false);
       assert.equal(sbExp.mode, 'materialized');
       assert.ok(
         sbExp.wp_content_files.includes(path.join('wp-content', 'mu-plugins', 'wpai-business.php')),

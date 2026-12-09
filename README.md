@@ -139,9 +139,9 @@ Install globally for the shorter `wpai` command: `npm install -g wpai-cli`. Pack
 | `wpai check-fit "<request>"` | Does WordPress fit? (`recommended`, `contested`, `not_recommended`, or asks for clarification) |
 | `wpai catalog` | Capabilities and presets |
 | `wpai init <preset>` | Scaffold a Blueprint, block theme, content and `verify.json` |
-| `wpai validate` / `boot` / `verify` | Lint the Blueprint, boot it, run live Playground checks |
+| `wpai validate <dir-or-blueprint>` / `boot` / `verify` | Lint the Blueprint (directory or `.json` file), boot it, run live Playground checks |
 | `wpai verify-target` | Run the same checks against a MySQL/MariaDB WordPress |
-| `wpai export` | Materialize `wp-content/` + WXR + state + `setup.sh` for production |
+| `wpai export [--dry-run]` | Materialize `wp-content/` + WXR + state + `setup.sh` for production (or zero-write `--dry-run` preview) |
 | `wpai validate-registry` | Schema-validate the capability registry |
 | `wpai mcp` | Start the stdio MCP server |
 

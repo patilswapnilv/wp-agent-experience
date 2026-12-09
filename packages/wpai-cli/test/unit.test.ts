@@ -192,6 +192,77 @@ describe('wpai validate (Blueprint v1 validator)', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('resolves <dir>/blueprint.json when given a directory target and returns FILE_READ_ERROR when <dir>/blueprint.json is missing', async () => {
+    const siteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-val-dir-ok-'));
+    const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-val-dir-empty-'));
+    try {
+      initProject({ preset: 'small-business', dir: siteDir, name: 'Directory Validate Bakery' });
+      const expectedBp = path.join(siteDir, 'blueprint.json');
+
+      // 1. Programmatic validateBlueprintFile(<dir>)
+      const directOk = validateBlueprintFile(siteDir);
+      assert.equal(directOk.valid, true, JSON.stringify(directOk.errors));
+      assert.equal(directOk.file, expectedBp);
+      assert.equal(directOk.errors.length, 0);
+
+      // 2. CLI wpai validate <dir> (both --json and human output)
+      const cliJsonOk = runCli(['validate', siteDir, '--json']);
+      assert.equal(cliJsonOk.code, 0, cliJsonOk.stderr);
+      const parsedOk = JSON.parse(cliJsonOk.stdout) as { valid: boolean; file: string; errors: unknown[] };
+      assert.equal(parsedOk.valid, true);
+      assert.equal(parsedOk.file, expectedBp);
+
+      const cliHumanOk = runCli(['validate', siteDir]);
+      assert.equal(cliHumanOk.code, 0, cliHumanOk.stderr);
+      assert.match(cliHumanOk.stdout, /VALID:/);
+      assert.ok(cliHumanOk.stdout.includes(expectedBp));
+
+      // 3. MCP wpai_validate with directory path
+      const mcpOk = (await handleMcpRequest({
+        jsonrpc: '2.0',
+        id: 101,
+        method: 'tools/call',
+        params: { name: 'wpai_validate', arguments: { blueprint_path: siteDir } },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      assert.equal(mcpOk.result.isError, false);
+      const mcpOkJson = JSON.parse(mcpOk.result.content[0]!.text) as { valid: boolean; file: string };
+      assert.equal(mcpOkJson.valid, true);
+      assert.equal(mcpOkJson.file, expectedBp);
+
+      // 4. Directory WITHOUT blueprint.json -> clean FILE_READ_ERROR (not uncaught EISDIR)
+      const expectedMissingBp = path.join(emptyDir, 'blueprint.json');
+      const directMissing = validateBlueprintFile(emptyDir);
+      assert.equal(directMissing.valid, false);
+      assert.equal(directMissing.file, expectedMissingBp);
+      assert.equal(directMissing.errors[0]?.code, 'FILE_READ_ERROR');
+      assert.match(directMissing.errors[0]?.message ?? '', /No blueprint\.json found in directory/);
+
+      const cliJsonMissing = runCli(['validate', emptyDir, '--json']);
+      assert.equal(cliJsonMissing.code, 1);
+      const parsedMissing = JSON.parse(cliJsonMissing.stdout) as {
+        valid: boolean;
+        file: string;
+        errors: Array<{ code: string; message: string }>;
+      };
+      assert.equal(parsedMissing.valid, false);
+      assert.equal(parsedMissing.file, expectedMissingBp);
+      assert.equal(parsedMissing.errors[0]?.code, 'FILE_READ_ERROR');
+
+      const cliHumanMissing = runCli(['validate', emptyDir]);
+      assert.equal(cliHumanMissing.code, 1);
+      assert.match(cliHumanMissing.stderr, /INVALID:/);
+      assert.match(cliHumanMissing.stderr, /\(FILE_READ_ERROR\)/);
+
+      // 5. Completely non-existent path still returns FILE_NOT_FOUND
+      const notFound = validateBlueprintFile(path.join(emptyDir, 'does-not-exist'));
+      assert.equal(notFound.valid, false);
+      assert.equal(notFound.errors[0]?.code, 'FILE_NOT_FOUND');
+    } finally {
+      fs.rmSync(siteDir, { recursive: true, force: true });
+      fs.rmSync(emptyDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('wpai init (all 6 presets)', () => {
@@ -1117,6 +1188,7 @@ describe('wpai export (production handoff bridge)', () => {
       for (const badArgs of [
         ['export', srcDir, '--out', outDir, '--mode', '--json'],
         ['export', srcDir, '--out', outDir, '--mode=', '--json'],
+        ['export', srcDir, '--out', outDir, '--dry-run=invalid', '--json'],
         ['export', srcDir, '--out', outDir, '--timeout', '--json'],
         ['export', srcDir, '--out', outDir, '--timeout=', '--json'],
         ['export', srcDir, '--out', outDir, '--timeout', '5s', '--json'],
@@ -1131,6 +1203,7 @@ describe('wpai export (production handoff bridge)', () => {
 
       for (const badMcpArgs of [
         { target: srcDir, out_dir: outDir, mode: false },
+        { target: srcDir, out_dir: outDir, dry_run: 'yes' },
         { target: srcDir, out_dir: outDir, timeout_ms: 0 },
         { target: srcDir, out_dir: outDir, timeout_ms: -10 },
         { target: srcDir, out_dir: outDir, timeout_ms: 1.5 },
@@ -1147,6 +1220,164 @@ describe('wpai export (production handoff bridge)', () => {
     } finally {
       fs.rmSync(srcDir, { recursive: true, force: true });
       fs.rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+
+  it('T7: wpai export --dry-run previews planned files, PHP SHA-256 inventory, and secret_warnings with zero writes to non-existent or existing non-empty --out', async () => {
+    const srcDir = tmp('wpai-exp-dry-src-');
+    const outRoot = tmp('wpai-exp-dry-out-');
+    // Synthetic test-only prefix matching secret scanner pattern (never a real credential)
+    const fakeSk = `sk-proj-${'D1r2Y3r4U5n6'.repeat(2)}`;
+    const listDryRunStages = () =>
+      fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith('wpai-export-dry-run-'));
+    const stagesBefore = new Set(listDryRunStages());
+
+    try {
+      writeBlueprint(srcDir, {
+        steps: [
+          { step: 'setSiteOptions', options: { blogname: 'Dry Run Preview Site' } },
+          {
+            step: 'writeFile',
+            path: '/wordpress/wp-content/mu-plugins/preview-helper.php',
+            data: `<?php\n// synthetic token check\n$token = '${fakeSk}';\n`,
+          },
+        ],
+      });
+      const themeDir = path.join(srcDir, 'wp-content', 'themes', 'preview-theme');
+      fs.mkdirSync(themeDir, { recursive: true });
+      fs.writeFileSync(path.join(themeDir, 'style.css'), '/* Theme Name: Preview Theme */\n', 'utf8');
+
+      // 1. Non-existent --out inside a non-existent parent directory: ZERO directories or files created
+      const missingParent = path.join(outRoot, 'nonexistent-parent');
+      const missingOut = path.join(missingParent, 'bundle');
+
+      const directDry = exportForProduction({ target: srcDir, outDir: missingOut, dryRun: true });
+      assert.equal(directDry.ok, true);
+      assert.equal(directDry.complete, true);
+      assert.equal(directDry.dry_run, true);
+      assert.equal(directDry.mode, 'static');
+      assert.deepEqual(directDry.files_written, [], '--dry-run must report zero files_written');
+      assert.deepEqual(
+        directDry.planned_files,
+        [
+          'DEPLOY.md',
+          'MANIFEST.sha256',
+          'blueprint.json',
+          'setup.sh',
+          path.join('wp-content', 'mu-plugins', 'preview-helper.php'),
+          path.join('wp-content', 'themes', 'preview-theme', 'style.css'),
+        ].sort()
+      );
+      assert.equal(directDry.php_inventory.length, 1);
+      assert.equal(directDry.php_inventory[0]?.file, 'wp-content/mu-plugins/preview-helper.php');
+      assert.match(directDry.php_inventory[0]?.sha256 ?? '', /^[0-9a-f]{64}$/);
+      assert.deepEqual(
+        directDry.secret_warnings.map((w) => `${w.file}:${w.pattern}`).sort(),
+        [
+          'blueprint.json:openai-or-anthropic-secret-key',
+          'wp-content/mu-plugins/preview-helper.php:openai-or-anthropic-secret-key',
+        ]
+      );
+      assert.doesNotMatch(JSON.stringify(directDry), new RegExp(fakeSk));
+      assert.equal(fs.existsSync(missingOut), false, 'non-existent --out must remain non-existent');
+      assert.equal(fs.existsSync(missingParent), false, 'non-existent parent of --out must remain non-existent');
+
+      // CLI --dry-run before positional + --json
+      const cliDryJson = runCli(['export', '--dry-run', srcDir, '--out', missingOut, '--json']);
+      assert.equal(cliDryJson.code, 0, cliDryJson.stderr);
+      const parsedDry = JSON.parse(cliDryJson.stdout) as {
+        ok: boolean;
+        dry_run: boolean;
+        files_written: string[];
+        planned_files: string[];
+        php_inventory: Array<{ file: string; sha256: string }>;
+        secret_warnings: Array<{ pattern: string }>;
+      };
+      assert.equal(parsedDry.ok, true);
+      assert.equal(parsedDry.dry_run, true);
+      assert.deepEqual(parsedDry.files_written, []);
+      assert.equal(parsedDry.planned_files.length, 6);
+      assert.equal(parsedDry.php_inventory.length, 1);
+      assert.equal(parsedDry.secret_warnings.length, 2);
+      assert.equal(fs.existsSync(missingOut), false);
+      assert.equal(fs.existsSync(missingParent), false);
+
+      // CLI human output clearly indicates dry_run=true, lists files/PHP SHA-256/warnings, and leaves --out untouched
+      const cliDryHuman = runCli(['export', srcDir, '--out', missingOut, '--dry-run']);
+      assert.equal(cliDryHuman.code, 0, cliDryHuman.stderr);
+      assert.match(cliDryHuman.stdout, /\[DRY RUN\].*dry_run=true/);
+      assert.match(cliDryHuman.stdout, /MANIFEST\.sha256/);
+      assert.match(cliDryHuman.stdout, /preview-helper\.php/);
+      assert.match(cliDryHuman.stdout, /PHP SHA-256 inventory \(1\)/);
+      assert.match(cliDryHuman.stdout, /left untouched/);
+      assert.match(cliDryHuman.stderr, /\[WARN\] Potential secret pattern \(openai-or-anthropic-secret-key\)/);
+      assert.doesNotMatch(cliDryHuman.stdout + cliDryHuman.stderr, new RegExp(fakeSk));
+      assert.equal(fs.existsSync(missingOut), false);
+      assert.equal(fs.existsSync(missingParent), false);
+
+      // 2. Existing non-empty --out directory (without --force): left 100% unmodified
+      const existingOut = path.join(outRoot, 'existing-bundle');
+      fs.mkdirSync(path.join(existingOut, 'custom-sub'), { recursive: true });
+      fs.writeFileSync(path.join(existingOut, 'sentinel.txt'), 'ORIGINAL_SENTINEL_CONTENT', 'utf8');
+      fs.writeFileSync(path.join(existingOut, 'custom-sub', 'keep.json'), '{"untouched":true}\n', 'utf8');
+      const snapshotTree = (dir: string) =>
+        fs
+          .readdirSync(dir, { recursive: true })
+          .map(String)
+          .sort()
+          .map((rel) => {
+            const full = path.join(dir, rel);
+            const st = fs.lstatSync(full);
+            return st.isDirectory() ? `dir:${rel}` : `file:${rel}:${fs.readFileSync(full, 'utf8')}`;
+          });
+      const beforeSnapshot = snapshotTree(existingOut);
+
+      const cliExistingDry = runCli(['export', srcDir, '--out', existingOut, '--dry-run', '--json']);
+      assert.equal(cliExistingDry.code, 0, cliExistingDry.stderr);
+      assert.equal((JSON.parse(cliExistingDry.stdout) as { dry_run: boolean }).dry_run, true);
+      assert.deepEqual(snapshotTree(existingOut), beforeSnapshot, 'existing non-empty --out must be completely untouched');
+
+      const mcpExistingDry = (await handleMcpRequest({
+        jsonrpc: '2.0',
+        id: 102,
+        method: 'tools/call',
+        params: {
+          name: 'wpai_export',
+          arguments: { target: srcDir, out_dir: existingOut, dry_run: true },
+        },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      assert.equal(mcpExistingDry.result.isError, false);
+      const mcpDryJson = JSON.parse(mcpExistingDry.result.content[0]!.text) as {
+        dry_run: boolean;
+        files_written: string[];
+        planned_files: string[];
+      };
+      assert.equal(mcpDryJson.dry_run, true);
+      assert.deepEqual(mcpDryJson.files_written, []);
+      assert.equal(mcpDryJson.planned_files.length, 6);
+      assert.deepEqual(snapshotTree(existingOut), beforeSnapshot, 'MCP dry_run must leave existing non-empty --out untouched');
+
+      // 3. Failing --dry-run (untranslatable step without --allow-partial) also sets dry_run: true and cleans up
+      const untranslatableDir = path.join(outRoot, 'untranslatable-src');
+      fs.mkdirSync(untranslatableDir, { recursive: true });
+      writeBlueprint(untranslatableDir, {
+        constants: { WP_DEBUG: true },
+        steps: [{ step: 'setSiteOptions', options: { blogname: 'Blocked Dry Run' } }],
+      });
+      const failedDry = runCli(['export', untranslatableDir, '--out', existingOut, '--dry-run', '--json']);
+      assert.equal(failedDry.code, 1);
+      const failedDryJson = JSON.parse(failedDry.stdout) as { ok: boolean; dry_run: boolean; files_written: string[] };
+      assert.equal(failedDryJson.ok, false);
+      assert.equal(failedDryJson.dry_run, true);
+      assert.deepEqual(failedDryJson.files_written, []);
+      assert.deepEqual(snapshotTree(existingOut), beforeSnapshot);
+
+      // 4. Ephemeral dry-run staging directories in os.tmpdir() are always cleaned up
+      const leakedStages = listDryRunStages().filter((name) => !stagesBefore.has(name));
+      assert.deepEqual(leakedStages, [], 'no temporary wpai-export-dry-run-* staging directories may leak');
+    } finally {
+      fs.rmSync(srcDir, { recursive: true, force: true });
+      fs.rmSync(outRoot, { recursive: true, force: true });
     }
   });
 
