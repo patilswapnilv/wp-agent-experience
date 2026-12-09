@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.3.0] — unreleased
+## [0.3.0] — 2026-12-09
 
 First npm release since `0.2.1`. It includes everything tagged as `v0.2.2` (that tag never reached npm because the publish workflow could not authenticate), plus the changes below.
 

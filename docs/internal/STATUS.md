@@ -1,5 +1,12 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — `wpai-cli@0.3.0` Released (2026-12-09)
+
+- **Released:** release PR [#38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) merged to `main` (`4fad689`); annotated tag `v0.3.0` pushed; [publish run](https://github.com/patilswapnilv/wp-agent-experience/actions/runs/48361586456) passed the release gate and published `wpai-cli@0.3.0` via npm Trusted Publishing (OIDC) with SLSA provenance. [GitHub Release v0.3.0](https://github.com/patilswapnilv/wp-agent-experience/releases/tag/v0.3.0).
+- **Verified:** `npm view wpai-cli version` → `0.3.0`; `npx wpai-cli@0.3.0 check-fit "website for my bakery"` → `recommended` from a clean directory; quickstart `init --name` → `verify` passes.
+- **Known:** npm installs report 8 transitive `npm audit` advisories (`ws`/`qs`) via `@wp-playground/cli@3.1.68`; root overrides cover repository installs only.
+- **BLK-004 resolved.**
+
 ## Checkpoint — Productization & `0.3.0` Release Prep (2026-12-09)
 
 - **Repo presentation:** README rewritten for a first-time developer audience (plain-language hero, results-with-caveats, 3-command quickstart, demo/chart placeholders). Internal process files moved from the repo root to `docs/internal/`.
