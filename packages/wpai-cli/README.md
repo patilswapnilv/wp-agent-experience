@@ -27,7 +27,7 @@ npx wpai-cli export ./my-bakery --out ./dist-wp
 ```
 
 ```bash
-# 0.3.0 CLI conveniences (pending publish to npm, where 0.2.1 is currently latest):
+# 0.3.0 CLI conveniences:
 wpai validate ./my-bakery --json                  # resolves <dir>/blueprint.json or a .json file
 wpai export ./my-bakery --out ./dist-wp --dry-run # zero-write bundle/state/secret preview (--out untouched)
 ```

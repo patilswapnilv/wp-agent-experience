@@ -1,11 +1,20 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — `wpai-cli@0.3.0` Released (2026-12-09)
+
+- **Released:** release PR [#38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) merged to `main` (`4fad689`); annotated tag `v0.3.0` pushed; [publish run](https://github.com/patilswapnilv/wp-agent-experience/actions/runs/48361586456) passed the release gate and published `wpai-cli@0.3.0` via npm Trusted Publishing (OIDC) with SLSA provenance. [GitHub Release v0.3.0](https://github.com/patilswapnilv/wp-agent-experience/releases/tag/v0.3.0).
+- **Verified:** `npm view wpai-cli version` → `0.3.0`; `npx wpai-cli@0.3.0 check-fit "website for my bakery"` → `recommended` from a clean directory; quickstart `init --name` → `verify` passes.
+- **Known:** npm installs report 8 transitive `npm audit` advisories (`ws`/`qs`) via `@wp-playground/cli@3.1.68`; root overrides cover repository installs only.
+- **BLK-004 resolved.**
+
+---
+
 ## Checkpoint — Release Promotion `develop` → `main` for `0.3.0` (2026-12-09)
 
 - **Shipped:** [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) merged to `main` (`4fad689`): `wpai-cli` `0.3.0` release promotion (37 commits, 51 files: `#26`–`#29`, `#31`–`#37`, `#39`, `#40`, and expanded CLI/Harbor unit tests `937c4fb`). CI on both the PR and post-merge `main` (run `48360406200`): Build/Validate/Unit (Linux & macOS), PHPCS (WPCS), Live WordPress Playground Verification, and Production Parity (MariaDB + WordPress) all passed; local Node 24 validation + `59/59` Node unit tests + `test:pack` + `19/19` harness + `13/13` Harbor condition tests green.
-- **Version & npm truth:** Root and `packages/wpai-cli` on `main` are at `0.3.0`. **Not yet tagged `v0.3.0` or published to npm** (`wpai-cli@0.2.1` remains latest on npm until maintainer configures npm Trusted Publishing / `NPM_TOKEN` and tags `v0.3.0` on `4fad689`; see `BLK-004` and [`RELEASE.md`](./RELEASE.md)).
+- **Version & npm truth:** Root and `packages/wpai-cli` on `main` are at `0.3.0`. Tagged `v0.3.0` on `4fad689` and published to npm the same day (see the Released checkpoint above and [`RELEASE.md`](./RELEASE.md)).
 - **Branches:** `develop` re-synced with `main` (`4fad689`) via `docs/post-release-closeout-0.3.0`.
-- **Still open:** Maintainer `v0.3.0` tag & npm publish (`BLK-004`), P2.5 (per-action sponsor approval: #26 refresh, Playground follow-up PR, gallery PR, Make post via #22), P0-B (Harbor multi-vendor runs, blocked on API keys), Final checkpoint.
+- **Still open:** P2.5 (per-action sponsor approval: #26 refresh, Playground follow-up PR, gallery PR, Make post via #22), P0-B (Harbor multi-vendor runs, blocked on API keys), Final checkpoint.
 
 ---
 

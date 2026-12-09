@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [0.3.0] — 2026-12-09
 
-Promoted to `main` in [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) (`4fad689`); prepared as the first npm release since `0.2.1` (published once `v0.3.0` is tagged from `main`). It includes everything tagged as `v0.2.2` (that tag never reached npm because the publish workflow could not authenticate), plus the changes below.
+Promoted to `main` in [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) (`4fad689`); tagged `v0.3.0` and published to npm on 2026-12-09 as the first npm release since `0.2.1`. It includes everything tagged as `v0.2.2` (that tag never reached npm because the publish workflow could not authenticate), plus the changes below.
 
 ### Breaking
 

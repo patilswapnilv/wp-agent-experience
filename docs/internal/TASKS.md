@@ -1,7 +1,7 @@
 # TASKS.md — WPAI Execution Board
 
 **Priority Rule:** Never compromise P0 for P1 or P2.  
-**Active board:** Core Adoption Roadmap (below). P0–P2.4 promoted to `main` in PR #23 (2026-12-05), and `wpai-cli` `0.3.0` promoted to `main` in [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) (`4fad689`, 2026-12-09); maintainer `v0.3.0` tag / npm publish (`BLK-004`), P2.5, P0-B and Final remain open. Historical mission board retained at the bottom (complete).
+**Active board:** Core Adoption Roadmap (below). P0–P2.4 promoted to `main` in PR #23 (2026-12-05), and `wpai-cli` `0.3.0` promoted to `main` in [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) (`4fad689`, 2026-12-09) and published to npm as `wpai-cli@0.3.0` (tag `v0.3.0`; `BLK-004` resolved); P2.5, P0-B and Final remain open. Historical mission board retained at the bottom (complete).
 
 ---
 
