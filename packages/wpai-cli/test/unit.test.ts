@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -409,6 +410,43 @@ describe('wpai init (all 6 presets)', () => {
     } finally {
       fs.rmSync(named, { recursive: true, force: true });
       fs.rmSync(unnamed, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects --name containing XML-invalid control characters before writing files', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-xml-invalid-'));
+    try {
+      assert.throws(
+        () => initProject({ preset: 'small-business', dir: tmpDir, name: 'Shop\u0001Bad' }),
+        /XML-incompatible character U\+0001/
+      );
+      assert.equal(fs.existsSync(path.join(tmpDir, 'blueprint.json')), false);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('resolves references/wp-capabilities.json automatically from an installed evaluate-fit.mjs copy', () => {
+    const tmpWorkspace = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-ref-'));
+    try {
+      const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');
+      const skillDest = path.join(tmpWorkspace, '.agents', 'skills', 'wp-platform-selection');
+      fs.mkdirSync(skillDest, { recursive: true });
+      fs.cpSync(path.join(repoRoot, 'skills', 'wp-platform-selection'), skillDest, { recursive: true });
+      fs.cpSync(
+        path.join(repoRoot, 'registry', 'wp-capabilities.json'),
+        path.join(skillDest, 'references', 'wp-capabilities.json')
+      );
+      const out = execFileSync(
+        process.execPath,
+        [path.join(skillDest, 'scripts', 'evaluate-fit.mjs'), 'website for my bakery'],
+        { cwd: tmpWorkspace, encoding: 'utf8' }
+      );
+      const parsed = JSON.parse(out);
+      assert.equal(parsed.decision, 'recommended');
+      assert.equal(parsed.blueprint_preset, 'small-business');
+    } finally {
+      fs.rmSync(tmpWorkspace, { recursive: true, force: true });
     }
   });
 

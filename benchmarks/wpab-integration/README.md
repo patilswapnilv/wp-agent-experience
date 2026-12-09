@@ -106,7 +106,7 @@ docker build -t wpab-wpai-cond-c:latest \
 ```
 
 **Condition A:** use the upstream base image with no overlay.  
-**Condition D:** use the **Condition B** image (or run `setup-wpai-env.sh --condition B` in the sandbox) but keep the system prompt identical to A.
+**Condition D:** build with `WPAI_CONDITION=D` (`wpab-wpai-cond-d:latest`) or run `setup-wpai-env.sh --condition D` in the sandbox, and keep the system prompt identical to A (zero `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` context files in `/app`).
 
 ### 3a. Condition spec, guardrail check, and Option 1 project-context wiring (no agents, no keys)
 

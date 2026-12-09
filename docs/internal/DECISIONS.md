@@ -5,6 +5,7 @@
 - **Status:** Accepted
 - **Context:** `WordPress/wordpress-playground` publishes `@wp-playground/cli@3.1.66` which already runs WordPress + PHP 8.3 + SQLite in WebAssembly on Node.js with zero Docker or MySQL dependencies.
 - **Decision:** Build `packages/wpai-cli` (`wpai`) as a thin, strict TypeScript CLI wrapper around pinned `@wp-playground/cli@3.1.66` that closes the specific agent UX gaps identified in upstream audit: one-command project scaffolding (`wpai init`), Blueprint JSON schema/best-practice validation (`wpai validate`), deterministic headless/server boot (`wpai boot`), automated functional verification inside live WordPress (`wpai verify`), and machine-readable capability lookup (`wpai catalog` / `wpai check-fit`).
+- **Update (2026-12-08, PR #31):** Pinned `@wp-playground/cli` updated from `3.1.66` to `3.1.68` across `packages/wpai-cli`, `registry/wp-capabilities.json`, and Harbor Condition C to clear `isomorphic-git` advisories (#30).
 - **Consequences:** Zero duplicated runtime code, fast startup, full upstream compatibility, easy upstreaming.
 
 ## ADR-002: Reuse `apeatling/wp-agent-benchmark` Prompt Corpus, Negative Controls, and File Detector

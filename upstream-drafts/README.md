@@ -28,6 +28,6 @@
 - [x] Advance Make / `llms.txt` materials → GitHub [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446) + Make tracking [#22](https://github.com/patilswapnilv/wp-agent-experience/issues/22) (2026-11-30; sponsor-approved P1.5). **Manual Make paste still required.**
 - [ ] Confirm repository visibility / license expectations for linking reproducible artifacts from upstream PRs.
 - [ ] Approve Harbor multi-vendor runs (keys) and any subsequent #26 evidence refresh.
-- [ ] Sponsor pastes Make/AI post from [#22](https://github.com/patilswapnilv/wp-agent-experience/issues/22) and lands live `wordpress.org/llms.txt` edit with Meta/docs owners.
+- [ ] Sponsor pastes Make/AI post from [#22](https://github.com/patilswapnilv/wp-agent-experience/issues/22) and coordinates developer-content updates (plus optional `wordpress.org/llms.txt` mirror if kept) with Meta/docs owners.
 - [ ] Approve opening a Playground **gallery / examples PR** from `playground-blueprint-gallery.md`.
 - [ ] Approve any follow-up Playground **PR** after #4792 design agreement (issue only was approved).

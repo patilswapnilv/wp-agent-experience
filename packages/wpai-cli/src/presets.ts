@@ -263,7 +263,34 @@ export function buildPlaygroundMountFlags(projectDir: string): string[] {
   return flags;
 }
 
+/**
+ * XML 1.0 valid Char production: #x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF].
+ * Reject invalid control characters / lone surrogates up front so WXR output stays well-formed XML.
+ */
+function assertValidXmlName(name: string): void {
+  for (let i = 0; i < name.length; i++) {
+    const cp = name.codePointAt(i)!;
+    const isSurrogate = cp >= 0xd800 && cp <= 0xdfff;
+    const valid =
+      cp === 0x09 ||
+      cp === 0x0a ||
+      cp === 0x0d ||
+      (cp >= 0x20 && cp <= 0xd7ff) ||
+      (cp >= 0xe000 && cp <= 0xfffd) ||
+      (cp >= 0x10000 && cp <= 0x10ffff);
+    if (isSurrogate || !valid) {
+      throw new Error(
+        `Invalid --name: contains XML-incompatible character U+${cp.toString(16).toUpperCase().padStart(4, '0')}.`
+      );
+    }
+    if (cp > 0xffff) i++;
+  }
+}
+
 export function initProject(options: InitOptions): InitResult {
+  if (options.name !== undefined) {
+    assertValidXmlName(options.name);
+  }
   const template = loadPreset(options.preset);
   const targetDir = path.resolve(options.dir);
   fs.mkdirSync(targetDir, { recursive: true });
