@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,6 +11,7 @@ import {
   deriveFallbackVerifySpec,
   evaluateFit,
   exportForProduction,
+  exportProjectForProduction,
   findVerifyProbePhpPath,
   handleMcpRequest,
   initProject,
@@ -192,6 +194,31 @@ describe('wpai validate (Blueprint v1 validator)', () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it('reports validation errors against the resolved blueprint inside a directory', (t) => {
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-val-dir-errors-'));
+    t.after(() => fs.rmSync(project, { recursive: true, force: true }));
+    const blueprint = path.join(project, 'blueprint.json');
+
+    fs.mkdirSync(blueprint);
+    const unreadable = validateBlueprintFile(project);
+    assert.equal(unreadable.valid, false);
+    assert.equal(unreadable.file, blueprint);
+    assert.equal(unreadable.errors[0]?.code, 'FILE_READ_ERROR');
+    fs.rmdirSync(blueprint);
+
+    fs.writeFileSync(blueprint, '{');
+    const malformed = validateBlueprintFile(project);
+    assert.equal(malformed.valid, false);
+    assert.equal(malformed.file, blueprint);
+    assert.equal(malformed.errors[0]?.code, 'INVALID_JSON');
+
+    fs.writeFileSync(blueprint, JSON.stringify({ unexpected: true }));
+    const invalid = validateBlueprintFile(project);
+    assert.equal(invalid.valid, false);
+    assert.equal(invalid.file, blueprint);
+    assert.deepEqual(invalid, validateBlueprintFile(blueprint));
   });
 
   it('resolves <dir>/blueprint.json when given a directory target and returns FILE_READ_ERROR when <dir>/blueprint.json is missing', async () => {
@@ -413,6 +440,35 @@ describe('wpai init (all 6 presets)', () => {
     }
   });
 
+  it('preserves supplementary Unicode and escapes the WXR CDATA terminator in preset names', (t) => {
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-unicode-'));
+    t.after(() => fs.rmSync(project, { recursive: true, force: true }));
+    const name = '🥐 Bakery ]]>';
+
+    initProject({ preset: 'small-business', dir: project, name });
+    const wxr = fs.readFileSync(path.join(project, 'content.wxr'), 'utf8');
+    assert.ok(wxr.includes('<title>🥐 Bakery ]]&gt;</title>'));
+    assert.ok(wxr.includes('<p>Welcome to 🥐 Bakery ]]&gt;.'));
+    assert.ok(!wxr.includes(name));
+
+    const blueprint = JSON.parse(fs.readFileSync(path.join(project, 'blueprint.json'), 'utf8'));
+    assert.equal(blueprint.steps.find((step: { step: string }) => step.step === 'setSiteOptions').options.blogname, name);
+  });
+
+  it('rejects lone surrogates and XML noncharacters before creating a project', (t) => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-invalid-unicode-'));
+    t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+    const project = path.join(parent, 'site');
+
+    for (const [char, code] of [['\uD800', 'D800'], ['\uDFFF', 'DFFF'], ['\uFFFE', 'FFFE'], ['\uFFFF', 'FFFF']]) {
+      assert.throws(
+        () => initProject({ preset: 'small-business', dir: project, name: 'Bakery ' + char }),
+        { message: 'Invalid --name: contains XML-incompatible character U+' + code + '.' }
+      );
+      assert.equal(fs.existsSync(project), false);
+    }
+  });
+
   it('rejects --name containing XML-invalid control characters before writing files', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-xml-invalid-'));
     try {
@@ -448,6 +504,28 @@ describe('wpai init (all 6 presets)', () => {
     } finally {
       fs.rmSync(tmpWorkspace, { recursive: true, force: true });
     }
+  });
+
+  it('runs the skill evaluator through a symlink and finds the workspace agent registry', (t) => {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-agent-registry-'));
+    t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
+    const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');
+    const script = path.join(workspace, 'evaluate-fit.mjs');
+    fs.copyFileSync(path.join(repoRoot, 'skills/wp-platform-selection/scripts/evaluate-fit.mjs'), script);
+    const link = path.join(workspace, 'fit.mjs');
+    fs.symlinkSync(script, link);
+
+    const registry = path.join(workspace, '.agents/registry');
+    fs.mkdirSync(registry, { recursive: true });
+    fs.copyFileSync(path.join(repoRoot, 'registry/wp-capabilities.json'), path.join(registry, 'wp-capabilities.json'));
+
+    const stdout = execFileSync(process.execPath, [link, 'website for my bakery'], {
+      cwd: workspace,
+      encoding: 'utf8',
+    });
+    const result = JSON.parse(stdout);
+    assert.equal(result.decision, 'recommended');
+    assert.equal(result.blueprint_preset, 'small-business');
   });
 
   it('writes --name literally into WXR even when it contains $ replacement patterns', () => {
@@ -1417,6 +1495,82 @@ describe('wpai export (production handoff bridge)', () => {
       fs.rmSync(srcDir, { recursive: true, force: true });
       fs.rmSync(outRoot, { recursive: true, force: true });
     }
+  });
+
+  it('plans the same partial bundle it publishes when dry-run is explicitly false', (t) => {
+    const root = tmp('wpai-exp-preview-parity-');
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const target = path.join(root, 'site');
+    const outDir = path.join(root, 'bundle');
+    fs.mkdirSync(target);
+    const php = '<?php /* preview parity fixture */';
+    writeBlueprint(target, {
+      constants: { WP_DEBUG: true },
+      steps: [{ step: 'writeFile', path: '/wordpress/wp-content/mu-plugins/parity.PHP', data: php }],
+    });
+
+    const args = ['export', target, '--out', outDir, '--mode=static', '--allow-partial', '--json'];
+    const preview = runCli([...args, '--dry-run=true']);
+    assert.equal(preview.code, 0, preview.stderr);
+    const planned = JSON.parse(preview.stdout);
+    assert.equal(planned.dry_run, true);
+    assert.equal(planned.complete, false);
+    assert.deepEqual(planned.files_written, []);
+    assert.ok(planned.skipped_steps.some((step: { step: string }) => step.step === 'constants'));
+    assert.equal(fs.existsSync(outDir), false);
+
+    const publish = runCli([...args, '--dry-run=false']);
+    assert.equal(publish.code, 0, publish.stderr);
+    const written = JSON.parse(publish.stdout);
+    assert.equal(written.dry_run, false);
+    assert.equal(written.complete, false);
+    assert.deepEqual(written.files_written, planned.planned_files);
+    assert.deepEqual(written.planned_files, planned.planned_files);
+    const file = 'wp-content/mu-plugins/parity.PHP';
+    assert.equal(fs.readFileSync(path.join(outDir, file), 'utf8'), php);
+    assert.deepEqual(planned.php_inventory, [{ file, sha256: createHash('sha256').update(php).digest('hex') }]);
+    assert.deepEqual(written.php_inventory, planned.php_inventory);
+  });
+
+  it('rejects file and symlink output paths during static and materialized previews', async (t) => {
+    const root = tmp('wpai-exp-invalid-preview-');
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const target = path.join(root, 'site');
+    fs.mkdirSync(target);
+    writeBlueprint(target, { steps: [] });
+    const existingFile = path.join(root, 'existing.txt');
+    fs.writeFileSync(existingFile, 'keep');
+    const existingDir = path.join(root, 'existing-dir');
+    fs.mkdirSync(existingDir);
+    const link = path.join(root, 'link');
+    fs.symlinkSync(existingDir, link, 'dir');
+
+    for (const outDir of [existingFile, link]) {
+      const options = { target, outDir, dryRun: true };
+      assert.throws(() => exportForProduction(options), /not a regular directory/);
+      await assert.rejects(exportProjectForProduction({ ...options, mode: 'materialized' }), /not a regular directory/);
+    }
+    assert.equal(fs.readFileSync(existingFile, 'utf8'), 'keep');
+    assert.equal(fs.readlinkSync(link), existingDir);
+    assert.deepEqual(fs.readdirSync(existingDir), []);
+  });
+
+  it('reports blocked materialized dry runs with no planned or written files', async (t) => {
+    const target = tmp('wpai-exp-blocked-preview-');
+    t.after(() => fs.rmSync(target, { recursive: true, force: true }));
+    const outDir = path.join(target, 'missing-parent', 'bundle');
+    writeBlueprint(target, { constants: { WP_DEBUG: true }, steps: [] });
+
+    const result = await exportProjectForProduction({ target, outDir, mode: 'materialized', dryRun: true });
+    assert.equal(result.ok, false);
+    assert.equal(result.complete, false);
+    assert.equal(result.mode, 'materialized');
+    assert.equal(result.dry_run, true);
+    assert.ok(result.skipped_steps.some((step) => step.blocking && step.step === 'constants'));
+    assert.deepEqual(result.planned_files, []);
+    assert.deepEqual(result.files_written, []);
+    assert.deepEqual(result.php_inventory, []);
+    assert.equal(fs.existsSync(path.dirname(outDir)), false);
   });
 
   it('publishStagedBundle updates existing outDir in place and preserves previous bundle on failure', () => {

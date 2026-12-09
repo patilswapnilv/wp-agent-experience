@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import build_harbor_tasks as bht
 import conditions as c
@@ -66,6 +67,52 @@ class ConditionSpec(unittest.TestCase):
 
     def test_missing_condition(self):
         self.assertTrue(c.validate([x for x in c.load_spec() if x["id"] != "C"]))
+
+    def test_missing_system_prompt_is_reported_before_reading_prompt_bytes(self):
+        root = self._tmp_copy()
+        (root / "system-prompts/runtime-c.txt").unlink()
+        self.assertEqual(
+            c.validate(c.load_spec(), root=root),
+            ["C: missing system prompt system-prompts/runtime-c.txt"],
+        )
+
+    def test_rejects_invalid_image_overlay_and_context_assignments(self):
+        for condition, field, value, expected in [
+            ("A", "image", "custom-base", "A must use the unmodified base image"),
+            ("D", "overlay_condition", "B", "D must set overlay_condition"),
+            ("C", "context_files", ["AGENTS.md"], "C: expected context_files"),
+        ]:
+            with self.subTest(condition=condition, field=field):
+                conds = c.load_spec()
+                next(cond for cond in conds if cond["id"] == condition)[field] = value
+                self.assertTrue(any(expected in err for err in c.validate(conds)))
+
+    def test_overlay_is_appended_when_dockerfile_has_no_started_marker(self):
+        original = "FROM ubuntu:24.04\nWORKDIR /app\n"
+        dockerfile = bht.inject_overlay_dockerfile(original, "D")
+        self.assertTrue(dockerfile.startswith(original))
+        self.assertIn("COPY wpai_bundle/ /opt/wpai/", dockerfile)
+        self.assertIn("setup-wpai-env.sh --condition D", dockerfile)
+        self.assertNotIn(bht.STARTED_MARKER, dockerfile)
+
+    def test_builder_cleans_condition_c_tarball_when_upstream_task_is_missing(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            environment = root / "upstream" / "tasks" / "choose" / "dev-machine"
+            environment.mkdir(parents=True)
+            pack_dir = root / "pack"
+            pack_dir.mkdir()
+            tarball = pack_dir / "wpai-cli.tgz"
+            tarball.touch()
+            out = root / "out"
+
+            with patch.object(bht, "pack_wpai_cli_tarball", return_value=tarball):
+                with self.assertRaisesRegex(FileNotFoundError, "Missing upstream Harbor task"):
+                    bht.build_tasks(root / "upstream", out, cond_ids=["C"])
+
+            self.assertFalse(pack_dir.exists())
+            self.assertEqual(list(environment.iterdir()), [])
+            self.assertFalse(out.exists())
 
     def test_setup_script_and_task_builder_preserve_detector_neutrality(self):
         """Run setup-wpai-env.sh for B and D in temp sandboxes and verify fixture.json keeps an idle
