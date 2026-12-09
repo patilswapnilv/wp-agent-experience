@@ -7,6 +7,17 @@
 - **Known:** npm installs report 8 transitive `npm audit` advisories (`ws`/`qs`) via `@wp-playground/cli@3.1.68`; root overrides cover repository installs only.
 - **BLK-004 resolved.**
 
+---
+
+## Checkpoint — Release Promotion `develop` → `main` for `0.3.0` (2026-12-09)
+
+- **Shipped:** [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) merged to `main` (`4fad689`): `wpai-cli` `0.3.0` release promotion (37 commits, 51 files: `#26`–`#29`, `#31`–`#37`, `#39`, `#40`, and expanded CLI/Harbor unit tests `937c4fb`). CI on both the PR and post-merge `main` (run `48360406200`): Build/Validate/Unit (Linux & macOS), PHPCS (WPCS), Live WordPress Playground Verification, and Production Parity (MariaDB + WordPress) all passed; local Node 24 validation + `59/59` Node unit tests + `test:pack` + `19/19` harness + `13/13` Harbor condition tests green.
+- **Version & npm truth:** Root and `packages/wpai-cli` on `main` are at `0.3.0`. Tagged `v0.3.0` on `4fad689` and published to npm the same day (see the Released checkpoint above and [`RELEASE.md`](./RELEASE.md)).
+- **Branches:** `develop` re-synced with `main` (`4fad689`) via `docs/post-release-closeout-0.3.0`.
+- **Still open:** P2.5 (per-action sponsor approval: #26 refresh, Playground follow-up PR, gallery PR, Make post via #22), P0-B (Harbor multi-vendor runs, blocked on API keys), Final checkpoint.
+
+---
+
 ## Checkpoint — Productization & `0.3.0` Release Prep (2026-12-09)
 
 - **Repo presentation:** README rewritten for a first-time developer audience (plain-language hero, results-with-caveats, 3-command quickstart, demo/chart placeholders). Internal process files moved from the repo root to `docs/internal/`.

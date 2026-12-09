@@ -1,8 +1,8 @@
 # RELEASE.md — Release Narrative & Verification Evidence
 
 **Latest published package (npm):** `wpai-cli@0.3.0` (2026-12-09, Trusted Publishing with provenance; [GitHub Release](https://github.com/patilswapnilv/wp-agent-experience/releases/tag/v0.3.0))  
-**In-repo version:** `0.3.0` (repo root `package.json` / `packages/wpai-cli` aligned). `v0.2.2` was tagged but its publish workflow runs failed, so it never reached npm; `0.3.0` supersedes it. See [`CHANGELOG.md`](../../CHANGELOG.md).  
-**Current checkpoint:** Core Adoption P0–P2.4 promoted to `main` via [PR #23](https://github.com/patilswapnilv/wp-agent-experience/pull/23) (2026-12-05); P2.5 and P0-B remain open (see [`STATUS.md`](./STATUS.md), [`TASKS.md`](./TASKS.md))  
+**Current `main` version:** `0.3.0` — promoted to `main` via [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) (`4fad689`, 2026-12-09; repo root `package.json` / `packages/wpai-cli` aligned), tagged `v0.3.0` and published to npm by [publish run 48361586456](https://github.com/patilswapnilv/wp-agent-experience/actions/runs/48361586456). `v0.2.2` was tagged earlier but its publish workflow runs failed, so it never reached npm; `0.3.0` supersedes it. See [`CHANGELOG.md`](../../CHANGELOG.md).  
+**Current checkpoint:** `wpai-cli@0.3.0` released (2026-12-09; `BLK-004` resolved); P2.5 and P0-B remain open (see [`STATUS.md`](./STATUS.md), [`TASKS.md`](./TASKS.md))  
 **Historical RC:** `v0.1.0-rc.1` (mission deliverables freeze; evidence retained below)
 
 ## Version Lineage
@@ -13,17 +13,27 @@
 | `v0.2.0` | Shipped line | MCP server, production export bridge, 3 additional blueprints, held-out + Condition D evidence |
 | `0.2.1` | Shipped | Published to npm 2026-11-26 |
 | `0.2.2` | Tagged, never on npm (BLK-004) | Bundled registry/skills in npm tarball, path hardening (`T6`), `test:pack`, Stage 2 materialized export, Gate 3 MariaDB parity CI |
-| **`v0.3.0`** | **Latest on npm** | Node `>=24.18.0`, `@wp-playground/cli@3.1.68`, FSE-first presets, contested docs in skill/registry, stricter registry validation, `required_theme` verify check, WPCS gate |
+| **`v0.3.0`** | **Latest on npm** (promoted via [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38), tag on `4fad689`) | Node `>=24.18.0` (`.nvmrc`), `@wp-playground/cli@3.1.68`, FSE-first presets, `wpai export --dry-run` (`T7`), `wpai validate <dir>`, contested docs in skill/registry, stricter registry validation, `required_theme` verify check, WPCS gate, macOS CI, Harbor A–D condition spec, product-facing `README.md` & `CHANGELOG.md` |
 
 Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag remains valid historical evidence, but the active version is **`0.3.0`**, which is also the latest npm release.
 
 ## Upstream Status (Truthful)
 
-- [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) — **OPEN**
-- [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) — **OPEN**
-- Make / `llms.txt` / publication drafts — still staged under [`upstream-drafts/`](../../upstream-drafts/) until sponsor approval
+- [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) — **OPEN** (portable `wp-platform-selection` skill)
+- [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) — **OPEN** (WPAI Harbor overlay / evaluation integration)
+- [`WordPress/wordpress-playground#4792`](https://github.com/WordPress/wordpress-playground/issues/4792) — **OPEN** (structured verify JSON + materialize export proposal)
+- [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446) — **OPEN** (`wordpress.org/llms.txt` contested-fit + Playground one-command proposal; Make/AI paste tracked in [`#22`](https://github.com/patilswapnilv/wp-agent-experience/issues/22))
+- Gallery-ready Blueprints (`small-business` + `publishing`) — staged under [`upstream-drafts/playground-blueprint-gallery.md`](../../upstream-drafts/playground-blueprint-gallery.md) until sponsor approval
 
-## `0.2.2` Checkpoint Checklist (never published; superseded by `0.3.0`)
+## `0.3.0` Release Promotion & Publish Checklist (PR #38 → `main`)
+
+- [x] Root `package.json`, `packages/wpai-cli/package.json`, `package-lock.json`, and `packages/wpai-cli/src/paths.ts` aligned at `0.3.0`
+- [x] [`CHANGELOG.md`](../../CHANGELOG.md) `0.3.0` entry finalized and promoted to `main` via [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) (`4fad68909833f5603de63087840b1123cc72fba1`)
+- [x] Full CI verification passed on `0.3.0` (Build/Validate/Unit on Linux + macOS, PHPCS WPCS, Live WordPress Playground Verification, MariaDB Production Parity)
+- [x] **npm publish (`BLK-004` resolved):** maintainer configured npm Trusted Publishing for `publish.yml`; annotated tag `v0.3.0` on `4fad68909833f5603de63087840b1123cc72fba1` triggered [publish run 48361586456](https://github.com/patilswapnilv/wp-agent-experience/actions/runs/48361586456), which published `wpai-cli@0.3.0` via OIDC with SLSA provenance
+- [x] [GitHub Release v0.3.0](https://github.com/patilswapnilv/wp-agent-experience/releases/tag/v0.3.0) created from the `CHANGELOG.md` `0.3.0` section (notes the transitive `npm audit` advisories via `@wp-playground/cli@3.1.68`)
+
+## `0.2.2` Checkpoint Checklist (Historical — never published; superseded by `0.3.0`)
 
 - [x] Six live-verified blueprint presets + shared `verify-probe.php`
 - [x] Stage 2 materialized export (`content.wxr` + `wpai-state.json` + `MANIFEST.sha256`; zero raw `runPHP` replay)
