@@ -1,0 +1,78 @@
+# Changelog
+
+All notable changes to `wpai-cli` and this repository are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/) (while below `1.0.0`, minor bumps may contain breaking changes).
+
+## [Unreleased]
+
+## [0.3.0] — unreleased
+
+First npm release since `0.2.1`. It includes everything tagged as `v0.2.2` (that tag never reached npm because the publish workflow could not authenticate), plus the changes below.
+
+### Breaking
+
+- **Node.js `>= 24.18.0` is now required** (was `>= 22.0.0`). The floor is set by `@php-wasm/*@3.1.68`, which `@wp-playground/cli@3.1.68` depends on.
+- **All six presets were rewritten as block (FSE) themes.** `wpai init` now scaffolds a local block theme and mu-plugin under `wp-content/`, plus `content.wxr` imported by the Blueprint. Projects scaffolded by earlier versions are unaffected, but re-running `init` produces a different layout.
+- **`wpai validate-registry` is stricter.** Every non-null `blueprint_preset` in the capability registry must name a known preset (schema `enum` plus a semantic check). Custom registries with other values now fail validation.
+- **`wpai export --json` prints compact JSON** instead of pretty-printed JSON, to avoid stdout truncation on large materialized exports. Parse it as JSON rather than relying on line layout.
+
+### Added
+
+- `required_theme` check in `verify.json`, validated by the verify probe against the active theme stylesheet.
+- `wpai init` writes `start` / `run-blueprint` scripts that mount local `wp-content/themes`, `plugins` and `mu-plugins`, so plain `@wp-playground/cli` sees the same site as `wpai verify`.
+- `wpai export` translates bundled (local) block themes into `wp theme activate` commands instead of skipping them.
+- Discovery skill and registry treat documentation portals as **contested** (trade-offs stated) rather than a hard reject, and map the `nonprofit`, `course` and `migration` presets.
+- Preset mu-plugins register Abilities API entries with MCP-visibility metadata for use with `WordPress/mcp-adapter`.
+- WordPress Coding Standards (PHPCS) gate for bundled PHP (`npm run lint:php`).
+- CI runs build, validate and unit tests on macOS as well as Linux; `.nvmrc` is the single Node version source for CI and publish.
+- Benchmark: declarative Harbor A–D condition spec, guardrail validator, and task builder (`benchmarks/wpab-integration/`).
+
+### Changed
+
+- `@wp-playground/cli` pinned to `3.1.68` (was `3.1.66`).
+- `wpai export` and materialization exclude the temporary `wordpress-importer` plugin that Playground installs during WXR import; `setup.sh` pins it separately.
+- `npm` overrides for `ws` (`^8.23.1`) and `qs` (`^6.17.1`) clear the remaining `npm audit` advisories.
+- README rewritten for first-time users; internal process files moved to [`docs/internal/`](./docs/internal/).
+
+### Fixed
+
+- `wpai init --name` now applies the name to the preset's `content.wxr`, not only the site title. Previously every preset's WXR kept its default name, so the scaffolded `small-business` homepage said "Welcome to Hearthstone Bakery" even with `--name "Sunrise Bakery"`, and the commerce and publishing headings showed the same mismatch. The name is markup-escaped. Commerce's alternate `blueprint.woocommerce.json` now receives `--name`, `--wp` and `--php` too.
+- Publishing preset: imported posts are reassigned to their intended authors after WXR import.
+- FSE preset READMEs: correct Playground `--mount` commands.
+
+## [0.2.2] — 2026-11-28 (tagged; not published to npm)
+
+### Added
+
+- Stage 2 materialized export: `content.wxr` + `wpai-state.json` + `MANIFEST.sha256`, with no raw `runPHP` replay.
+- Gate 3 production parity CI on MariaDB + WordPress (`npm run test:parity`).
+- Registry and skill assets bundled in the npm tarball; `npm run test:pack` smoke-tests the packed tarball outside the repo.
+- Tag-triggered npm publish workflow (Trusted Publishing or `NPM_TOKEN`).
+- `CONTRIBUTING`, `SECURITY`, `CODE_OF_CONDUCT`, issue and PR templates.
+
+### Security
+
+- Export hardening for threats T1, T3, T4, T5, T7, and closed `process.cwd()` asset shadowing (T6). See [`docs/export-security-and-parity.md`](./docs/export-security-and-parity.md).
+
+### Changed
+
+- Untranslatable Blueprint steps are reported and export fails safe by default.
+
+## [0.2.1] — 2026-11-26
+
+- npm package renamed to `wpai-cli` (binaries `wpai-cli` and `wpai`); package README and keywords added.
+
+## 0.2.0 — 2026-11-26 (npm only; no git tag)
+
+- `wpai mcp` stdio MCP server, `wpai export` production bridge, and three more verified presets (`nonprofit`, `course`, `migration`).
+- 27 held-out benchmark trials, including unprompted discovery (Condition D).
+
+## [0.1.0-rc.1] — 2026-11-26
+
+- Initial research release: discovery skill, capability registry, `wpai` CLI wrapping `@wp-playground/cli`, three presets, and the 36-run main study.
+
+[Unreleased]: https://github.com/patilswapnilv/wp-agent-experience/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/patilswapnilv/wp-agent-experience/compare/v0.2.2...v0.3.0
+[0.2.2]: https://github.com/patilswapnilv/wp-agent-experience/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/patilswapnilv/wp-agent-experience/releases/tag/v0.2.1
+[0.1.0-rc.1]: https://github.com/patilswapnilv/wp-agent-experience/releases/tag/v0.1.0-rc.1

@@ -197,6 +197,31 @@ function applyBlueprintCustomizations(
   }
 }
 
+function escapeMarkupText(input: string): string {
+  return input
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+/**
+ * Preset WXR content hardcodes the preset's default site name (page copy, headings, channel
+ * title). Escaped for both XML text and CDATA-wrapped HTML; escaping `>` also keeps `]]>` out.
+ */
+function personalizeContentFiles(files: readonly string[], defaultName: string, customName: string): void {
+  if (!defaultName || defaultName === customName) return;
+  const replacement = escapeMarkupText(customName);
+  for (const file of files) {
+    if (path.extname(file).toLowerCase() !== '.wxr') continue;
+    const text = fs.readFileSync(file, 'utf8');
+    if (text.includes(defaultName)) {
+      fs.writeFileSync(file, text.replaceAll(defaultName, replacement), 'utf8');
+    }
+  }
+}
+
 function slugifyPackageName(input: string): string {
   const slug = input
     .toLowerCase()
@@ -257,6 +282,19 @@ export function initProject(options: InitOptions): InitResult {
     php: options.php,
   });
   fs.writeFileSync(bpPath, `${JSON.stringify(blueprint, null, 2)}\n`, 'utf8');
+
+  const hasCustomizations = Boolean(options.name || options.wp || options.php);
+  for (const file of hasCustomizations ? written : []) {
+    const base = path.basename(file);
+    if (path.dirname(file) !== targetDir || !/^blueprint\..+\.json$/.test(base)) continue;
+    const variant = readJson<Blueprint>(file);
+    applyBlueprintCustomizations(variant, { name: options.name, wp: options.wp, php: options.php });
+    fs.writeFileSync(file, `${JSON.stringify(variant, null, 2)}\n`, 'utf8');
+  }
+
+  if (options.name) {
+    personalizeContentFiles(written, template.defaultName, options.name);
+  }
 
   const verifyPath = path.join(targetDir, 'verify.json');
   const verifySpec: VerifySpec = {

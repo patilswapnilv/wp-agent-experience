@@ -51,4 +51,4 @@ Early mission work ran on a Google-managed Linux devbox with **Node `v22.23.5`**
 
 ## 6. Continuation
 
-Follow [`AGENTS.md`](./AGENTS.md) resume protocol: read `STATUS.md` / `TASKS.md` / `BLOCKERS.md`, branch from `develop`, open PRs targeting `develop`.
+Follow [`AGENTS.md`](../../AGENTS.md) resume protocol: read `STATUS.md` / `TASKS.md` / `BLOCKERS.md`, branch from `develop`, open PRs targeting `develop`.
