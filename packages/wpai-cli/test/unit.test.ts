@@ -341,6 +341,19 @@ describe('wpai init (all 6 presets)', () => {
     }
   });
 
+  it('writes --name literally into WXR even when it contains $ replacement patterns', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-dollar-'));
+    try {
+      const name = "Dollar $$ Shop $& $` $'";
+      initProject({ preset: 'small-business', dir: tmpDir, name });
+      const wxr = fs.readFileSync(path.join(tmpDir, 'content.wxr'), 'utf8');
+      assert.ok(wxr.includes(`<title>Dollar $$ Shop $&amp; $\` $&#039;</title>`), 'name must be inserted verbatim (escaped only)');
+      assert.ok(wxr.trimEnd().endsWith('</rss>'));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it('applies --name to alternate commerce blueprint.woocommerce.json', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-woo-'));
     try {
