@@ -20,7 +20,7 @@ Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag rema
 
 - [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) — **OPEN**
 - [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) — **OPEN**
-- Make / `llms.txt` / publication drafts — still staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval
+- Make / `llms.txt` / publication drafts — still staged under [`upstream-drafts/`](../../upstream-drafts/) until sponsor approval
 
 ## `0.2.2` Checkpoint Checklist (In-repo, not yet on npm)
 
@@ -31,14 +31,14 @@ Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag rema
 - [x] Empirical evidence: 36 main + 27 held-out runs on disk (no Harbor multi-vendor numbers yet)
 - [x] Core Adoption Roadmap P0→P2.4 shipped to `main` (PR #23, merge `12d1ff2`); package version unchanged at `0.2.2`
 - [ ] P2.5 adoption checklist (per-action sponsor approval; see [`TASKS.md`](./TASKS.md))
-- [ ] Harbor multi-vendor runs (blocked on keys; runbook ready in [`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/))
+- [ ] Harbor multi-vendor runs (blocked on keys; runbook ready in [`benchmarks/wpab-integration/`](../../benchmarks/wpab-integration/))
 
 ## Historical `v0.1.0-rc.1` Deliverables (Retained)
 
-- [x] **Deliverable 1:** [`docs/upstream-gap-analysis.md`](./docs/upstream-gap-analysis.md)
-- [x] **Deliverable 2:** [`skills/wp-platform-selection/`](./skills/wp-platform-selection/)
-- [x] **Deliverable 3:** [`registry/wp-capabilities.json`](./registry/wp-capabilities.json) + schema
-- [x] **Deliverable 4:** [`packages/wpai-cli/`](./packages/wpai-cli/) wrapping `@wp-playground/cli@3.1.66`
+- [x] **Deliverable 1:** [`docs/upstream-gap-analysis.md`](../upstream-gap-analysis.md)
+- [x] **Deliverable 2:** [`skills/wp-platform-selection/`](../../skills/wp-platform-selection/)
+- [x] **Deliverable 3:** [`registry/wp-capabilities.json`](../../registry/wp-capabilities.json) + schema
+- [x] **Deliverable 4:** [`packages/wpai-cli/`](../../packages/wpai-cli/) wrapping `@wp-playground/cli@3.1.66`
 - [x] **Deliverable 5:** Initial blueprints (`small-business`, `commerce`, `publishing`) — later expanded to 6 presets
 - [x] **Deliverable 6–10:** Tests, benchmarks, docs/CI, research report
 - [x] **Deliverable 11:** Annotated RC tag `v0.1.0-rc.1`
