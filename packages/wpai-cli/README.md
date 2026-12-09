@@ -3,6 +3,8 @@
 [![npm version](https://img.shields.io/npm/v/wpai-cli.svg)](https://www.npmjs.com/package/wpai-cli)
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-blue.svg)](https://github.com/patilswapnilv/wp-agent-experience/blob/main/LICENSE)
 
+Helps AI coding agents decide when WordPress fits a website request, scaffold a ready-made site, and verify it works in WordPress Playground, with no Docker or MySQL.
+
 Minimal TypeScript CLI and stdio **MCP server** wrapping official [`@wp-playground/cli`](https://www.npmjs.com/package/@wp-playground/cli) (`3.1.68`). Part of [WordPress Agent Experience](https://github.com/patilswapnilv/wp-agent-experience).
 
 **Positioning:** research harness + reference implementation for Playground **verify** / **materialize** contracts — not a second official WordPress CLI. Prefer upstream skills (`blueprint`, `wp-playground`, `wp-block-themes`, `wp-env`) and, on live sites, [`mcp-adapter`](https://github.com/WordPress/mcp-adapter) for Abilities→MCP.
