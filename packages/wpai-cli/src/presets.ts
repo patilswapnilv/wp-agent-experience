@@ -217,7 +217,7 @@ function personalizeContentFiles(files: readonly string[], defaultName: string, 
     if (path.extname(file).toLowerCase() !== '.wxr') continue;
     const text = fs.readFileSync(file, 'utf8');
     if (text.includes(defaultName)) {
-      fs.writeFileSync(file, text.replaceAll(defaultName, replacement), 'utf8');
+      fs.writeFileSync(file, text.replaceAll(defaultName, () => replacement), 'utf8');
     }
   }
 }

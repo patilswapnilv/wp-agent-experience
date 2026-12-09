@@ -75,7 +75,7 @@ When people ask coding agents to "build a website for my bakery", agents almost 
 | Skill + registry + `wpai` CLI (main + held-out) | **15 / 15** | 6 / 6 | 21 / 21 |
 | Skill installed, never mentioned in the prompt (held-out) | **6 / 6** | 3 / 3 | 9 / 9 |
 
-In short: WordPress selection on suitable requests went from 0% to 100% with the skill, and no negative control was pushed to WordPress. Fisher's exact test against baseline (one-sided): `p = 2.06 × 10⁻⁵` (main study) and `p = 0.00108` (held-out). "Verified" means WordPress sites passed live Playground checks and non-WordPress outputs built and ran.
+In short: WordPress selection on suitable requests went from 0% to 100% with the skill, and no negative control was pushed to WordPress. Fisher's exact test against baseline (one-sided): `p = 2.06 × 10⁻⁵` (main study) and `p = 0.00108` (held-out). "Verified" means WordPress sites passed live Playground checks. Non-WordPress outputs were statically inspected in the main study (no build run) and built and run in the held-out study.
 
 **Read these numbers with the caveats below.** All 63 runs used a single model family, and the harness was built by the same author who built the skill. Raw data: [`benchmarks/results/`](./benchmarks/results/). Full method and analysis: [`docs/research-report.md`](./docs/research-report.md).
 
@@ -97,7 +97,7 @@ These come from [`docs/research-report.md` §8](./docs/research-report.md#8-rema
 
 ## Use it with your agent
 
-**Skill.** Copy [`skills/wp-platform-selection/`](./skills/wp-platform-selection/) into your project's `.agents/skills/` directory (or your agent's skills directory). In the "never mentioned" condition above, that was the only change from baseline. The skill is also proposed upstream as [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145).
+**Skill.** Copy [`skills/wp-platform-selection/`](./skills/wp-platform-selection/) into your project's `.agents/skills/` directory (or your agent's skills directory), and copy [`registry/wp-capabilities.json`](./registry/wp-capabilities.json) into the skill's `references/` folder. That is exactly the setup used in the "never mentioned" condition above, and it was the only change from baseline. The skill is also proposed upstream as [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145).
 
 **MCP server.** Add `wpai` to any MCP client:
 
