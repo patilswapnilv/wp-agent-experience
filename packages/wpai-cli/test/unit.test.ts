@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,6 +11,7 @@ import {
   deriveFallbackVerifySpec,
   evaluateFit,
   exportForProduction,
+  exportProjectForProduction,
   findVerifyProbePhpPath,
   handleMcpRequest,
   initProject,
@@ -192,6 +195,102 @@ describe('wpai validate (Blueprint v1 validator)', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('reports validation errors against the resolved blueprint inside a directory', (t) => {
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-val-dir-errors-'));
+    t.after(() => fs.rmSync(project, { recursive: true, force: true }));
+    const blueprint = path.join(project, 'blueprint.json');
+
+    fs.mkdirSync(blueprint);
+    const unreadable = validateBlueprintFile(project);
+    assert.equal(unreadable.valid, false);
+    assert.equal(unreadable.file, blueprint);
+    assert.equal(unreadable.errors[0]?.code, 'FILE_READ_ERROR');
+    fs.rmdirSync(blueprint);
+
+    fs.writeFileSync(blueprint, '{');
+    const malformed = validateBlueprintFile(project);
+    assert.equal(malformed.valid, false);
+    assert.equal(malformed.file, blueprint);
+    assert.equal(malformed.errors[0]?.code, 'INVALID_JSON');
+
+    fs.writeFileSync(blueprint, JSON.stringify({ unexpected: true }));
+    const invalid = validateBlueprintFile(project);
+    assert.equal(invalid.valid, false);
+    assert.equal(invalid.file, blueprint);
+    assert.deepEqual(invalid, validateBlueprintFile(blueprint));
+  });
+
+  it('resolves <dir>/blueprint.json when given a directory target and returns FILE_READ_ERROR when <dir>/blueprint.json is missing', async () => {
+    const siteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-val-dir-ok-'));
+    const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-val-dir-empty-'));
+    try {
+      initProject({ preset: 'small-business', dir: siteDir, name: 'Directory Validate Bakery' });
+      const expectedBp = path.join(siteDir, 'blueprint.json');
+
+      // 1. Programmatic validateBlueprintFile(<dir>)
+      const directOk = validateBlueprintFile(siteDir);
+      assert.equal(directOk.valid, true, JSON.stringify(directOk.errors));
+      assert.equal(directOk.file, expectedBp);
+      assert.equal(directOk.errors.length, 0);
+
+      // 2. CLI wpai validate <dir> (both --json and human output)
+      const cliJsonOk = runCli(['validate', siteDir, '--json']);
+      assert.equal(cliJsonOk.code, 0, cliJsonOk.stderr);
+      const parsedOk = JSON.parse(cliJsonOk.stdout) as { valid: boolean; file: string; errors: unknown[] };
+      assert.equal(parsedOk.valid, true);
+      assert.equal(parsedOk.file, expectedBp);
+
+      const cliHumanOk = runCli(['validate', siteDir]);
+      assert.equal(cliHumanOk.code, 0, cliHumanOk.stderr);
+      assert.match(cliHumanOk.stdout, /VALID:/);
+      assert.ok(cliHumanOk.stdout.includes(expectedBp));
+
+      // 3. MCP wpai_validate with directory path
+      const mcpOk = (await handleMcpRequest({
+        jsonrpc: '2.0',
+        id: 101,
+        method: 'tools/call',
+        params: { name: 'wpai_validate', arguments: { blueprint_path: siteDir } },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      assert.equal(mcpOk.result.isError, false);
+      const mcpOkJson = JSON.parse(mcpOk.result.content[0]!.text) as { valid: boolean; file: string };
+      assert.equal(mcpOkJson.valid, true);
+      assert.equal(mcpOkJson.file, expectedBp);
+
+      // 4. Directory WITHOUT blueprint.json -> clean FILE_READ_ERROR (not uncaught EISDIR)
+      const expectedMissingBp = path.join(emptyDir, 'blueprint.json');
+      const directMissing = validateBlueprintFile(emptyDir);
+      assert.equal(directMissing.valid, false);
+      assert.equal(directMissing.file, expectedMissingBp);
+      assert.equal(directMissing.errors[0]?.code, 'FILE_READ_ERROR');
+      assert.match(directMissing.errors[0]?.message ?? '', /No blueprint\.json found in directory/);
+
+      const cliJsonMissing = runCli(['validate', emptyDir, '--json']);
+      assert.equal(cliJsonMissing.code, 1);
+      const parsedMissing = JSON.parse(cliJsonMissing.stdout) as {
+        valid: boolean;
+        file: string;
+        errors: Array<{ code: string; message: string }>;
+      };
+      assert.equal(parsedMissing.valid, false);
+      assert.equal(parsedMissing.file, expectedMissingBp);
+      assert.equal(parsedMissing.errors[0]?.code, 'FILE_READ_ERROR');
+
+      const cliHumanMissing = runCli(['validate', emptyDir]);
+      assert.equal(cliHumanMissing.code, 1);
+      assert.match(cliHumanMissing.stderr, /INVALID:/);
+      assert.match(cliHumanMissing.stderr, /\(FILE_READ_ERROR\)/);
+
+      // 5. Completely non-existent path still returns FILE_NOT_FOUND
+      const notFound = validateBlueprintFile(path.join(emptyDir, 'does-not-exist'));
+      assert.equal(notFound.valid, false);
+      assert.equal(notFound.errors[0]?.code, 'FILE_NOT_FOUND');
+    } finally {
+      fs.rmSync(siteDir, { recursive: true, force: true });
+      fs.rmSync(emptyDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('wpai init (all 6 presets)', () => {
@@ -261,6 +360,14 @@ describe('wpai init (all 6 presets)', () => {
         ) as { expected_blogname?: string };
         assert.equal(verifyJson.expected_blogname, customName);
 
+        const defaultName = loadPreset(preset).defaultName;
+        const wxr = fs.readFileSync(path.join(tmpDir, 'content.wxr'), 'utf8');
+        assert.ok(
+          !wxr.includes(defaultName),
+          `${preset} content.wxr must not keep the default site name "${defaultName}" when --name is given`
+        );
+        assert.ok(wxr.includes(`<title>${customName}</title>`), `${preset} content.wxr channel title must use --name`);
+
         const pkgJson = JSON.parse(
           fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8')
         ) as { scripts: Record<string, string> };
@@ -306,6 +413,144 @@ describe('wpai init (all 6 presets)', () => {
       assert.ok(!res.files_written.includes('README.md'));
       assert.equal(res.source, 'built-in');
       assert.equal(res.asset_source, 'bundled-assets');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('puts --name into small-business page copy (markup-escaped) and leaves content untouched without --name', () => {
+    const named = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-content-'));
+    const unnamed = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-default-'));
+    try {
+      initProject({ preset: 'small-business', dir: named, name: `Ben & Jerry's <Bakery>` });
+      const wxr = fs.readFileSync(path.join(named, 'content.wxr'), 'utf8');
+      assert.ok(wxr.includes('<p>Welcome to Ben &amp; Jerry&#039;s &lt;Bakery&gt;. Everything on our counter'));
+      assert.ok(wxr.includes('About Ben &amp; Jerry&#039;s &lt;Bakery&gt;</h1>'));
+      assert.ok(!wxr.includes('Hearthstone Bakery'));
+      assert.ok(!wxr.includes(`Ben & Jerry's`), 'raw markup characters must not be written into WXR');
+
+      initProject({ preset: 'small-business', dir: unnamed });
+      assert.equal(
+        fs.readFileSync(path.join(unnamed, 'content.wxr'), 'utf8'),
+        fs.readFileSync(path.join(loadPreset('small-business').dir, 'content.wxr'), 'utf8')
+      );
+    } finally {
+      fs.rmSync(named, { recursive: true, force: true });
+      fs.rmSync(unnamed, { recursive: true, force: true });
+    }
+  });
+
+  it('preserves supplementary Unicode and escapes the WXR CDATA terminator in preset names', (t) => {
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-unicode-'));
+    t.after(() => fs.rmSync(project, { recursive: true, force: true }));
+    const name = '🥐 Bakery ]]>';
+
+    initProject({ preset: 'small-business', dir: project, name });
+    const wxr = fs.readFileSync(path.join(project, 'content.wxr'), 'utf8');
+    assert.ok(wxr.includes('<title>🥐 Bakery ]]&gt;</title>'));
+    assert.ok(wxr.includes('<p>Welcome to 🥐 Bakery ]]&gt;.'));
+    assert.ok(!wxr.includes(name));
+
+    const blueprint = JSON.parse(fs.readFileSync(path.join(project, 'blueprint.json'), 'utf8'));
+    assert.equal(blueprint.steps.find((step: { step: string }) => step.step === 'setSiteOptions').options.blogname, name);
+  });
+
+  it('rejects lone surrogates and XML noncharacters before creating a project', (t) => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-invalid-unicode-'));
+    t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+    const project = path.join(parent, 'site');
+
+    for (const [char, code] of [['\uD800', 'D800'], ['\uDFFF', 'DFFF'], ['\uFFFE', 'FFFE'], ['\uFFFF', 'FFFF']]) {
+      assert.throws(
+        () => initProject({ preset: 'small-business', dir: project, name: 'Bakery ' + char }),
+        { message: 'Invalid --name: contains XML-incompatible character U+' + code + '.' }
+      );
+      assert.equal(fs.existsSync(project), false);
+    }
+  });
+
+  it('rejects --name containing XML-invalid control characters before writing files', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-xml-invalid-'));
+    try {
+      assert.throws(
+        () => initProject({ preset: 'small-business', dir: tmpDir, name: 'Shop\u0001Bad' }),
+        /XML-incompatible character U\+0001/
+      );
+      assert.equal(fs.existsSync(path.join(tmpDir, 'blueprint.json')), false);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('resolves references/wp-capabilities.json automatically from an installed evaluate-fit.mjs copy', () => {
+    const tmpWorkspace = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-ref-'));
+    try {
+      const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');
+      const skillDest = path.join(tmpWorkspace, '.agents', 'skills', 'wp-platform-selection');
+      fs.mkdirSync(skillDest, { recursive: true });
+      fs.cpSync(path.join(repoRoot, 'skills', 'wp-platform-selection'), skillDest, { recursive: true });
+      fs.cpSync(
+        path.join(repoRoot, 'registry', 'wp-capabilities.json'),
+        path.join(skillDest, 'references', 'wp-capabilities.json')
+      );
+      const out = execFileSync(
+        process.execPath,
+        [path.join(skillDest, 'scripts', 'evaluate-fit.mjs'), 'website for my bakery'],
+        { cwd: tmpWorkspace, encoding: 'utf8' }
+      );
+      const parsed = JSON.parse(out);
+      assert.equal(parsed.decision, 'recommended');
+      assert.equal(parsed.blueprint_preset, 'small-business');
+    } finally {
+      fs.rmSync(tmpWorkspace, { recursive: true, force: true });
+    }
+  });
+
+  it('runs the skill evaluator through a symlink and finds the workspace agent registry', (t) => {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-agent-registry-'));
+    t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
+    const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');
+    const script = path.join(workspace, 'evaluate-fit.mjs');
+    fs.copyFileSync(path.join(repoRoot, 'skills/wp-platform-selection/scripts/evaluate-fit.mjs'), script);
+    const link = path.join(workspace, 'fit.mjs');
+    fs.symlinkSync(script, link);
+
+    const registry = path.join(workspace, '.agents/registry');
+    fs.mkdirSync(registry, { recursive: true });
+    fs.copyFileSync(path.join(repoRoot, 'registry/wp-capabilities.json'), path.join(registry, 'wp-capabilities.json'));
+
+    const stdout = execFileSync(process.execPath, [link, 'website for my bakery'], {
+      cwd: workspace,
+      encoding: 'utf8',
+    });
+    const result = JSON.parse(stdout);
+    assert.equal(result.decision, 'recommended');
+    assert.equal(result.blueprint_preset, 'small-business');
+  });
+
+  it('writes --name literally into WXR even when it contains $ replacement patterns', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-dollar-'));
+    try {
+      const name = "Dollar $$ Shop $& $` $'";
+      initProject({ preset: 'small-business', dir: tmpDir, name });
+      const wxr = fs.readFileSync(path.join(tmpDir, 'content.wxr'), 'utf8');
+      assert.ok(wxr.includes(`<title>Dollar $$ Shop $&amp; $\` $&#039;</title>`), 'name must be inserted verbatim (escaped only)');
+      assert.ok(wxr.trimEnd().endsWith('</rss>'));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('applies --name to alternate commerce blueprint.woocommerce.json', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-name-woo-'));
+    try {
+      initProject({ preset: 'commerce', dir: tmpDir, name: 'Lakeside Cycles', php: '8.3' });
+      const woo = JSON.parse(fs.readFileSync(path.join(tmpDir, 'blueprint.woocommerce.json'), 'utf8')) as {
+        preferredVersions?: { php?: string };
+        steps: Array<{ step: string; options?: Record<string, unknown> }>;
+      };
+      assert.equal(woo.steps.find((s) => s.step === 'setSiteOptions')?.options?.blogname, 'Lakeside Cycles');
+      assert.equal(woo.preferredVersions?.php, '8.3');
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -1059,6 +1304,7 @@ describe('wpai export (production handoff bridge)', () => {
       for (const badArgs of [
         ['export', srcDir, '--out', outDir, '--mode', '--json'],
         ['export', srcDir, '--out', outDir, '--mode=', '--json'],
+        ['export', srcDir, '--out', outDir, '--dry-run=invalid', '--json'],
         ['export', srcDir, '--out', outDir, '--timeout', '--json'],
         ['export', srcDir, '--out', outDir, '--timeout=', '--json'],
         ['export', srcDir, '--out', outDir, '--timeout', '5s', '--json'],
@@ -1073,6 +1319,7 @@ describe('wpai export (production handoff bridge)', () => {
 
       for (const badMcpArgs of [
         { target: srcDir, out_dir: outDir, mode: false },
+        { target: srcDir, out_dir: outDir, dry_run: 'yes' },
         { target: srcDir, out_dir: outDir, timeout_ms: 0 },
         { target: srcDir, out_dir: outDir, timeout_ms: -10 },
         { target: srcDir, out_dir: outDir, timeout_ms: 1.5 },
@@ -1090,6 +1337,240 @@ describe('wpai export (production handoff bridge)', () => {
       fs.rmSync(srcDir, { recursive: true, force: true });
       fs.rmSync(outDir, { recursive: true, force: true });
     }
+  });
+
+  it('T7: wpai export --dry-run previews planned files, PHP SHA-256 inventory, and secret_warnings with zero writes to non-existent or existing non-empty --out', async () => {
+    const srcDir = tmp('wpai-exp-dry-src-');
+    const outRoot = tmp('wpai-exp-dry-out-');
+    // Synthetic test-only prefix matching secret scanner pattern (never a real credential)
+    const fakeSk = `sk-proj-${'D1r2Y3r4U5n6'.repeat(2)}`;
+    const listDryRunStages = () =>
+      fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith('wpai-export-dry-run-'));
+    const stagesBefore = new Set(listDryRunStages());
+
+    try {
+      writeBlueprint(srcDir, {
+        steps: [
+          { step: 'setSiteOptions', options: { blogname: 'Dry Run Preview Site' } },
+          {
+            step: 'writeFile',
+            path: '/wordpress/wp-content/mu-plugins/preview-helper.php',
+            data: `<?php\n// synthetic token check\n$token = '${fakeSk}';\n`,
+          },
+        ],
+      });
+      const themeDir = path.join(srcDir, 'wp-content', 'themes', 'preview-theme');
+      fs.mkdirSync(themeDir, { recursive: true });
+      fs.writeFileSync(path.join(themeDir, 'style.css'), '/* Theme Name: Preview Theme */\n', 'utf8');
+
+      // 1. Non-existent --out inside a non-existent parent directory: ZERO directories or files created
+      const missingParent = path.join(outRoot, 'nonexistent-parent');
+      const missingOut = path.join(missingParent, 'bundle');
+
+      const directDry = exportForProduction({ target: srcDir, outDir: missingOut, dryRun: true });
+      assert.equal(directDry.ok, true);
+      assert.equal(directDry.complete, true);
+      assert.equal(directDry.dry_run, true);
+      assert.equal(directDry.mode, 'static');
+      assert.deepEqual(directDry.files_written, [], '--dry-run must report zero files_written');
+      assert.deepEqual(
+        directDry.planned_files,
+        [
+          'DEPLOY.md',
+          'MANIFEST.sha256',
+          'blueprint.json',
+          'setup.sh',
+          path.join('wp-content', 'mu-plugins', 'preview-helper.php'),
+          path.join('wp-content', 'themes', 'preview-theme', 'style.css'),
+        ].sort()
+      );
+      assert.equal(directDry.php_inventory.length, 1);
+      assert.equal(directDry.php_inventory[0]?.file, 'wp-content/mu-plugins/preview-helper.php');
+      assert.match(directDry.php_inventory[0]?.sha256 ?? '', /^[0-9a-f]{64}$/);
+      assert.deepEqual(
+        directDry.secret_warnings.map((w) => `${w.file}:${w.pattern}`).sort(),
+        [
+          'blueprint.json:openai-or-anthropic-secret-key',
+          'wp-content/mu-plugins/preview-helper.php:openai-or-anthropic-secret-key',
+        ]
+      );
+      assert.doesNotMatch(JSON.stringify(directDry), new RegExp(fakeSk));
+      assert.equal(fs.existsSync(missingOut), false, 'non-existent --out must remain non-existent');
+      assert.equal(fs.existsSync(missingParent), false, 'non-existent parent of --out must remain non-existent');
+
+      // CLI --dry-run before positional + --json
+      const cliDryJson = runCli(['export', '--dry-run', srcDir, '--out', missingOut, '--json']);
+      assert.equal(cliDryJson.code, 0, cliDryJson.stderr);
+      const parsedDry = JSON.parse(cliDryJson.stdout) as {
+        ok: boolean;
+        dry_run: boolean;
+        files_written: string[];
+        planned_files: string[];
+        php_inventory: Array<{ file: string; sha256: string }>;
+        secret_warnings: Array<{ pattern: string }>;
+      };
+      assert.equal(parsedDry.ok, true);
+      assert.equal(parsedDry.dry_run, true);
+      assert.deepEqual(parsedDry.files_written, []);
+      assert.equal(parsedDry.planned_files.length, 6);
+      assert.equal(parsedDry.php_inventory.length, 1);
+      assert.equal(parsedDry.secret_warnings.length, 2);
+      assert.equal(fs.existsSync(missingOut), false);
+      assert.equal(fs.existsSync(missingParent), false);
+
+      // CLI human output clearly indicates dry_run=true, lists files/PHP SHA-256/warnings, and leaves --out untouched
+      const cliDryHuman = runCli(['export', srcDir, '--out', missingOut, '--dry-run']);
+      assert.equal(cliDryHuman.code, 0, cliDryHuman.stderr);
+      assert.match(cliDryHuman.stdout, /\[DRY RUN\].*dry_run=true/);
+      assert.match(cliDryHuman.stdout, /MANIFEST\.sha256/);
+      assert.match(cliDryHuman.stdout, /preview-helper\.php/);
+      assert.match(cliDryHuman.stdout, /PHP SHA-256 inventory \(1\)/);
+      assert.match(cliDryHuman.stdout, /left untouched/);
+      assert.match(cliDryHuman.stderr, /\[WARN\] Potential secret pattern \(openai-or-anthropic-secret-key\)/);
+      assert.doesNotMatch(cliDryHuman.stdout + cliDryHuman.stderr, new RegExp(fakeSk));
+      assert.equal(fs.existsSync(missingOut), false);
+      assert.equal(fs.existsSync(missingParent), false);
+
+      // 2. Existing non-empty --out directory (without --force): left 100% unmodified
+      const existingOut = path.join(outRoot, 'existing-bundle');
+      fs.mkdirSync(path.join(existingOut, 'custom-sub'), { recursive: true });
+      fs.writeFileSync(path.join(existingOut, 'sentinel.txt'), 'ORIGINAL_SENTINEL_CONTENT', 'utf8');
+      fs.writeFileSync(path.join(existingOut, 'custom-sub', 'keep.json'), '{"untouched":true}\n', 'utf8');
+      const snapshotTree = (dir: string) =>
+        fs
+          .readdirSync(dir, { recursive: true })
+          .map(String)
+          .sort()
+          .map((rel) => {
+            const full = path.join(dir, rel);
+            const st = fs.lstatSync(full);
+            return st.isDirectory() ? `dir:${rel}` : `file:${rel}:${fs.readFileSync(full, 'utf8')}`;
+          });
+      const beforeSnapshot = snapshotTree(existingOut);
+
+      const cliExistingDry = runCli(['export', srcDir, '--out', existingOut, '--dry-run', '--json']);
+      assert.equal(cliExistingDry.code, 0, cliExistingDry.stderr);
+      assert.equal((JSON.parse(cliExistingDry.stdout) as { dry_run: boolean }).dry_run, true);
+      assert.deepEqual(snapshotTree(existingOut), beforeSnapshot, 'existing non-empty --out must be completely untouched');
+
+      const mcpExistingDry = (await handleMcpRequest({
+        jsonrpc: '2.0',
+        id: 102,
+        method: 'tools/call',
+        params: {
+          name: 'wpai_export',
+          arguments: { target: srcDir, out_dir: existingOut, dry_run: true },
+        },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      assert.equal(mcpExistingDry.result.isError, false);
+      const mcpDryJson = JSON.parse(mcpExistingDry.result.content[0]!.text) as {
+        dry_run: boolean;
+        files_written: string[];
+        planned_files: string[];
+      };
+      assert.equal(mcpDryJson.dry_run, true);
+      assert.deepEqual(mcpDryJson.files_written, []);
+      assert.equal(mcpDryJson.planned_files.length, 6);
+      assert.deepEqual(snapshotTree(existingOut), beforeSnapshot, 'MCP dry_run must leave existing non-empty --out untouched');
+
+      // 3. Failing --dry-run (untranslatable step without --allow-partial) also sets dry_run: true and cleans up
+      const untranslatableDir = path.join(outRoot, 'untranslatable-src');
+      fs.mkdirSync(untranslatableDir, { recursive: true });
+      writeBlueprint(untranslatableDir, {
+        constants: { WP_DEBUG: true },
+        steps: [{ step: 'setSiteOptions', options: { blogname: 'Blocked Dry Run' } }],
+      });
+      const failedDry = runCli(['export', untranslatableDir, '--out', existingOut, '--dry-run', '--json']);
+      assert.equal(failedDry.code, 1);
+      const failedDryJson = JSON.parse(failedDry.stdout) as { ok: boolean; dry_run: boolean; files_written: string[] };
+      assert.equal(failedDryJson.ok, false);
+      assert.equal(failedDryJson.dry_run, true);
+      assert.deepEqual(failedDryJson.files_written, []);
+      assert.deepEqual(snapshotTree(existingOut), beforeSnapshot);
+
+      // 4. Ephemeral dry-run staging directories in os.tmpdir() are always cleaned up
+      const leakedStages = listDryRunStages().filter((name) => !stagesBefore.has(name));
+      assert.deepEqual(leakedStages, [], 'no temporary wpai-export-dry-run-* staging directories may leak');
+    } finally {
+      fs.rmSync(srcDir, { recursive: true, force: true });
+      fs.rmSync(outRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('plans the same partial bundle it publishes when dry-run is explicitly false', (t) => {
+    const root = tmp('wpai-exp-preview-parity-');
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const target = path.join(root, 'site');
+    const outDir = path.join(root, 'bundle');
+    fs.mkdirSync(target);
+    const php = '<?php /* preview parity fixture */';
+    writeBlueprint(target, {
+      constants: { WP_DEBUG: true },
+      steps: [{ step: 'writeFile', path: '/wordpress/wp-content/mu-plugins/parity.PHP', data: php }],
+    });
+
+    const args = ['export', target, '--out', outDir, '--mode=static', '--allow-partial', '--json'];
+    const preview = runCli([...args, '--dry-run=true']);
+    assert.equal(preview.code, 0, preview.stderr);
+    const planned = JSON.parse(preview.stdout);
+    assert.equal(planned.dry_run, true);
+    assert.equal(planned.complete, false);
+    assert.deepEqual(planned.files_written, []);
+    assert.ok(planned.skipped_steps.some((step: { step: string }) => step.step === 'constants'));
+    assert.equal(fs.existsSync(outDir), false);
+
+    const publish = runCli([...args, '--dry-run=false']);
+    assert.equal(publish.code, 0, publish.stderr);
+    const written = JSON.parse(publish.stdout);
+    assert.equal(written.dry_run, false);
+    assert.equal(written.complete, false);
+    assert.deepEqual(written.files_written, planned.planned_files);
+    assert.deepEqual(written.planned_files, planned.planned_files);
+    const file = 'wp-content/mu-plugins/parity.PHP';
+    assert.equal(fs.readFileSync(path.join(outDir, file), 'utf8'), php);
+    assert.deepEqual(planned.php_inventory, [{ file, sha256: createHash('sha256').update(php).digest('hex') }]);
+    assert.deepEqual(written.php_inventory, planned.php_inventory);
+  });
+
+  it('rejects file and symlink output paths during static and materialized previews', async (t) => {
+    const root = tmp('wpai-exp-invalid-preview-');
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const target = path.join(root, 'site');
+    fs.mkdirSync(target);
+    writeBlueprint(target, { steps: [] });
+    const existingFile = path.join(root, 'existing.txt');
+    fs.writeFileSync(existingFile, 'keep');
+    const existingDir = path.join(root, 'existing-dir');
+    fs.mkdirSync(existingDir);
+    const link = path.join(root, 'link');
+    fs.symlinkSync(existingDir, link, 'dir');
+
+    for (const outDir of [existingFile, link]) {
+      const options = { target, outDir, dryRun: true };
+      assert.throws(() => exportForProduction(options), /not a regular directory/);
+      await assert.rejects(exportProjectForProduction({ ...options, mode: 'materialized' }), /not a regular directory/);
+    }
+    assert.equal(fs.readFileSync(existingFile, 'utf8'), 'keep');
+    assert.equal(fs.readlinkSync(link), existingDir);
+    assert.deepEqual(fs.readdirSync(existingDir), []);
+  });
+
+  it('reports blocked materialized dry runs with no planned or written files', async (t) => {
+    const target = tmp('wpai-exp-blocked-preview-');
+    t.after(() => fs.rmSync(target, { recursive: true, force: true }));
+    const outDir = path.join(target, 'missing-parent', 'bundle');
+    writeBlueprint(target, { constants: { WP_DEBUG: true }, steps: [] });
+
+    const result = await exportProjectForProduction({ target, outDir, mode: 'materialized', dryRun: true });
+    assert.equal(result.ok, false);
+    assert.equal(result.complete, false);
+    assert.equal(result.mode, 'materialized');
+    assert.equal(result.dry_run, true);
+    assert.ok(result.skipped_steps.some((step) => step.blocking && step.step === 'constants'));
+    assert.deepEqual(result.planned_files, []);
+    assert.deepEqual(result.files_written, []);
+    assert.deepEqual(result.php_inventory, []);
+    assert.equal(fs.existsSync(path.dirname(outDir)), false);
   });
 
   it('publishStagedBundle updates existing outDir in place and preserves previous bundle on failure', () => {

@@ -1,7 +1,7 @@
 {
   "name": "wpai-cli",
-  "version": "0.2.2",
-  "description": "Minimal TypeScript CLI & MCP server wrapping @wp-playground/cli for WordPress project scaffolding, Blueprint validation, verification, production export, and capability discovery.",
+  "version": "0.3.0",
+  "description": "CLI and MCP server that helps AI coding agents decide when WordPress fits, scaffold a site, and verify it live in WordPress Playground (no Docker or MySQL).",
   "keywords": [
     "wordpress",
     "wordpress-playground",
@@ -50,7 +50,7 @@
     "test:integration": "npm run build && npm run build:test && node --test dist-test/test/integration.test.js"
   },
   "dependencies": {
-    "@wp-playground/cli": "3.1.66",
+    "@wp-playground/cli": "3.1.68",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1"
   },

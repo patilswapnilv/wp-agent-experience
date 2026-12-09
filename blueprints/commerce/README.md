@@ -29,11 +29,18 @@ Reproducible online store starter (**Northline Bike Parts**) packaged in two var
 ## Usage
 
 ```bash
-# Fast deterministic starter
-npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/commerce/blueprint.json
+# Automated functional verification with wpai (stages granular wp-content mounts + runs verify.json)
+wpai verify blueprints/commerce
 
-# Full WooCommerce + Weight Based Shipping variant (requires wordpress.org network access)
-npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/commerce/blueprint.woocommerce.json
+# Fast deterministic starter directly with @wp-playground/cli (mount theme & mu-plugins individually)
+npx -y @wp-playground/cli@3.1.68 run-blueprint \
+  --blueprint-may-read-adjacent-files \
+  --blueprint=blueprints/commerce/blueprint.json \
+  --mount=blueprints/commerce/wp-content/themes/northline:/wordpress/wp-content/themes/northline \
+  --mount=blueprints/commerce/wp-content/mu-plugins:/wordpress/wp-content/mu-plugins
+
+# Full WooCommerce + Weight Based Shipping variant (self-contained; requires wordpress.org network access)
+npx -y @wp-playground/cli@3.1.68 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/commerce/blueprint.woocommerce.json
 ```
 
 ## Verification Spec

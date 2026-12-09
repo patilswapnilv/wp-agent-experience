@@ -2,7 +2,7 @@
 
 # WPAI — WordPress Agent Experience
 
-**Thin upstream wedges so AI coding agents discover, evaluate, and verify WordPress — when it fits — without a competing product surface.**
+**Does your AI coding agent pick the right platform when someone asks for a website? WPAI is a tested agent skill and CLI that helps coding agents decide when WordPress fits, set it up locally in seconds, and prove the result works.**
 
 [![npm version](https://img.shields.io/npm/v/wpai-cli?logo=npm&color=cb3837)](https://www.npmjs.com/package/wpai-cli)
 [![CI](https://github.com/patilswapnilv/wp-agent-experience/actions/workflows/ci.yml/badge.svg)](https://github.com/patilswapnilv/wp-agent-experience/actions/workflows/ci.yml)
@@ -11,92 +11,95 @@
 [![WordPress Playground](https://img.shields.io/badge/WordPress%20Playground-WASM%20PHP%208.3-21759b?logo=wordpress&logoColor=white)](https://developer.wordpress.org/playground/)
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-blue.svg)](./LICENSE)
 
-[Three Wedges](#three-upstream-wedges) ·
-[MCP Matrix](#mcp-matrix-when-to-use-which) ·
-[Quick Start](#60-second-quick-start) ·
-[Research CLI](#research--reference-cli-wpai-cli) ·
-[63-Run Evidence](#empirical-results-n--63-controlled-trials) ·
+[Quickstart](#quickstart) ·
+[Why](#why-this-exists) ·
+[Results](#results) ·
+[Use it with your agent](#use-it-with-your-agent) ·
+[CLI reference](#cli-reference) ·
+[Limitations](#limitations) ·
 [Contributing](./CONTRIBUTING.md)
 
 </div>
 
----
-
-## Why This Repo Exists
-
-In the October 2026 run of [`apeatling/wp-agent-benchmark`](https://github.com/apeatling/wp-agent-benchmark) (`Suite 0.4.0`, 287 runs), agents chose WordPress in **0 of 197 (0.0%)** WordPress-suitable requests. [`docs/upstream-gap-analysis.md`](./docs/upstream-gap-analysis.md) traces that to three structural gaps — not model bias. This project measures fixes and stages **thin Core/Playground contributions**, keeping `wpai-cli` as a research harness rather than a second official CLI.
+<!-- TODO(demo-gif): replace this block with a ~20s terminal recording of the three quickstart commands,
+     e.g. docs/assets/quickstart.gif embedded as a Markdown image with alt text "wpai quickstart demo" -->
+> **Demo GIF — placeholder.** A short recording of the quickstart below (check fit → scaffold → verify) will go here.
 
 ---
 
-## Three Upstream Wedges
+## What you get
 
-Prefer these over growing a parallel product:
+- **A portable agent skill** ([`skills/wp-platform-selection/`](./skills/wp-platform-selection/)) — a `SKILL.md` your coding agent reads to decide, neutrally, whether WordPress fits a request. It says *no* to custom web apps and single static pages, and flags documentation sites as a genuine trade-off.
+- **`wpai-cli`** ([npm](https://www.npmjs.com/package/wpai-cli)) — scaffolds a ready-made WordPress site, boots it in [WordPress Playground](https://developer.wordpress.org/playground/) (WebAssembly PHP + SQLite, so no Docker or MySQL), and runs live checks that return pass/fail JSON. It also runs as an MCP server.
+- **Six verified starter sites** ([`blueprints/`](./blueprints/)) — small business, online store, publishing, nonprofit, online course, and migration, each with a block theme and a `verify.json` contract.
 
-| Wedge | What ships | Upstream home |
-|---|---|---|
-| **1. Discovery skill** | Neutral `wp-platform-selection` (`SKILL.md` + facts + `evaluate-fit`) with honest negative controls and contested docs trade-offs | [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) (**open**) |
-| **2. llms.txt / facts** | Agent-facing “when WordPress fits / when it doesn’t” + Playground one-command truth | Staged: [`upstream-drafts/wordpress-llms-txt-proposal.md`](./upstream-drafts/wordpress-llms-txt-proposal.md) (**ask before Make publish**) |
-| **3. Playground verify / materialize** | Structured verify JSON report + declarative materialize export (WXR + state; zero raw `runPHP` replay) | Staged: [`upstream-drafts/playground-verify-and-materialize-proposal.md`](./upstream-drafts/playground-verify-and-materialize-proposal.md); issue [#4792](https://github.com/WordPress/wordpress-playground/issues/4792) |
+## Quickstart
 
-Supporting evidence & examples: Harbor overlay ([`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26), **open**); gallery-ready blueprints ([`upstream-drafts/playground-blueprint-gallery.md`](./upstream-drafts/playground-blueprint-gallery.md) — **ask before examples PR**).
-
----
-
-## MCP Matrix (When to Use Which)
-
-| Surface | Role | Use when |
-|---|---|---|
-| **Playground MCP** (`@wp-playground` / Playground packages) | Boot, mount, and drive disposable WASM WordPress from an MCP client | You need a **local Playground runtime** (start/server/run-blueprint) inside the agent loop |
-| **`mcp-adapter`** ([`WordPress/mcp-adapter`](https://github.com/WordPress/mcp-adapter)) | Exposes **in-site** Abilities API items as MCP tools/resources/prompts (HTTP + WP-CLI STDIO) | A **live WordPress site** already exists; abilities set `meta.public` / `meta.mcp.public` |
-| **`wpai mcp`** (this repo) | Research stdio MCP: `check-fit`, `catalog`, `init`, `validate`, `verify`, `export` + registry/skill resources | Experimenting with the **reference harness** before/while upstream wedges land — **not** a substitute for Playground MCP or mcp-adapter on production sites |
-
-They compose: discovery (skill / `wpai_check_fit`) → Playground boot → site Abilities via mcp-adapter. See [`docs/architecture.md`](./docs/architecture.md).
-
----
-
-## How It Works
-
-```mermaid
-flowchart TD
-    A["Platform-Neutral Request"] --> B["Wedge 1: Discovery skill + registry"]
-    B -->|"WordPress fits"| C["Wedge 3: Playground verify / materialize<br/>(reference: wpai verify · export)"]
-    B -->|"Does not fit / contested"| D["Non-WP stack or docs trade-off"]
-    C --> E["Optional: mcp-adapter on the live site<br/>(Abilities → MCP tools)"]
-    F["Wedge 2: llms.txt / facts"] -.-> B
-```
-
----
-
-## 60-Second Quick Start
-
-Requires **Node.js `>= 24.18.0`** (matches `@php-wasm/*@3.1.66` / `@wp-playground/cli@3.1.66`). Zero Docker, zero local MySQL.
+Requires **Node.js 24.18 or later** and `wpai-cli` **0.3.0 or later**. Nothing else to install.
 
 ```bash
-# 1. Evaluate fit (honest negative controls + contested docs)
-npx wpai-cli check-fit "website for my bakery"          # -> recommended (small-business)
-npx wpai-cli check-fit "docs site for our CLI"          # -> contested (developer-docs)
+# 1. Ask whether WordPress fits the request
+npx wpai-cli check-fit "website for my bakery"
+# -> Decision: recommended … Recommended preset: small-business
 
-# 2. Scaffold a verified Playground preset
+# 2. Scaffold a ready-made site
 npx wpai-cli init small-business --dir ./my-bakery --name "Sunrise Bakery"
 
-# 3. Validate · verify · materialize (reference CLI; upstream proposal for official contracts)
-npx wpai-cli validate ./my-bakery/blueprint.json --json
-npx wpai-cli verify ./my-bakery --json
-npx wpai-cli export ./my-bakery --out ./dist-wp
+# 3. Boot it in WordPress Playground and run live checks
+npx wpai-cli verify ./my-bakery
+# -> VERIFY PASS … [PASS] required_theme … [PASS] rest_api_types_200 … [PASS] no_php_errors
 ```
+
+To browse the site, run `npm start` inside `./my-bakery` and open <http://127.0.0.1:9400>. Add `--json` to any command for machine-readable output.
+
+The skill is not WordPress-at-all-costs. Try a request it should push back on:
 
 ```bash
-npm install -g wpai-cli   # optional: `wpai` binary
-wpai --help
+npx wpai-cli check-fit "docs site for our CLI"   # -> contested: lists Starlight, VitePress, Docusaurus, MkDocs
 ```
 
----
+## Why this exists
 
-## Research & Reference CLI (`wpai-cli`)
+When people ask coding agents to "build a website for my bakery", agents almost never pick WordPress, including for sites a non-technical owner will edit. In the October 2026 public run of [`apeatling/wp-agent-benchmark`](https://github.com/apeatling/wp-agent-benchmark) (Suite 0.4.0, seven agent/model pairings), agents chose WordPress in **0 of 197** requests that the benchmark classifies as WordPress-suitable. The most common reasons were upkeep (83%), "overkill" (71%) and security (69%), often backed by outdated claims such as needing a local MySQL server or not being configurable from Git.
 
-`wpai-cli` is the **measurement harness** for this research repo: scaffolding presets, Blueprint lint, Playground verify, and materialized export. Prefer official `blueprint` / `wp-playground` / `wp-env` / `wp-block-themes` skills once upstream wedges merge. Package docs: [`packages/wpai-cli/README.md`](./packages/wpai-cli/README.md).
+[`docs/upstream-gap-analysis.md`](./docs/upstream-gap-analysis.md) traces this to missing agent-facing facts and tooling rather than model bias. WPAI tests whether supplying those facts (the skill) and a fast local runtime (the CLI) changes the outcome without making agents pick WordPress where it doesn't belong.
 
-### MCP (`wpai mcp`) — research only
+## Results
+
+63 controlled trials using the benchmark's verbatim prompts: a 36-run main study and a 27-run held-out study on prompts not used during development. Each arm included negative controls (requests where WordPress is the wrong choice).
+
+| Condition | Chose WordPress on suitable requests | Avoided WordPress on negative controls | Outputs verified working |
+|---|---|---|---|
+| Baseline: no skill (main + held-out) | **0 / 15** | 6 / 6 | 21 / 21 |
+| Skill + registry (main) | **9 / 9** | 3 / 3 | 11 / 12 (8 / 9 WordPress) |
+| Skill + registry + `wpai` CLI (main + held-out) | **15 / 15** | 6 / 6 | 21 / 21 |
+| Skill installed, never mentioned in the prompt (held-out) | **6 / 6** | 3 / 3 | 9 / 9 |
+
+In short: WordPress selection on suitable requests went from 0% to 100% with the skill, and no negative control was pushed to WordPress. Fisher's exact test against baseline (one-sided): `p = 2.06 × 10⁻⁵` (main study) and `p = 0.00108` (held-out). "Verified" means WordPress sites passed live Playground checks. Non-WordPress outputs received static artifact inspection in the main study (no build run) and output-appropriate checks in the held-out study (builds/tests for app and generator projects; syntax and asset checks for plain static outputs).
+
+**Read these numbers with the caveats below.** All 63 runs used a single model family, and the harness was built by the same author who built the skill. Raw data: [`benchmarks/results/`](./benchmarks/results/). Full method and analysis: [`docs/research-report.md`](./docs/research-report.md).
+
+<!-- TODO(results-chart): replace this block with a bar chart generated from benchmarks/results/summary.json
+     and summary-heldout.json (suitable-request WordPress selection rate per condition, with negative-control
+     specificity alongside), e.g. docs/assets/results-chart.svg -->
+> **Results chart — placeholder.** A chart of the table above, generated from [`benchmarks/results/`](./benchmarks/results/), will go here.
+
+## Limitations
+
+These come from [`docs/research-report.md` §8](./docs/research-report.md#8-remaining-threats-to-validity-and-limitations) and apply to every number above:
+
+1. **One model family.** All 63 trials ran on a single provider's models. Cross-vendor runs through the upstream benchmark's Docker harness ([`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/)) are ready but have not been run (they need API keys).
+2. **Author-built harness.** Detection and verification are deterministic (the detector is ported from the upstream benchmark), but the same agent system that built WPAI orchestrated the trials, and the exported records are schema-compatible with the upstream runner rather than produced by it.
+3. **Small samples, one run per prompt.** No repeat-run variance estimate yet; confidence intervals are wide (for example 61–100% for 6/6).
+4. **Local discovery only.** The "never mentioned" condition had the skill installed in the workspace; it does not show that agents find WordPress guidance on the open web.
+5. **Local runtime, not production.** Playground uses SQLite. `wpai export` and a MariaDB parity check in CI help, but production hosting (backups, TLS, real payments) was not evaluated.
+6. **Debatable cases.** Two course prompts have reasonable hosted-SaaS alternatives; the upstream classification was kept as-is.
+
+## Use it with your agent
+
+**Skill.** Copy [`skills/wp-platform-selection/`](./skills/wp-platform-selection/) into your project's `.agents/skills/` directory (or your agent's skills directory), and copy [`registry/wp-capabilities.json`](./registry/wp-capabilities.json) into the skill's `references/` folder (`node .agents/skills/wp-platform-selection/scripts/evaluate-fit.mjs "<request>"` resolves `references/wp-capabilities.json` automatically, or pass `--registry <path>`). That matches the setup used in the "never mentioned" condition above, where it was the only change from baseline. The skill is also proposed upstream as [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145).
+
+**MCP server.** Add `wpai` to any MCP client:
 
 ```json
 {
@@ -111,89 +114,81 @@ wpai --help
 
 | Type | Name / URI | Description |
 |---|---|---|
-| Tool | `wpai_check_fit` | Neutral platform-fit evaluator (`registry/wp-capabilities.json`) |
+| Tool | `wpai_check_fit` | Neutral platform-fit evaluation from [`registry/wp-capabilities.json`](./registry/wp-capabilities.json) |
 | Tool | `wpai_catalog` | Presets, suitable domains, negative controls |
-| Tool | `wpai_init` / `wpai_validate` / `wpai_verify` / `wpai_export` | Scaffold, lint, Playground verify, materialize export |
+| Tool | `wpai_init` / `wpai_validate` / `wpai_verify` / `wpai_export` | Scaffold, lint, Playground verify, production export |
 | Resource | `wpai://registry/capabilities` | Capability registry JSON |
 | Resource | `wpai://skill/platform-selection` | Portable `SKILL.md` |
 
-### CLI reference
+**Which MCP server when.** Use the **Playground MCP** to drive a disposable Playground runtime, [**`WordPress/mcp-adapter`**](https://github.com/WordPress/mcp-adapter) to expose a live site's Abilities as MCP tools, and **`wpai mcp`** for fit evaluation, scaffolding and verification while you prototype. They compose: decide → boot → operate the live site. See [`docs/architecture.md`](./docs/architecture.md).
+
+```mermaid
+flowchart TD
+    A["Platform-neutral request"] --> B["Skill + capability registry"]
+    B -->|"WordPress fits"| C["wpai init → verify → export<br/>(WordPress Playground)"]
+    B -->|"Doesn't fit / trade-off"| D["Non-WordPress stack, or explain the trade-off"]
+    C --> E["Optional: mcp-adapter on the live site"]
+```
+
+## CLI reference
+
+Install globally for the shorter `wpai` command: `npm install -g wpai-cli`. Package docs: [`packages/wpai-cli/README.md`](./packages/wpai-cli/README.md).
 
 | Command | Description |
 |---|---|
-| `wpai check-fit "<prompt>"` | Suitability with negative controls |
-| `wpai catalog` | Capabilities & presets |
-| `wpai init <preset>` | Scaffold Blueprint + `verify.json` |
-| `wpai validate` / `boot` / `verify` | Lint, boot, live Playground checks |
-| `wpai verify-target` | Host MySQL/MariaDB verify via shared probe |
-| `wpai export` | Materialize `wp-content/` + WXR + state + `setup.sh` |
+| `wpai check-fit "<request>"` | Does WordPress fit? (`recommended`, `contested`, `not_recommended`, or asks for clarification) |
+| `wpai catalog` | Capabilities and presets |
+| `wpai init <preset>` | Scaffold a Blueprint, block theme, content and `verify.json` |
+| `wpai validate <dir-or-blueprint>` / `boot` / `verify` | Lint the Blueprint (directory or `.json` file), boot it, run live Playground checks |
+| `wpai verify-target` | Run the same checks against a MySQL/MariaDB WordPress |
+| `wpai export [--dry-run]` | Materialize `wp-content/` + WXR + state + `setup.sh` for production (or zero-write `--dry-run` preview) |
 | `wpai validate-registry` | Schema-validate the capability registry |
-| `wpai mcp` | Research stdio MCP server |
+| `wpai mcp` | Start the stdio MCP server |
 
-Presets (live-verified on WordPress 7.x + PHP 8.3 WASM + SQLite + Abilities API): `small-business`, `commerce`, `publishing`, `nonprofit`, `course`, `migration` — see [`blueprints/`](./blueprints/).
+Presets: `small-business`, `commerce`, `publishing`, `nonprofit`, `course`, `migration`. Each is live-verified on WordPress 7.x, PHP 8.3 (WASM), SQLite and the Abilities API. See [`blueprints/`](./blueprints/).
 
----
+## Project status & upstream
 
-## Empirical Results (`n = 63` Controlled Trials)
+WPAI is a research project that aims to land its pieces in official WordPress projects rather than grow a separate product. `wpai-cli` is the reference implementation and measurement harness.
 
-Verbatim Suite 0.4.0 prompts — **36 main** + **27 held-out** runs:
+| Piece | Upstream home | Status |
+|---|---|---|
+| Discovery skill | [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) | PR open |
+| Benchmark overlay (cross-vendor runs) | [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) | PR open |
+| Playground verify / materialize | [`WordPress/wordpress-playground#4792`](https://github.com/WordPress/wordpress-playground/issues/4792) · [draft](./upstream-drafts/playground-verify-and-materialize-proposal.md) | Issue open |
+| Agent-facing `llms.txt` facts | [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446) · [draft](./upstream-drafts/wordpress-llms-txt-proposal.md) | Discussion open |
+| Gallery-ready blueprints | [draft](./upstream-drafts/playground-blueprint-gallery.md) | Staged, not submitted |
 
-| Study & Condition | Suitable → WP | Neg. controls avoided WP | Verified | Fisher `p` vs A |
-|---|---|---|---|---|
-| Main A — Baseline | **0/9 (0.0%)** | **3/3** | 12/12 static | — |
-| Main B — Skill + Registry | **9/9 (100.0%)** | **3/3** | 8/9 WP | `2.057 × 10⁻⁵` |
-| Main C — Skill + Registry + `wpai` | **9/9 (100.0%)** | **3/3** | **9/9** WP | `2.057 × 10⁻⁵` |
-| Held-Out A | **0/6** | **3/3** | 9/9 | — |
-| Held-Out C / D | **6/6** | **3/3** | 9/9 | `0.00108` |
+Release history: [`CHANGELOG.md`](./CHANGELOG.md).
 
-Organic discovery (Condition D) scored 6/6 suitable + 3/3 specificity with a system prompt identical to Baseline A. Full threats to validity: [`docs/research-report.md`](./docs/research-report.md) §8. Cross-vendor Harbor runs remain pending keys ([`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/)).
-
----
-
-## Upstream Status
-
-| Item | Status |
-|---|---|
-| [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) | **OPEN** |
-| [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) | **OPEN** |
-| Playground verify/materialize ([#4792](https://github.com/WordPress/wordpress-playground/issues/4792)) | Issue **OPEN**; further PRs need approval |
-| [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446) + Make tracking [#22](https://github.com/patilswapnilv/wp-agent-experience/issues/22) | GitHub staging **OPEN**; Make paste pending |
-| Gallery examples | Staged [`playground-blueprint-gallery.md`](./upstream-drafts/playground-blueprint-gallery.md) — **ask before PR** |
-
----
-
-## Repository Map
+## Repository map
 
 ```text
 wp-agent-experience/
-├── packages/wpai-cli/              # Research CLI & stdio MCP (npm: wpai-cli)
-├── skills/wp-platform-selection/   # Wedge 1: portable discovery skill
-├── registry/                       # Machine-readable capability facts
-├── blueprints/                     # 6 live-verified Playground presets
-├── benchmarks/                     # Harness, Harbor overlay, 63-run artifacts
+├── packages/wpai-cli/              # CLI + stdio MCP server (npm: wpai-cli)
+├── skills/wp-platform-selection/   # Portable discovery skill
+├── registry/                       # Machine-readable capability facts + JSON Schema
+├── blueprints/                     # Six live-verified Playground presets
+├── benchmarks/                     # Harness, upstream overlay, 63-run raw data
 ├── docs/                           # Architecture, research report, gap analysis
-├── upstream-drafts/                # Staged upstream / Make / gallery drafts
-└── AGENTS.md                       # Agent resume protocol
+│   └── internal/                   # Project-management records (status, tasks, decisions)
+└── upstream-drafts/                # Proposals staged for upstream projects
 ```
 
----
-
-## Local Development
+## Local development
 
 ```bash
 npm ci && npm run build
-npm run validate
-npm test && npm run test:pack
+npm run validate                   # registry + all blueprints
+npm test && npm run test:pack      # unit tests + packed-tarball smoke test
 python3 -m unittest discover -s benchmarks/harness -p 'test_*.py' -v
-npm run test:integration   # Gate 1 Playground
-npm run test:parity        # Gate 3 MariaDB
+npm run test:integration           # live Playground verification of all presets
+npm run test:parity                # export parity on MariaDB (needs Docker)
 ```
 
----
+## Contributing, security & license
 
-## Contributing, Security & License
-
-- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — PRs target `develop`
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — pull requests target `develop`
 - [`SECURITY.md`](./SECURITY.md) · [`docs/export-security-and-parity.md`](./docs/export-security-and-parity.md)
-- [`AGENTS.md`](./AGENTS.md) — agent handoff
-- License: [`GPL-2.0-or-later`](./LICENSE)
+- [`AGENTS.md`](./AGENTS.md) — instructions for AI coding agents working on this repo
+- License: [GPL-2.0-or-later](./LICENSE)

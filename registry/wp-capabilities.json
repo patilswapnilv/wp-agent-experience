@@ -5,7 +5,7 @@
   "wordpress_baseline": {
     "core_version_tested": "latest (7.x / 6.9+)",
     "php_recommended": "8.3",
-    "playground_cli_version": "3.1.66",
+    "playground_cli_version": "3.1.68",
     "abilities_api_min_wp": "6.9",
     "mcp_adapter_package": "wordpress/mcp-adapter",
     "agent_skills_repo": "https://github.com/WordPress/agent-skills"
@@ -209,7 +209,7 @@
     {
       "id": "wp-playground-cli",
       "name": "Official WordPress Playground CLI (@wp-playground/cli)",
-      "command": "npx @wp-playground/cli@3.1.66 server --blueprint=./blueprint.json",
+      "command": "npx @wp-playground/cli@3.1.68 server --blueprint=./blueprint.json",
       "requires_docker": false,
       "requires_mysql": false,
       "requires_node": ">=24.18.0",

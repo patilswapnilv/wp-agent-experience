@@ -1,6 +1,6 @@
 {
   "name": "wp-agent-experience",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "license": "GPL-2.0-or-later",
   "type": "module",
@@ -24,5 +24,9 @@
     "test:parity": "npm run build && node scripts/test-production-parity.mjs",
     "lint:php": "composer run lint:php",
     "wpai": "node packages/wpai-cli/dist/cli.js"
+  },
+  "overrides": {
+    "ws": "^8.23.1",
+    "qs": "^6.17.1"
   }
 }

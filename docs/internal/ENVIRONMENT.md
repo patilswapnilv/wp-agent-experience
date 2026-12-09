@@ -7,11 +7,11 @@
 
 | Constraint | Value | Why |
 |---|---|---|
-| Project `engines.node` | **`>=24.18.0`** | Matches `@php-wasm/*@3.1.66` / `@wp-playground/cli@3.1.66` |
+| Project `engines.node` | **`>=24.18.0`** | Matches `@php-wasm/*@3.1.68` / `@wp-playground/cli@3.1.68` |
 | GitHub Actions CI | **Node.js 24** (`.github/workflows/ci.yml`) | Same major as publish workflow; eliminates `EBADENGINE` |
 | Local / agent hosts | Install Node **≥ 24.18.0** before `npm ci` / Playground verify | Do **not** rely on ignoring engine warnings |
 
-Pinned Playground stack: `@wp-playground/cli@3.1.66` → `@php-wasm/node@3.1.66` declares `engines.node: ">=24.18.0"`.
+Pinned Playground stack: `@wp-playground/cli@3.1.68` → `@php-wasm/node@3.1.68` declares `engines.node: ">=24.18.0"`.
 
 ## 2. Current Maintainer Host (spot-check)
 
@@ -51,4 +51,4 @@ Early mission work ran on a Google-managed Linux devbox with **Node `v22.23.5`**
 
 ## 6. Continuation
 
-Follow [`AGENTS.md`](./AGENTS.md) resume protocol: read `STATUS.md` / `TASKS.md` / `BLOCKERS.md`, branch from `develop`, open PRs targeting `develop`.
+Follow [`AGENTS.md`](../../AGENTS.md) resume protocol: read `STATUS.md` / `TASKS.md` / `BLOCKERS.md`, branch from `develop`, open PRs targeting `develop`.

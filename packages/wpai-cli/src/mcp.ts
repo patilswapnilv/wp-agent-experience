@@ -90,13 +90,13 @@ const MCP_TOOLS = [
   {
     name: 'wpai_validate',
     description:
-      'Validate a WordPress Playground Blueprint v1 JSON file against strict schema and step rules.',
+      'Validate a WordPress Playground Blueprint v1 JSON file (or a project directory containing blueprint.json) against strict schema and step rules.',
     inputSchema: {
       type: 'object',
       properties: {
         blueprint_path: {
           type: 'string',
-          description: 'Path to blueprint.json.',
+          description: 'Directory containing blueprint.json or direct path to blueprint.json.',
         },
       },
       required: ['blueprint_path'],
@@ -126,7 +126,7 @@ const MCP_TOOLS = [
   {
     name: 'wpai_export',
     description:
-      'Export a WordPress Playground project into a deployable MySQL/MariaDB bundle (wp-content/, content.wxr + wpai-state.json when materialized, WP-CLI setup.sh, MANIFEST.sha256, and DEPLOY.md). Automatically materializes runPHP/importWxr steps inside isolated WordPress Playground without replaying PHP on production; fails safe (isError: true) on host-level untranslatable steps unless allow_partial is true.',
+      'Export a WordPress Playground project into a deployable MySQL/MariaDB bundle (wp-content/, content.wxr + wpai-state.json when materialized, WP-CLI setup.sh, MANIFEST.sha256, and DEPLOY.md). Automatically materializes runPHP/importWxr steps inside isolated WordPress Playground without replaying PHP on production; supports zero-write dry_run preview; fails safe (isError: true) on host-level untranslatable steps unless allow_partial is true.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -136,13 +136,18 @@ const MCP_TOOLS = [
         },
         out_dir: {
           type: 'string',
-          description: 'Output directory for the production export bundle.',
+          description: 'Output directory for the production export bundle (left untouched when dry_run is true).',
         },
         mode: {
           type: 'string',
           enum: ['auto', 'materialized', 'static'],
           description:
             'Export mode: "auto" (default) materializes via Playground when runPHP/importWxr steps exist; "materialized" always boots Playground; "static" runs offline Stage 1 translation only.',
+        },
+        dry_run: {
+          type: 'boolean',
+          description:
+            'Preview-only mode: run full static or Playground materialization, secret scanning, and PHP SHA-256 inventory in a temporary staging area without creating or modifying out_dir.',
         },
         allow_partial: {
           type: 'boolean',
@@ -281,6 +286,9 @@ async function handleToolCall(
         if (!target || !outDir) {
           throw new Error('Missing required string arguments "target" and "out_dir".');
         }
+        if (args.dry_run !== undefined && typeof args.dry_run !== 'boolean') {
+          throw new Error(`Invalid "dry_run" argument (${String(args.dry_run)}). Expected a boolean.`);
+        }
         let rawMode: string;
         if (args.mode === undefined) {
           rawMode = 'auto';
@@ -299,6 +307,7 @@ async function handleToolCall(
           target,
           outDir,
           allowPartial: args.allow_partial === true,
+          dryRun: args.dry_run === true,
           mode: rawMode as ExportMode,
           timeoutMs,
         });

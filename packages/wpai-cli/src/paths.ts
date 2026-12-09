@@ -66,7 +66,7 @@ export function getPackageVersion(): string {
       // fall through
     }
   }
-  return '0.2.2';
+  return '0.3.0';
 }
 
 /**
@@ -216,7 +216,7 @@ export interface PlaygroundInvocation {
 }
 
 /**
- * Resolve the official @wp-playground/cli binary (pinned to 3.1.66).
+ * Resolve the official @wp-playground/cli binary (pinned to 3.1.68).
  */
 export function findPlaygroundCli(): PlaygroundInvocation {
   const binNames = ['wp-playground-cli', 'wp-playground'];
@@ -237,7 +237,7 @@ export function findPlaygroundCli(): PlaygroundInvocation {
 
   return {
     command: 'npx',
-    baseArgs: ['-y', '@wp-playground/cli@3.1.66'],
+    baseArgs: ['-y', '@wp-playground/cli@3.1.68'],
     source: 'npx-fallback',
   };
 }

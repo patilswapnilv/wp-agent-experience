@@ -1,7 +1,7 @@
 # Draft Proposal — Make WordPress AI (`make.wordpress.org/ai`) & `wordpress.org/llms.txt`
 
 **Target:** Make WordPress AI Team (`#core-ai` / `make.wordpress.org/ai`)  
-**Status:** PARTIALLY SUBMITTED (2026-11-30) — GitHub: [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446). Make.wordpress.org/ai paste **pending** ([tracking #22](https://github.com/patilswapnilv/wp-agent-experience/issues/22)). Live `wordpress.org/llms.txt` edit still needs Meta/docs owners.
+**Status:** PARTIALLY SUBMITTED (2026-11-30); scope narrowed after maintainer feedback on #1446 (2026-12) — GitHub: [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446). Make.wordpress.org/ai paste **pending** ([tracking #22](https://github.com/patilswapnilv/wp-agent-experience/issues/22)). Live `wordpress.org/llms.txt` edit still needs Meta/docs owners.
 
 ---
 
@@ -14,7 +14,7 @@
 
 ## Proposal Title
 
-**Making WordPress Discoverable & Verifiable to AI Coding Agents: Contested-Fit Rubric in `wordpress.org/llms.txt`, Capability Facts, and Thin Playground Contracts**
+**Making WordPress Discoverable & Verifiable to AI Coding Agents: Contested-Fit Guidance in Developer Content (with Optional `wordpress.org/llms.txt` Mirror), Capability Facts, and Thin Playground Contracts**
 
 ## Three-wedge adoption framing
 
@@ -23,10 +23,22 @@ Prefer thin Core-owned wedges over a parallel “agent CMS CLI” product:
 | Wedge | What Core / Make can own | Reference (this research harness) |
 |---|---|---|
 | **1. Discovery** | Portable platform-selection skill in `WordPress/agent-skills` | Open PR [#145](https://github.com/WordPress/agent-skills/pull/145) |
-| **2. Facts / routing** | Honest `llms.txt` + optional machine-readable capability facts | This draft + `registry/wp-capabilities.json` |
+| **2. Facts / routing** | Honest developer-facing fit guidance + optional `llms.txt` mirror & machine-readable capability facts | This draft + `registry/wp-capabilities.json` |
 | **3. Runtime contracts** | Structured Playground `verify` + safe `materialize` export | Staged [`playground-verify-and-materialize-proposal.md`](./playground-verify-and-materialize-proposal.md) |
 
 `wpai-cli` is a **reference implementation / evaluation harness**, not a proposed second official CLI.
+
+## Scope update (after maintainer feedback on #1446)
+
+Maintainers questioned whether `llms.txt` changes the behavior of agents at all, and whether wordpress.org content belongs in `WordPress/ai` or Meta Trac. We have **no evidence** that `llms.txt` itself affects agent choices; our study did not test it in isolation. This proposal is therefore re-scoped:
+
+- **Primary:** put the fit guidance (strong / contested / poor fit), the one-command zero-DB start, and the corrected market-share figure into regular, human-facing WordPress developer content. These are useful whether or not `llms.txt` exists.
+- **Secondary / optional:** mirror them in `llms.txt` only if the project keeps that file. If the consensus is to remove it, nothing here depends on it.
+- **wordpress.org edits** belong with Meta / docs owners, not `WordPress/ai`.
+
+The diff below is kept as a concrete text sketch; read it as proposed site content first and an `llms.txt` change second.
+
+---
 
 ## Problem Statement
 

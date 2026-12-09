@@ -21,16 +21,30 @@ Starter WordPress Blueprint for local small businesses, service providers, and c
 
 ## Usage
 
-Run headlessly to verify setup:
+Verify headlessly with `wpai` (automatically stages granular `wp-content` mounts and runs `verify.json` checks):
 
 ```bash
-npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint-may-read-adjacent-files --blueprint=blueprints/small-business/blueprint.json
+wpai verify blueprints/small-business
+```
+
+Or run directly with `@wp-playground/cli` (mount the block theme and `mu-plugins` individually so Playground's SQLite database drop-in in `/wordpress/wp-content/db.php` is preserved):
+
+```bash
+npx -y @wp-playground/cli@3.1.68 run-blueprint \
+  --blueprint-may-read-adjacent-files \
+  --blueprint=blueprints/small-business/blueprint.json \
+  --mount=blueprints/small-business/wp-content/themes/hearthstone:/wordpress/wp-content/themes/hearthstone \
+  --mount=blueprints/small-business/wp-content/mu-plugins:/wordpress/wp-content/mu-plugins
 ```
 
 Start a local interactive preview server:
 
 ```bash
-npx -y @wp-playground/cli@3.1.66 server --blueprint-may-read-adjacent-files --blueprint=blueprints/small-business/blueprint.json
+npx -y @wp-playground/cli@3.1.68 server \
+  --blueprint-may-read-adjacent-files \
+  --blueprint=blueprints/small-business/blueprint.json \
+  --mount=blueprints/small-business/wp-content/themes/hearthstone:/wordpress/wp-content/themes/hearthstone \
+  --mount=blueprints/small-business/wp-content/mu-plugins:/wordpress/wp-content/mu-plugins
 ```
 
 ## Verification Spec

@@ -517,13 +517,51 @@ export function validateBlueprintFile(filePath: string): ValidationResult {
     };
   }
 
-  let rawText: string;
+  let targetPath = absPath;
   try {
-    rawText = fs.readFileSync(absPath, 'utf8');
+    const stat = fs.statSync(absPath);
+    if (stat.isDirectory()) {
+      const candidatePath = path.join(absPath, 'blueprint.json');
+      if (!fs.existsSync(candidatePath)) {
+        return {
+          valid: false,
+          file: candidatePath,
+          errors: [
+            {
+              severity: 'error',
+              code: 'FILE_READ_ERROR',
+              path: '$',
+              message: `No blueprint.json found in directory: ${absPath}`,
+            },
+          ],
+          warnings: [],
+        };
+      }
+      targetPath = candidatePath;
+    }
   } catch (err) {
     return {
       valid: false,
       file: absPath,
+      errors: [
+        {
+          severity: 'error',
+          code: 'FILE_READ_ERROR',
+          path: '$',
+          message: `Unable to read blueprint file: ${err instanceof Error ? err.message : String(err)}`,
+        },
+      ],
+      warnings: [],
+    };
+  }
+
+  let rawText: string;
+  try {
+    rawText = fs.readFileSync(targetPath, 'utf8');
+  } catch (err) {
+    return {
+      valid: false,
+      file: targetPath,
       errors: [
         {
           severity: 'error',
@@ -542,7 +580,7 @@ export function validateBlueprintFile(filePath: string): ValidationResult {
   } catch (err) {
     return {
       valid: false,
-      file: absPath,
+      file: targetPath,
       errors: [
         {
           severity: 'error',
@@ -555,5 +593,5 @@ export function validateBlueprintFile(filePath: string): ValidationResult {
     };
   }
 
-  return validateBlueprintObject(parsed, absPath);
+  return validateBlueprintObject(parsed, targetPath);
 }

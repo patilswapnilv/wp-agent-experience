@@ -197,6 +197,31 @@ function applyBlueprintCustomizations(
   }
 }
 
+function escapeMarkupText(input: string): string {
+  return input
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+/**
+ * Preset WXR content hardcodes the preset's default site name (page copy, headings, channel
+ * title). Escaped for both XML text and CDATA-wrapped HTML; escaping `>` also keeps `]]>` out.
+ */
+function personalizeContentFiles(files: readonly string[], defaultName: string, customName: string): void {
+  if (!defaultName || defaultName === customName) return;
+  const replacement = escapeMarkupText(customName);
+  for (const file of files) {
+    if (path.extname(file).toLowerCase() !== '.wxr') continue;
+    const text = fs.readFileSync(file, 'utf8');
+    if (text.includes(defaultName)) {
+      fs.writeFileSync(file, text.replaceAll(defaultName, () => replacement), 'utf8');
+    }
+  }
+}
+
 function slugifyPackageName(input: string): string {
   const slug = input
     .toLowerCase()
@@ -238,7 +263,34 @@ export function buildPlaygroundMountFlags(projectDir: string): string[] {
   return flags;
 }
 
+/**
+ * XML 1.0 valid Char production: #x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF].
+ * Reject invalid control characters / lone surrogates up front so WXR output stays well-formed XML.
+ */
+function assertValidXmlName(name: string): void {
+  for (let i = 0; i < name.length; i++) {
+    const cp = name.codePointAt(i)!;
+    const isSurrogate = cp >= 0xd800 && cp <= 0xdfff;
+    const valid =
+      cp === 0x09 ||
+      cp === 0x0a ||
+      cp === 0x0d ||
+      (cp >= 0x20 && cp <= 0xd7ff) ||
+      (cp >= 0xe000 && cp <= 0xfffd) ||
+      (cp >= 0x10000 && cp <= 0x10ffff);
+    if (isSurrogate || !valid) {
+      throw new Error(
+        `Invalid --name: contains XML-incompatible character U+${cp.toString(16).toUpperCase().padStart(4, '0')}.`
+      );
+    }
+    if (cp > 0xffff) i++;
+  }
+}
+
 export function initProject(options: InitOptions): InitResult {
+  if (options.name !== undefined) {
+    assertValidXmlName(options.name);
+  }
   const template = loadPreset(options.preset);
   const targetDir = path.resolve(options.dir);
   fs.mkdirSync(targetDir, { recursive: true });
@@ -257,6 +309,19 @@ export function initProject(options: InitOptions): InitResult {
     php: options.php,
   });
   fs.writeFileSync(bpPath, `${JSON.stringify(blueprint, null, 2)}\n`, 'utf8');
+
+  const hasCustomizations = Boolean(options.name || options.wp || options.php);
+  for (const file of hasCustomizations ? written : []) {
+    const base = path.basename(file);
+    if (path.dirname(file) !== targetDir || !/^blueprint\..+\.json$/.test(base)) continue;
+    const variant = readJson<Blueprint>(file);
+    applyBlueprintCustomizations(variant, { name: options.name, wp: options.wp, php: options.php });
+    fs.writeFileSync(file, `${JSON.stringify(variant, null, 2)}\n`, 'utf8');
+  }
+
+  if (options.name) {
+    personalizeContentFiles(written, template.defaultName, options.name);
+  }
 
   const verifyPath = path.join(targetDir, 'verify.json');
   const verifySpec: VerifySpec = {
@@ -279,8 +344,8 @@ export function initProject(options: InitOptions): InitResult {
     private: true,
     description: `${siteName} — WordPress Playground project scaffolded by wpai (${options.preset}).`,
     scripts: {
-      start: `npx -y @wp-playground/cli@3.1.66 server --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs} --port=9400`,
-      'run-blueprint': `npx -y @wp-playground/cli@3.1.66 run-blueprint --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs}`,
+      start: `npx -y @wp-playground/cli@3.1.68 server --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs} --port=9400`,
+      'run-blueprint': `npx -y @wp-playground/cli@3.1.68 run-blueprint --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs}`,
       verify: 'wpai verify .',
     },
   };

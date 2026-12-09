@@ -6,6 +6,7 @@
 |---|---|---|---|---|---|
 | BLK-001 | Low | Native cloud scheduling (`/schedule`, `/automation`, `crontab`) not available in remote devbox | Cannot schedule automatic background wakes if conversation pauses | Persisted full resume protocol in `AGENTS.md` + frequent git commits; sponsor can trigger `/goal` or send a message from mobile browser | No |
 | BLK-002 | Medium | No third-party LLM API keys (`OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) configured in VM | Cannot run live cross-vendor models (Claude/GPT/Grok) directly from this VM | Execute controlled experiments using Google-managed Antigravity subagents + provide ready-to-run `wp-agent-benchmark` integration overlay for multi-model Harbor runs; document single-model-family scope transparently in `docs/research-report.md` | No |
+| BLK-004 | Medium | `wpai-cli@0.2.2` is not on npm (latest is `0.2.1`); the next release is `0.3.0`. `publish.yml` runs for tag `v0.2.2` failed: run 46151698256 `E404` on `PUT /wpai-cli`, run 46153878617 `ENEEDAUTH`; no `NPM_TOKEN` secret and npm Trusted Publishing (OIDC) was not accepted by the registry | Users installing from npm get `0.2.1` | Maintainer must configure the npm Trusted Publisher for this repo/workflow (or set `NPM_TOKEN`), then tag `v0.3.0` from `main` to publish. Not done by agents | Yes (sponsor/maintainer) |
 
 ## Resolved Blockers
 

@@ -22,7 +22,44 @@ jobs:
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Build TypeScript CLI
+        run: npm run build
+
+      - name: Validate capability registry & all blueprints
+        run: npm run validate
+
+      - name: Run Node unit tests
+        run: npm test
+
+      - name: Smoke-test packed npm tarball outside repository
+        run: npm run test:pack
+
+      - name: Run Python benchmark harness tests
+        run: python3 -m unittest discover -s benchmarks/harness -p 'test_*.py' -v
+
+  validate-and-test-macos:
+    name: Build, Validate & Unit Tests (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Setup Python 3.12
@@ -81,7 +118,7 @@ jobs:
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install dependencies
@@ -105,7 +142,7 @@ jobs:
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install dependencies

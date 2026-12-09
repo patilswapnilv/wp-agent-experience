@@ -176,6 +176,23 @@ try {
   assert.match(initReadme, /wpai verify \./);
   assert.doesNotMatch(initReadme, /blueprints\/small-business\//);
 
+  const dirValJson = JSON.parse(runWpai(['validate', initOutDir, '--json'], { cwd: spoofCwdDir }));
+  assert.equal(dirValJson.valid, true);
+  assert.equal(dirValJson.file, path.join(initOutDir, 'blueprint.json'));
+
+  const dryExportTarget = path.join(spoofCwdDir, 'never-created', 'dry-bundle');
+  const dryExportJson = JSON.parse(
+    runWpai(['export', initOutDir, '--out', dryExportTarget, '--mode', 'static', '--allow-partial', '--dry-run', '--json'], {
+      cwd: spoofCwdDir,
+    })
+  );
+  assert.equal(dryExportJson.ok, true);
+  assert.equal(dryExportJson.dry_run, true);
+  assert.deepEqual(dryExportJson.files_written, []);
+  assert.ok(dryExportJson.planned_files.includes('MANIFEST.sha256'));
+  assert.equal(fs.existsSync(dryExportTarget), false);
+  assert.equal(fs.existsSync(path.dirname(dryExportTarget)), false);
+
   // 6. Every preset scaffolds from the bundled canonical blueprints/ (no inline drift)
   for (const preset of ['small-business', 'commerce', 'publishing', 'nonprofit', 'course', 'migration']) {
     const presetOut = path.join(spoofCwdDir, `init-${preset}`);

@@ -1,5 +1,19 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Productization & `0.3.0` Release Prep (2026-12-09)
+
+- **Repo presentation:** README rewritten for a first-time developer audience (plain-language hero, results-with-caveats, 3-command quickstart, demo/chart placeholders). Internal process files moved from the repo root to `docs/internal/`.
+- **Node:** single source of truth `.nvmrc` (`24`) used by every CI/publish job; `engines.node` stays `>=24.18.0` (floor set by `@php-wasm/*@3.1.68`).
+- **Version:** root + `wpai-cli` bumped `0.2.2` → `0.3.0` (minor: Node floor raised from `>=22`, FSE preset rewrite, stricter registry validation). `CHANGELOG.md` added. **Not tagged or published**; BLK-004 still blocks npm publish.
+
+## Checkpoint — Release Promotion `develop` → `main` (2026-12-05)
+
+- **Shipped:** [PR #23](https://github.com/patilswapnilv/wp-agent-experience/pull/23) merged to `main` (`12d1ff2`): Core Adoption P0–P2.4 (10 commits, 130 files). CI on the PR: Build/Validate/Unit, PHPCS (WPCS), Live Playground Verification, MariaDB Production Parity all passed; local `npm test` 45/45 and `npm run validate` valid. CodeRabbit skipped (over 100-file limit), so no automated review.
+- **Version:** `wpai-cli` / root remain `0.2.2`; no npm publish performed.
+- **Branches:** `develop` re-synced with `main` via `docs/post-release-closeout`.
+- **Still open:** P2.5 (per-action sponsor approval: #26 refresh, Playground follow-up PR, gallery PR, Make post via #22), P0-B (Harbor multi-vendor runs, blocked on API keys), Final checkpoint.
+
+---
 ## Checkpoint — Core Adoption P1.3 PHPCS + Publishing Authorship (2026-12-02)
 
 - **P1.3:** Shipped WPCS/PHPCS gate — root `composer.json` + `composer.lock` (`wp-coding-standards/wpcs`), `phpcs.xml.dist` scoped to `packages/wpai-cli/src/php` and `blueprints/*/wp-content`, `composer`/`npm` `lint:php`, CI job **PHPCS (WPCS)**. `./vendor/bin/phpcs` exits **0**. `vendor/` gitignored; lockfile committed.
@@ -11,7 +25,7 @@
 ## Checkpoint — Core Adoption P2.1–P2.4 (2026-11-30)
 
 - **P2.1:** Public repositioning — three thin wedges (discovery skill, llms.txt/facts, Playground verify/materialize); `wpai` as research/reference CLI; MCP matrix (Playground MCP vs mcp-adapter vs `wpai mcp`) in `README.md`, `docs/architecture.md`, `packages/wpai-cli/README.md`.
-- **P2.2:** Staged [`upstream-drafts/playground-blueprint-gallery.md`](./upstream-drafts/playground-blueprint-gallery.md) (cleaned small-business + publishing; WordPress naming). **Approval required before gallery/examples PR.**
+- **P2.2:** Staged [`upstream-drafts/playground-blueprint-gallery.md`](../../upstream-drafts/playground-blueprint-gallery.md) (cleaned small-business + publishing; WordPress naming). **Approval required before gallery/examples PR.**
 - **P2.3:** `small-business` Ability `wpai/get-business-info` meta aligned to mcp-adapter (`public` / `mcp` / annotation hints); architecture §4 documents the demo path.
 - **P2.4:** `engines.node` → `>=24.18.0` (root + `wpai-cli`); CI Node **24**; `ENVIRONMENT.md` / `BLOCKERS.md` BLK-000 resolved; registry Playground `requires_node` updated. No reliance on ignoring `EBADENGINE`.
 - **Did not start P2.5** external pushes.
@@ -23,7 +37,7 @@
 - **P1.4 (submitted):** Opened [`WordPress/wordpress-playground#4792`](https://github.com/WordPress/wordpress-playground/issues/4792) — structured `verify` JSON reports + safe Blueprint `materialize` export; `wpai` framed as reference only. Duplicate search found no prior equivalent issue.
 - **P1.5 (maximally advanced):** No WordPress.org / Make session available (`make.wordpress.org` bot-403; no WP credentials). Published durable GitHub staging as [`WordPress/ai#1446`](https://github.com/WordPress/ai/issues/1446) (`llms.txt` contested-fit + Playground one-command). Opened Make-publish tracking [`#22`](https://github.com/patilswapnilv/wp-agent-experience/issues/22) with ready-to-paste Post A (research) + Post B (`llms.txt`) bodies.
 - **Still manual for sponsor:** Paste Make/AI post from #22; land live `wordpress.org/llms.txt` with Meta/docs owners.
-- **Did not touch:** `WordPress/agent-skills#145`, `blueprints/` (FSE already on branch). Inventory updated in [`upstream-drafts/README.md`](./upstream-drafts/README.md).
+- **Did not touch:** `WordPress/agent-skills#145`, `blueprints/` (FSE already on branch). Inventory updated in [`upstream-drafts/README.md`](../../upstream-drafts/README.md).
 
 ---
 
@@ -52,9 +66,9 @@
 ## Checkpoint — Core Adoption P1.4 / P1.5 Drafts (2026-11-30)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2).
-- **P1.4:** Staged [`upstream-drafts/playground-verify-and-materialize-proposal.md`](./upstream-drafts/playground-verify-and-materialize-proposal.md) — structured verify JSON + materialize export; `wpai` as reference only. **Approval required before Playground issue/PR.**
-- **P1.5:** Refreshed [`wordpress-llms-txt-proposal.md`](./upstream-drafts/wordpress-llms-txt-proposal.md) and [`publication-post-draft.md`](./upstream-drafts/publication-post-draft.md) with contested-docs rubric, 63-run evidence, Harbor-pending honesty, three-wedge framing. **Approval required before Make / public publish.**
-- **Inventory:** [`upstream-drafts/README.md`](./upstream-drafts/README.md) lists all five staged drafts.
+- **P1.4:** Staged [`upstream-drafts/playground-verify-and-materialize-proposal.md`](../../upstream-drafts/playground-verify-and-materialize-proposal.md) — structured verify JSON + materialize export; `wpai` as reference only. **Approval required before Playground issue/PR.**
+- **P1.5:** Refreshed [`wordpress-llms-txt-proposal.md`](../../upstream-drafts/wordpress-llms-txt-proposal.md) and [`publication-post-draft.md`](../../upstream-drafts/publication-post-draft.md) with contested-docs rubric, 63-run evidence, Harbor-pending honesty, three-wedge framing. **Approval required before Make / public publish.**
+- **Inventory:** [`upstream-drafts/README.md`](../../upstream-drafts/README.md) lists all five staged drafts.
 - **Did not touch:** `registry/` or `skills/` (owned elsewhere). No external publishes.
 
 ---
@@ -62,8 +76,8 @@
 ## Checkpoint — Core Adoption P1.1 Complete (2026-11-30)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
-- **Package / version truth:** `wpai-cli@0.2.2` is the current published line; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
-- **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval.
+- **Package / version truth:** `wpai-cli@0.2.1` is the latest version on npm; `0.2.2` is in-repo and unreleased; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
+- **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](../../upstream-drafts/) until sponsor approval.
 - **P1.1 (this checkpoint):** Registry `blueprint_preset` maps aligned to all 6 presets — `nonprofit-org`→`nonprofit`, `make-editable`→`migration`, `course-membership`→`course` (was `small-business` / `commerce`). `registry_version` bumped to `0.1.1`. Schema enum + `validateRegistry` semantic check enforce known presets. Contested `developer-docs` behavior from P0.1 unchanged (`blueprint_preset: null`).
 - **P0.1 / P0.3 / P0.4:** Contested-docs skill sync, governance truthfulness, and Harbor runbook prep already landed.
 - **Next:** P1.2 FSE-first blueprint rewrite (start `small-business`). P0.2 (#145 push) still blocked on approval. Harbor live runs only after keys + approval.
@@ -73,9 +87,9 @@
 ## Checkpoint — Core Adoption P0.1 Complete (2026-11-30)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
-- **Package / version truth:** `wpai-cli@0.2.2` is the current published line; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
-- **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval.
-- **P0.1 (this checkpoint):** Local skill synced to `WordPress/agent-skills#145` @ `9d9db1b` evidence-based contested-docs wording. `developer-docs` moved from `not_recommended_for` → `contested_for` in [`registry/wp-capabilities.json`](./registry/wp-capabilities.json); `evaluate-fit` / `check-fit` tests updated. Skill escalates to `blueprint` / `wp-playground` / `wp-block-themes` / `wp-env`; `wpai` optional. Nonprofit/course/migration preset remaps deferred to P1.1.
+- **Package / version truth:** `wpai-cli@0.2.1` is the latest version on npm; `0.2.2` is in-repo and unreleased; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
+- **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](../../upstream-drafts/) until sponsor approval.
+- **P0.1 (this checkpoint):** Local skill synced to `WordPress/agent-skills#145` @ `9d9db1b` evidence-based contested-docs wording. `developer-docs` moved from `not_recommended_for` → `contested_for` in [`registry/wp-capabilities.json`](../../registry/wp-capabilities.json); `evaluate-fit` / `check-fit` tests updated. Skill escalates to `blueprint` / `wp-playground` / `wp-block-themes` / `wp-env`; `wpai` optional. Nonprofit/course/migration preset remaps deferred to P1.1.
 - **P0.3 / P0.4:** Governance truthfulness + Harbor runbook prep already landed.
 - **Next:** Ask approval before any push/re-review on #145 (P0.2) → then P1 craft items. Harbor live runs only after keys + approval.
 
@@ -84,10 +98,10 @@
 ## Checkpoint — Core Adoption Roadmap In Progress (2026-11-29)
 
 - **Active board:** [`TASKS.md`](./TASKS.md) Core Adoption Roadmap (P0 → P1 → P2). Work proceeds in locked order; Harbor multi-vendor agent trials remain blocked on API keys (Phase P0-B).
-- **Package / version truth:** `wpai-cli@0.2.2` is the current published line; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
-- **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](./upstream-drafts/) until sponsor approval. Do not claim “nothing submitted.”
+- **Package / version truth:** `wpai-cli@0.2.1` is the latest version on npm; `0.2.2` is in-repo and unreleased; `v0.1.0-rc.1` is historical RC evidence only ([`RELEASE.md`](./RELEASE.md)).
+- **Upstream truth:** [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145) and [`apeatling/wp-agent-benchmark#26`](https://github.com/apeatling/wp-agent-benchmark/pull/26) are **OPEN**. Remaining Make / `llms.txt` / publication drafts stay staged under [`upstream-drafts/`](../../upstream-drafts/) until sponsor approval. Do not claim “nothing submitted.”
 - **P0.3 (this checkpoint):** Governance docs updated for truthful PR/version status (`upstream-drafts/README.md`, `RELEASE.md`, `STATUS.md`, `TASKS.md`; `README.md` accuracy only).
-- **P0.4:** Harbor overlay runbook hardened in [`benchmarks/wpab-integration/`](./benchmarks/wpab-integration/); placeholder Harbor result paths documented under [`benchmarks/results/`](./benchmarks/results/). No live Harbor agent trials; no fabricated Harbor metrics.
+- **P0.4:** Harbor overlay runbook hardened in [`benchmarks/wpab-integration/`](../../benchmarks/wpab-integration/); placeholder Harbor result paths documented under [`benchmarks/results/`](../../benchmarks/results/). No live Harbor agent trials; no fabricated Harbor metrics.
 - **Concurrent work:** Skill/registry sync (P0.1) may land separately under `skills/` / `registry/` — do not conflict with those edits from this meta/Harbor track.
 - **Next:** Complete P0.1 locally → ask approval before any push/re-review on #145 (P0.2) → then P1 craft items. Harbor live runs only after keys + approval.
 

@@ -3,13 +3,15 @@
 [![npm version](https://img.shields.io/npm/v/wpai-cli.svg)](https://www.npmjs.com/package/wpai-cli)
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-blue.svg)](https://github.com/patilswapnilv/wp-agent-experience/blob/main/LICENSE)
 
-Minimal TypeScript CLI and stdio **MCP server** wrapping official [`@wp-playground/cli`](https://www.npmjs.com/package/@wp-playground/cli) (`3.1.66`). Part of [WordPress Agent Experience](https://github.com/patilswapnilv/wp-agent-experience).
+Helps AI coding agents decide when WordPress fits a website request, scaffold a ready-made site, and verify it works in WordPress Playground, with no Docker or MySQL.
+
+Minimal TypeScript CLI and stdio **MCP server** wrapping official [`@wp-playground/cli`](https://www.npmjs.com/package/@wp-playground/cli) (`3.1.68`). Part of [WordPress Agent Experience](https://github.com/patilswapnilv/wp-agent-experience).
 
 **Positioning:** research harness + reference implementation for Playground **verify** / **materialize** contracts — not a second official WordPress CLI. Prefer upstream skills (`blueprint`, `wp-playground`, `wp-block-themes`, `wp-env`) and, on live sites, [`mcp-adapter`](https://github.com/WordPress/mcp-adapter) for Abilities→MCP.
 
 ## Requirements
 
-- **Node.js `>= 24.18.0`** (matches `@php-wasm/*@3.1.66`; avoids `EBADENGINE`)
+- **Node.js `>= 24.18.0`** (matches `@php-wasm/*@3.1.68`; avoids `EBADENGINE`)
 - No Docker or local MySQL for Playground paths
 
 ## Quick Start (`npx`)
@@ -22,6 +24,12 @@ npx wpai-cli init small-business --dir ./my-bakery --name "Sunrise Bakery"
 npx wpai-cli validate ./my-bakery/blueprint.json --json
 npx wpai-cli verify ./my-bakery --json
 npx wpai-cli export ./my-bakery --out ./dist-wp
+```
+
+```bash
+# 0.3.0 CLI conveniences (pending publish to npm, where 0.2.1 is currently latest):
+wpai validate ./my-bakery --json                  # resolves <dir>/blueprint.json or a .json file
+wpai export ./my-bakery --out ./dist-wp --dry-run # zero-write bundle/state/secret preview (--out untouched)
 ```
 
 ```bash
@@ -52,9 +60,9 @@ wpai --help
 - `wpai_check_fit` — Neutral platform-fit evaluator (`registry/wp-capabilities.json`)
 - `wpai_catalog` — Presets, suitable domains, negative controls
 - `wpai_init` — Scaffold verified Playground presets
-- `wpai_validate` — Blueprint v1 structural validator
+- `wpai_validate` — Blueprint v1 structural validator (accepts project directory or `blueprint.json` path)
 - `wpai_verify` — Live Playground verification (auto-mounts sibling `wp-content/`)
-- `wpai_export` — Materialize WXR + state + `setup.sh` (zero raw `runPHP` replay); fails safe unless `allow_partial`
+- `wpai_export` — Materialize WXR + state + `setup.sh` (zero raw `runPHP` replay; supports `dry_run` preview); fails safe unless `allow_partial`
 
 ### Resources
 - `wpai://registry/capabilities` — Capability registry JSON
