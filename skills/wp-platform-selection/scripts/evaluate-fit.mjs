@@ -14,7 +14,9 @@ const __dirname = path.dirname(__filename);
 function findRegistry(explicitPath) {
   const candidates = [
     explicitPath,
+    path.resolve(__dirname, '../references/wp-capabilities.json'),
     path.resolve(process.cwd(), 'registry/wp-capabilities.json'),
+    path.resolve(process.cwd(), '.agents/registry/wp-capabilities.json'),
     path.resolve(__dirname, '../../../registry/wp-capabilities.json'),
   ].filter(Boolean);
 

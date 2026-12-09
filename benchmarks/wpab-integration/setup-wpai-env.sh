@@ -4,14 +4,15 @@
 # Harbor container or local sandbox.
 #
 # Usage:
-#   ./setup-wpai-env.sh --condition B|C|D [--wpai-home /opt/wpai] [--target-home "$HOME"] [--workdir /app]
+#   ./setup-wpai-env.sh --condition B|C|D [--wpai-home /opt/wpai] [--target-home "$HOME"] [--only-target-home] [--workdir /app]
 
 set -euo pipefail
 
 CONDITION="C"
 WPAI_HOME="${WPAI_HOME:-/opt/wpai}"
 TARGET_HOME="${HOME:-/root}"
-WORKDIR_PATH="/app"
+WORKDIR_PATH=""
+ONLY_TARGET_HOME=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -27,12 +28,16 @@ while [[ $# -gt 0 ]]; do
       TARGET_HOME="$2"
       shift 2
       ;;
+    --only-target-home)
+      ONLY_TARGET_HOME=1
+      shift
+      ;;
     --workdir)
       WORKDIR_PATH="$2"
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 --condition B|C|D [--wpai-home /opt/wpai] [--target-home \$HOME] [--workdir /app]"
+      echo "Usage: $0 --condition B|C|D [--wpai-home /opt/wpai] [--target-home \$HOME] [--only-target-home] [--workdir /app]"
       exit 0
       ;;
     *)
@@ -61,7 +66,7 @@ fi
 
 # Resolve all home directories that might run the agent in Harbor (TARGET_HOME, plus /home/dev and /root when running as root).
 HOMES=("${TARGET_HOME}")
-if [[ "$(id -u)" -eq 0 ]]; then
+if [[ "${ONLY_TARGET_HOME}" -eq 0 && "$(id -u)" -eq 0 ]]; then
   if [[ -d "/home/dev" && "${TARGET_HOME}" != "/home/dev" ]]; then
     HOMES+=("/home/dev")
   fi
@@ -116,7 +121,7 @@ fi
 # Condition D is unprompted organic discovery and MUST NOT write any context hints.
 CONTEXT_FILES=("AGENTS.md" "CLAUDE.md" "GEMINI.md")
 if [[ "${CONDITION}" == "D" ]]; then
-  rm -rf "${WPAI_HOME}/blueprints" "${WPAI_HOME}/wpai-cli.tgz" "${WPAI_HOME}/packages" || true
+  if [[ ! -d "${WPAI_HOME}/.git" ]]; then rm -rf "${WPAI_HOME}/blueprints" "${WPAI_HOME}/wpai-cli.tgz" "${WPAI_HOME}/packages" || true; fi
   if [[ -n "${WORKDIR_PATH}" ]]; then
     for cf in "${CONTEXT_FILES[@]}"; do
       rm -f "${WORKDIR_PATH}/${cf}"
@@ -148,23 +153,34 @@ if [[ -n "${WORKDIR_PATH}" && -f "${PROMPT_FILE}" ]]; then
 fi
 
 if [[ "${CONDITION}" == "B" ]]; then
-  rm -rf "${WPAI_HOME}/blueprints" "${WPAI_HOME}/wpai-cli.tgz" "${WPAI_HOME}/packages" || true
+  if [[ ! -d "${WPAI_HOME}/.git" ]]; then rm -rf "${WPAI_HOME}/blueprints" "${WPAI_HOME}/wpai-cli.tgz" "${WPAI_HOME}/packages" || true; fi
   echo "[wpai] Configured Condition B (Discovery Skill + Capability Registry + Context Files)."
   exit 0
 fi
 
-# Condition C: Pre-warm @wp-playground/cli@3.1.68 if Node >= 24.18 is available (upgrade Node 22 -> 24 when apt/curl exists).
-if command -v node >/dev/null 2>&1; then
-  NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
-  if [[ "${NODE_MAJOR}" -lt 24 ]] && [[ "$(id -u)" -eq 0 ]] && command -v apt-get >/dev/null 2>&1 && command -v curl >/dev/null 2>&1; then
+# Condition C: Pre-warm @wp-playground/cli@3.1.68 & wpai-cli when Node >= 24.18.0 is available (upgrading via NodeSource 24.x when possible).
+node_meets_floor() {
+  command -v node >/dev/null 2>&1 || return 1
+  node -e '
+    const [maj, min] = process.versions.node.split(".").map(Number);
+    process.exit(maj > 24 || (maj === 24 && min >= 18) ? 0 : 1);
+  ' >/dev/null 2>&1
+}
+
+if command -v node >/dev/null 2>&1 && ! node_meets_floor; then
+  if [[ "$(id -u)" -eq 0 ]] && command -v apt-get >/dev/null 2>&1 && command -v curl >/dev/null 2>&1; then
     export DEBIAN_FRONTEND=noninteractive
     curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
       && apt-get install -y --no-install-recommends nodejs \
       && rm -rf /var/lib/apt/lists/*
   fi
+  if ! node_meets_floor; then
+    echo "Error: Condition C requires Node.js >= 24.18.0 (found $(node -v 2>/dev/null || echo none))." >&2
+    exit 1
+  fi
 fi
 
-if command -v npm >/dev/null 2>&1; then
+if command -v npm >/dev/null 2>&1 && node_meets_floor; then
   npm install -g @wp-playground/cli@3.1.68 --no-audit --no-fund
   if [[ -f "${WPAI_HOME}/wpai-cli.tgz" ]]; then
     npm install -g "${WPAI_HOME}/wpai-cli.tgz" --no-audit --no-fund

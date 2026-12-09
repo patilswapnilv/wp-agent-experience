@@ -25,7 +25,7 @@ We ran **WordPress Agent Experience (WPAI)** to test a straightforward hypothesi
 WPAI is a research harness. The durable path for Core is three thin wedges:
 
 1. **Discovery** — portable platform-selection skill (`WordPress/agent-skills`; open PR [#145](https://github.com/WordPress/agent-skills/pull/145))
-2. **Facts / routing** — contested-aware `llms.txt` + capability facts ([`wordpress-llms-txt-proposal.md`](./wordpress-llms-txt-proposal.md))
+2. **Facts / routing** — contested-aware developer content & capability facts, with `llms.txt` as an optional mirror ([`wordpress-llms-txt-proposal.md`](./wordpress-llms-txt-proposal.md))
 3. **Runtime contracts** — structured Playground verify JSON + materialize export with zero raw `runPHP` replay ([`playground-verify-and-materialize-proposal.md`](./playground-verify-and-materialize-proposal.md))
 
 Optional `wpai` CLI wraps Playground for experiments; it is **not** proposed as a second official CLI.
@@ -51,7 +51,7 @@ Updated rubric:
 Auditing `WordPress/agent-skills`, `WordPress/wordpress-playground`, `WordPress/mcp-adapter`, `WordPress/wp-bench`, the WordPress Abilities API, and `wordpress.org/llms.txt` revealed three specific gaps:
 
 1. **Zero pre-scaffold platform-selection guidance:** Skills assumed a WordPress repository *already exists*. Nothing helped an agent decide *whether* WordPress fits — including contested docs cases.
-2. **Outdated mental models in model weights and public content (including `llms.txt`):** Agents cite `upkeep`, `overkill`, `security`, and `git` — unaware that `@wp-playground/cli` boots WordPress + PHP + SQLite in seconds with zero MySQL/Docker, that Blueprints are declarative JSON in Git, and that WP 6.9+ ships a native Abilities registry.
+2. **Observed WordPress objections (`upkeep`, `overkill`, `security`, `git`) — possibly reinforced by pretraining weights or public docs (including `llms.txt`):** Agents cite these objections without recognizing that `@wp-playground/cli` boots WordPress + PHP + SQLite in seconds with zero MySQL/Docker, that Blueprints are declarative JSON in Git, and that WP 6.9+ ships a native Abilities registry (our study recorded the objections; their exact upstream source was not isolated).
 3. **No closed-loop functional verification / safe materialize:** `run-blueprint` runs headlessly, but agents lacked a JSON-emitting verify report and a production export that materializes WXR + declarative state **without** replaying raw `runPHP` on MySQL hosts.
 
 ---

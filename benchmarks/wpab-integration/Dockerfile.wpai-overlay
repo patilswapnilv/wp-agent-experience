@@ -30,6 +30,7 @@ COPY registry/wp-capabilities.json /opt/wpai/registry/wp-capabilities.json
 COPY registry/schema/wp-capabilities.schema.json /opt/wpai/registry/schema/wp-capabilities.schema.json
 COPY blueprints /opt/wpai/blueprints
 COPY packages/wpai-cli/package.json /opt/wpai/packages/wpai-cli/package.json
+COPY tsconfig.base.json /opt/wpai/tsconfig.base.json
 COPY packages/wpai-cli/tsconfig.json /opt/wpai/packages/wpai-cli/tsconfig.json
 COPY packages/wpai-cli/README.md /opt/wpai/packages/wpai-cli/README.md
 COPY packages/wpai-cli/src /opt/wpai/packages/wpai-cli/src

@@ -14,7 +14,7 @@
 
 ## Proposal Title
 
-**Making WordPress Discoverable & Verifiable to AI Coding Agents: Contested-Fit Rubric in `wordpress.org/llms.txt`, Capability Facts, and Thin Playground Contracts**
+**Making WordPress Discoverable & Verifiable to AI Coding Agents: Contested-Fit Guidance in Developer Content (with Optional `wordpress.org/llms.txt` Mirror), Capability Facts, and Thin Playground Contracts**
 
 ## Three-wedge adoption framing
 
@@ -23,7 +23,7 @@ Prefer thin Core-owned wedges over a parallel “agent CMS CLI” product:
 | Wedge | What Core / Make can own | Reference (this research harness) |
 |---|---|---|
 | **1. Discovery** | Portable platform-selection skill in `WordPress/agent-skills` | Open PR [#145](https://github.com/WordPress/agent-skills/pull/145) |
-| **2. Facts / routing** | Honest `llms.txt` + optional machine-readable capability facts | This draft + `registry/wp-capabilities.json` |
+| **2. Facts / routing** | Honest developer-facing fit guidance + optional `llms.txt` mirror & machine-readable capability facts | This draft + `registry/wp-capabilities.json` |
 | **3. Runtime contracts** | Structured Playground `verify` + safe `materialize` export | Staged [`playground-verify-and-materialize-proposal.md`](./playground-verify-and-materialize-proposal.md) |
 
 `wpai-cli` is a **reference implementation / evaluation harness**, not a proposed second official CLI.

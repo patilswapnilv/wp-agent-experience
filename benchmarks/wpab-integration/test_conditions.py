@@ -125,6 +125,7 @@ class ConditionSpec(unittest.TestCase):
                     str(bundle),
                     "--target-home",
                     str(fake_home),
+                    "--only-target-home",
                     "--workdir",
                     str(fake_app),
                 ],
@@ -149,6 +150,36 @@ class ConditionSpec(unittest.TestCase):
                 if f.is_file()
             }
             self.assertEqual(actual_files, fixture_map)
+
+
+    def test_setup_script_leaves_workspace_untouched_when_workdir_omitted(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        fake_home = tmp / "home-local"
+        fake_home.mkdir()
+        repo_root = c.HERE.parents[1]
+        staged_wpai = tmp / "wpai-home"
+        shutil.copytree(repo_root / "skills", staged_wpai / "skills")
+        shutil.copytree(repo_root / "registry", staged_wpai / "registry")
+        shutil.copytree(c.HERE / "system-prompts", staged_wpai / "system-prompts")
+        subprocess.run(
+            [
+                "bash",
+                str(c.HERE / "setup-wpai-env.sh"),
+                "--condition",
+                "B",
+                "--wpai-home",
+                str(staged_wpai),
+                "--target-home",
+                str(fake_home),
+                "--only-target-home",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertTrue((fake_home / ".agents/skills/wp-platform-selection/SKILL.md").is_file())
+        self.assertTrue((fake_home / ".wpai/wp-capabilities.json").is_file())
 
 
 if __name__ == "__main__":
