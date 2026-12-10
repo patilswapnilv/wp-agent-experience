@@ -5,9 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.3.0] — unreleased
+## [0.3.1] — 2026-12-09
 
-First npm release since `0.2.1`. It includes everything tagged as `v0.2.2` (that tag never reached npm because the publish workflow could not authenticate), plus the changes below.
+### Added
+
+- **`wpai install-skill` one-command skill installer** (`--agent <agents|claude|cursor|codex|antigravity|opencode|all>`, `--global`, `--dir`, `--dest`, `--force`, `--dry-run`, `--json`): installs `skills/wp-platform-selection/` together with `registry/wp-capabilities.json` bundled inside `references/` so coding agents and `evaluate-fit.mjs` work out of the box without cloning this repository.
+- **README visual assets & reproducible generators:** replaced the hero quickstart GIF placeholder (`docs/assets/quickstart.gif`, recorded from live WordPress Playground WASM execution via `scripts/generate-quickstart-gif.py`) and the 63-run results chart placeholder (`docs/assets/results-chart.svg`, generated from `benchmarks/results/summary*.json` via `scripts/generate-results-chart.py` with CI `--check` drift verification).
+
+## [0.3.0] — 2026-12-09
+
+Promoted to `main` in [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) (`4fad689`); tagged `v0.3.0` and published to npm on 2026-12-09 as the first npm release since `0.2.1`. It includes everything tagged as `v0.2.2` (that tag never reached npm because the publish workflow could not authenticate), plus the changes below.
 
 ### Breaking
 
@@ -38,7 +45,9 @@ First npm release since `0.2.1`. It includes everything tagged as `v0.2.2` (that
 
 ### Fixed
 
-- `wpai init --name` now applies the name to the preset's `content.wxr`, not only the site title. Previously every preset's WXR kept its default name, so the scaffolded `small-business` homepage said "Welcome to Hearthstone Bakery" even with `--name "Sunrise Bakery"`, and the commerce and publishing headings showed the same mismatch. The name is markup-escaped. Commerce's alternate `blueprint.woocommerce.json` now receives `--name`, `--wp` and `--php` too.
+- `wpai init --name` now validates `--name` against XML 1.0 character ranges before writing files, applies the name to the preset's `content.wxr` (markup-escaped, with `$` replacement patterns inserted literally), and updates commerce's alternate `blueprint.woocommerce.json` with `--name`, `--wp` and `--php`. Previously every preset's WXR kept its default name, so the scaffolded `small-business` homepage said "Welcome to Hearthstone Bakery" even with `--name "Sunrise Bakery"`, and the commerce and publishing headings showed the same mismatch.
+- `evaluate-fit.mjs` automatically resolves `references/wp-capabilities.json` when installed inside `.agents/skills/wp-platform-selection/` and uses `fs.realpathSync` in its CLI entrypoint check for symlinked working paths (such as macOS `/var` → `/private/var`).
+- Harbor `setup-wpai-env.sh` keeps `/app` free of `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` context hints under Condition D (unprompted discovery).
 - Publishing preset: imported posts are reassigned to their intended authors after WXR import.
 - FSE preset READMEs: correct Playground `--mount` commands.
 
@@ -73,7 +82,8 @@ First npm release since `0.2.1`. It includes everything tagged as `v0.2.2` (that
 
 - Initial research release: discovery skill, capability registry, `wpai` CLI wrapping `@wp-playground/cli`, three presets, and the 36-run main study.
 
-[Unreleased]: https://github.com/patilswapnilv/wp-agent-experience/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/patilswapnilv/wp-agent-experience/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/patilswapnilv/wp-agent-experience/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/patilswapnilv/wp-agent-experience/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/patilswapnilv/wp-agent-experience/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/patilswapnilv/wp-agent-experience/releases/tag/v0.2.1

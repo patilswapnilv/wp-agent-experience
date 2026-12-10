@@ -27,7 +27,11 @@ npx wpai-cli export ./my-bakery --out ./dist-wp
 ```
 
 ```bash
-# 0.3.0 CLI conveniences (pending publish to npm, where 0.2.1 is currently latest):
+# Install the portable platform-selection skill + capability registry in one command:
+npx wpai-cli install-skill                        # -> .agents/skills/wp-platform-selection
+npx wpai-cli install-skill --agent claude         # -> .claude/skills/wp-platform-selection (add --global for ~/.claude/skills)
+
+# CLI conveniences:
 wpai validate ./my-bakery --json                  # resolves <dir>/blueprint.json or a .json file
 wpai export ./my-bakery --out ./dist-wp --dry-run # zero-write bundle/state/secret preview (--out untouched)
 ```
