@@ -34,7 +34,7 @@ Promoted to `main` in [PR #38](https://github.com/patilswapnilv/wp-agent-experie
 - `@wp-playground/cli` pinned to `3.1.68` (was `3.1.66`).
 - `wpai export` and materialization exclude the temporary `wordpress-importer` plugin that Playground installs during WXR import; `setup.sh` pins it separately.
 - Repository-level `npm` overrides for `ws` (`^8.23.1`) and `qs` (`^6.17.1`) clear `npm audit` for installs of this repository. They do not apply when `wpai-cli` is installed from npm, so dependent projects still resolve `ws@8.21.0` through `@wp-playground/cli@3.1.68` until upstream updates it.
-- README rewritten for first-time users; internal process files moved to [`docs/internal/`](./docs/internal/).
+- README rewritten for first-time users; internal process files moved to `docs/internal/`.
 
 ### Fixed
 

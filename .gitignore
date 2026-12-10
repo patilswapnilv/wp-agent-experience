@@ -14,5 +14,6 @@ tmp/
 .tmp/
 .wpai-tmp/
 benchmarks/results/sandboxes/
+docs/internal/
 *.zip
 __pycache__/
