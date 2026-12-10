@@ -672,6 +672,23 @@ async function main(): Promise<number> {
           return 1;
         }
 
+        for (const boolName of ['global', 'force', 'dry-run'] as const) {
+          if (
+            Object.hasOwn(flags, boolName) &&
+            typeof flags[boolName] === 'string' &&
+            flags[boolName] !== 'true' &&
+            flags[boolName] !== 'false'
+          ) {
+            const msg = `Invalid --${boolName} value "${flags[boolName]}". Expected true or false.`;
+            if (asJson) {
+              console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+            } else {
+              console.error(`Error: ${msg}`);
+            }
+            return 1;
+          }
+        }
+
         const result = installSkill({
           agent: agentFlag,
           dir: getStringFlag(flags, 'dir'),

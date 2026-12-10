@@ -101,7 +101,6 @@ def capture_live_session() -> list[tuple[str, list[str]]]:
         result: list[str] = []
         raw_lines = raw.splitlines()
         pass_lines = [ln for ln in raw_lines if ln.strip().startswith("[PASS]")]
-        shown_passes = 0
         omitted_reported = False
         for ln in raw_lines:
             # Trim long `Files:` list neatly to one line so terminal stays scannable
@@ -117,7 +116,6 @@ def capture_live_session() -> list[tuple[str, list[str]]]:
                 idx = pass_lines.index(ln)
                 if idx < 4 or idx >= len(pass_lines) - 3:
                     result.append(ln[:max_width])
-                    shown_passes += 1
                 elif not omitted_reported:
                     hidden = len(pass_lines) - keep_checks
                     if hidden > 0:

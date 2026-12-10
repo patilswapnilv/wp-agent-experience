@@ -35,7 +35,7 @@
 
 ## Quickstart
 
-Requires **Node.js 24.18 or later** and `wpai-cli` **0.3.0 or later**. Nothing else to install.
+Requires **Node.js 24.18 or later** and `wpai-cli` **0.3.1 or later**. Nothing else to install.
 
 ```bash
 # 1. Ask whether WordPress fits the request

@@ -13,9 +13,10 @@
 | `v0.2.0` | Shipped line | MCP server, production export bridge, 3 additional blueprints, held-out + Condition D evidence |
 | `0.2.1` | Shipped | Published to npm 2026-11-26 |
 | `0.2.2` | Tagged, never on npm (BLK-004) | Bundled registry/skills in npm tarball, path hardening (`T6`), `test:pack`, Stage 2 materialized export, Gate 3 MariaDB parity CI |
-| **`v0.3.0`** | **Latest on npm** (promoted via [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38), tag on `4fad689`) | Node `>=24.18.0` (`.nvmrc`), `@wp-playground/cli@3.1.68`, FSE-first presets, `wpai export --dry-run` (`T7`), `wpai validate <dir>`, contested docs in skill/registry, stricter registry validation, `required_theme` verify check, WPCS gate, macOS CI, Harbor A–D condition spec, product-facing `README.md` & `CHANGELOG.md` |
+| `v0.3.0` | Shipped on npm (promoted via [PR #38](https://github.com/patilswapnilv/wp-agent-experience/pull/38), tag on `4fad689`) | Node `>=24.18.0` (`.nvmrc`), `@wp-playground/cli@3.1.68`, FSE-first presets, `wpai export --dry-run` (`T7`), `wpai validate <dir>`, contested docs in skill/registry, stricter registry validation, `required_theme` verify check, WPCS gate, macOS CI, Harbor A–D condition spec, product-facing `README.md` & `CHANGELOG.md` |
+| **`v0.3.1`** | **Active release (`0.3.1`)** | `wpai install-skill` one-command skill + registry installer (`--agent`, `--global`, `--dir`, `--dest`, `--force`, `--dry-run`, `--json`), README quickstart GIF + 63-run results SVG chart & drift check |
 
-Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag remains valid historical evidence, but the active version is **`0.3.0`**, which is also the latest npm release.
+Do **not** describe the project as “RC-only `v0.1.0-rc.1`” — that tag remains valid historical evidence, while the active release line is **`0.3.1`**.
 
 ## Upstream Status (Truthful)
 

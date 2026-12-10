@@ -96,8 +96,14 @@ function agentSubdirs(
   }
 }
 
+interface ResolvedSkillTarget {
+  targetDir: string;
+  /** Optional base directory (workspace or home) whose relative child segments must all be real directories. */
+  anchorRoot?: string;
+}
+
 function resolveTargetDirs(options: InstallSkillOptions): {
-  targets: string[];
+  resolvedTargets: ResolvedSkillTarget[];
   agent: SkillAgentTarget | 'custom';
   scope: 'workspace' | 'global' | 'custom';
 } {
@@ -116,7 +122,7 @@ function resolveTargetDirs(options: InstallSkillOptions): {
       throw new Error('Invalid --dest path: cannot be empty.');
     }
     return {
-      targets: [path.resolve(trimmed)],
+      resolvedTargets: [{ targetDir: path.resolve(trimmed) }],
       agent: 'custom',
       scope: 'custom',
     };
@@ -135,56 +141,79 @@ function resolveTargetDirs(options: InstallSkillOptions): {
   if (agent === 'all') {
     const expanded: Array<Exclude<SkillAgentTarget, 'all'>> = ['agents', 'claude', 'cursor'];
     const seen = new Set<string>();
-    const targets: string[] = [];
+    const resolvedTargets: ResolvedSkillTarget[] = [];
     for (const item of expanded) {
       const resolved = path.join(baseRoot, agentSubdirs(item, isGlobal));
       if (!seen.has(resolved)) {
         seen.add(resolved);
-        targets.push(resolved);
+        resolvedTargets.push({ targetDir: resolved, anchorRoot: baseRoot });
       }
     }
     return {
-      targets,
+      resolvedTargets,
       agent,
       scope: isGlobal ? 'global' : 'workspace',
     };
   }
 
   return {
-    targets: [path.join(baseRoot, agentSubdirs(agent, isGlobal))],
+    resolvedTargets: [{ targetDir: path.join(baseRoot, agentSubdirs(agent, isGlobal)), anchorRoot: baseRoot }],
     agent,
     scope: isGlobal ? 'global' : 'workspace',
   };
 }
 
-function assertNoSymlinkChain(targetPath: string): void {
-  const abs = path.resolve(targetPath);
-  const parts = abs.split(path.sep);
-  let current = abs.startsWith(path.sep) ? path.sep : parts[0] ?? '';
-  const startIdx = abs.startsWith(path.sep) ? 1 : 1;
+/**
+ * Guard against writing through symlinks without false-positive failures on macOS
+ * system root symlinks (such as `/var` -> `/private/var` for `os.tmpdir()`).
+ *
+ * - Walks upward from `targetDir` to the deepest existing filesystem entry (using
+ *   `lstatSync` so dangling symlinks are also caught) and rejects if it is a symlink.
+ * - When `anchorRoot` is provided (`--dir` or `--global`), also verifies `anchorRoot`
+ *   itself and every relative segment under `anchorRoot` is not a symlink.
+ */
+function assertSafeInstallTarget(item: ResolvedSkillTarget): void {
+  const targetAbs = path.resolve(item.targetDir);
 
-  for (let i = startIdx; i < parts.length; i++) {
-    const segment = parts[i];
-    if (!segment) continue;
-    current = path.join(current, segment);
-    if (fs.existsSync(current)) {
-      const st = fs.lstatSync(current);
-      if (st.isSymbolicLink()) {
-        throw new Error(`Refusing to install skill through symlink path: ${current}`);
+  if (item.anchorRoot !== undefined) {
+    const rootAbs = path.resolve(item.anchorRoot);
+    const rootStat = fs.lstatSync(rootAbs, { throwIfNoEntry: false });
+    if (rootStat) {
+      if (rootStat.isSymbolicLink()) {
+        throw new Error(`Refusing to install skill through symlink directory: ${rootAbs}`);
       }
-    } else {
-      try {
-        const dangling = fs.lstatSync(current);
-        if (dangling.isSymbolicLink()) {
-          throw new Error(`Refusing to install skill onto dangling symlink: ${current}`);
-        }
-      } catch (err) {
-        if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
-          throw err;
-        }
+      if (!rootStat.isDirectory()) {
+        throw new Error(`Target base path exists and is not a directory: ${rootAbs}`);
+      }
+    }
+    const rel = path.relative(rootAbs, targetAbs);
+    const segments = rel.split(path.sep).filter(Boolean);
+    let cursor = rootAbs;
+    for (const seg of segments) {
+      cursor = path.join(cursor, seg);
+      const st = fs.lstatSync(cursor, { throwIfNoEntry: false });
+      if (!st) break;
+      if (st.isSymbolicLink()) {
+        throw new Error(`Refusing to install skill through symlink path: ${cursor}`);
+      }
+    }
+  }
+
+  let probe = targetAbs;
+  while (true) {
+    const st = fs.lstatSync(probe, { throwIfNoEntry: false });
+    if (st) {
+      if (st.isSymbolicLink()) {
+        throw new Error(`Refusing to install skill through symlink path: ${probe}`);
+      }
+      if (probe !== targetAbs && !st.isDirectory()) {
+        throw new Error(`Parent path exists and is not a directory: ${probe}`);
       }
       break;
     }
+    const parent = path.dirname(probe);
+    if (parent === probe) break;
+    probe = parent;
   }
 }
 
@@ -219,16 +248,18 @@ function collectSkillRelativeFiles(srcDir: string): string[] {
 export function installSkill(options: InstallSkillOptions = {}): InstallSkillResult {
   const { dir: srcDir, source } = resolveSkillSourceDir();
   const registryPath = findRegistryPath();
-  const { targets, agent, scope } = resolveTargetDirs(options);
+  const { resolvedTargets, agent, scope } = resolveTargetDirs(options);
+  const targets = resolvedTargets.map((t) => t.targetDir);
   const force = Boolean(options.force);
   const dryRun = Boolean(options.dryRun);
 
   // Preflight every target before touching the filesystem
   let anyExistingNonEmpty = false;
-  for (const targetDir of targets) {
-    assertNoSymlinkChain(targetDir);
-    if (fs.existsSync(targetDir)) {
-      const st = fs.lstatSync(targetDir);
+  for (const item of resolvedTargets) {
+    assertSafeInstallTarget(item);
+    const { targetDir } = item;
+    const st = fs.lstatSync(targetDir, { throwIfNoEntry: false });
+    if (st) {
       if (!st.isDirectory()) {
         throw new Error(`Skill destination exists and is not a directory: ${targetDir}`);
       }
