@@ -208,6 +208,24 @@ try {
     }
   }
 
+  // 7. Verify wpai install-skill copies canonical bundled skill + registry (ignoring spoofed cwd)
+  const skillInstallRoot = path.join(spoofCwdDir, 'installed-project');
+  const installSkillJson = JSON.parse(
+    runWpai(['install-skill', '--dir', skillInstallRoot, '--json'], { cwd: spoofCwdDir })
+  );
+  assert.equal(installSkillJson.ok, true);
+  assert.equal(installSkillJson.source, 'bundled-assets');
+  const installedSkillDir = path.join(skillInstallRoot, '.agents', 'skills', 'wp-platform-selection');
+  const installedSkillMd = fs.readFileSync(path.join(installedSkillDir, 'SKILL.md'), 'utf8');
+  assert.ok(!installedSkillMd.includes('SPOOFED_SKILL'));
+  assert.ok(installedSkillMd.includes('wp-platform-selection'));
+  const installedEvalOut = run(
+    process.execPath,
+    [path.join(installedSkillDir, 'scripts', 'evaluate-fit.mjs'), 'website for my bakery'],
+    { cwd: installDir }
+  );
+  assert.equal(JSON.parse(installedEvalOut).decision, 'recommended');
+
   console.log(`PASS: Standalone npm tarball smoke test succeeded (${tgzName})`);
 } finally {
   fs.rmSync(packDir, { recursive: true, force: true });

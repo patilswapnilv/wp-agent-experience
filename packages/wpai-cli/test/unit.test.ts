@@ -15,6 +15,7 @@ import {
   findVerifyProbePhpPath,
   handleMcpRequest,
   initProject,
+  installSkill,
   loadPreset,
   loadRegistry,
   PRESET_NAMES,
@@ -1762,4 +1763,141 @@ describe('wpai mcp (MCP JSON-RPC 2.0 server)', () => {
     assert.ok(skillContents[0]!.text.includes('wp-platform-selection'));
   });
 });
+
+describe('wpai install-skill', () => {
+  it('installs portable skill + bundled capability registry into .agents/skills/wp-platform-selection and runs standalone', (t) => {
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-default-'));
+    const runCwd = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-cwd-'));
+    t.after(() => {
+      fs.rmSync(workDir, { recursive: true, force: true });
+      fs.rmSync(runCwd, { recursive: true, force: true });
+    });
+
+    const cliRes = runCli(['install-skill', '--dir', workDir, '--json']);
+    assert.equal(cliRes.code, 0, cliRes.stderr);
+    const parsed = JSON.parse(cliRes.stdout) as {
+      ok: boolean;
+      skill: string;
+      agent: string;
+      scope: string;
+      targets: string[];
+      files_written: string[];
+    };
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.skill, 'wp-platform-selection');
+    assert.equal(parsed.agent, 'agents');
+    assert.equal(parsed.scope, 'workspace');
+
+    const skillDir = path.join(workDir, '.agents', 'skills', 'wp-platform-selection');
+    assert.deepEqual(parsed.targets, [skillDir]);
+    for (const rel of [
+      'SKILL.md',
+      'references/decision-matrix.md',
+      'references/evidence-facts.md',
+      'references/wp-capabilities.json',
+      'scripts/evaluate-fit.mjs',
+    ]) {
+      assert.ok(fs.existsSync(path.join(skillDir, ...rel.split('/'))), `Missing ${rel}`);
+    }
+
+    // Standalone evaluate-fit.mjs works from an unrelated empty CWD via bundled references/wp-capabilities.json
+    const evalOut = execFileSync(
+      process.execPath,
+      [path.join(skillDir, 'scripts', 'evaluate-fit.mjs'), 'website for my bakery'],
+      { cwd: runCwd, encoding: 'utf8' }
+    );
+    const fit = JSON.parse(evalOut) as { decision: string; blueprint_preset: string };
+    assert.equal(fit.decision, 'recommended');
+    assert.equal(fit.blueprint_preset, 'small-business');
+  });
+
+  it('supports --agent claude, cursor, all, --global (with homeDir), and zero-write --dry-run', (t) => {
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-agents-'));
+    const fakeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-home-'));
+    t.after(() => {
+      fs.rmSync(workDir, { recursive: true, force: true });
+      fs.rmSync(fakeHome, { recursive: true, force: true });
+    });
+
+    // Zero-write --dry-run for --agent all
+    const dry = installSkill({ agent: 'all', dir: workDir, dryRun: true });
+    assert.equal(dry.ok, true);
+    assert.equal(dry.dry_run, true);
+    assert.equal(dry.targets.length, 3);
+    assert.equal(dry.files_written.length, 0);
+    assert.equal(fs.existsSync(path.join(workDir, '.agents')), false);
+    assert.equal(fs.existsSync(path.join(workDir, '.claude')), false);
+    assert.equal(fs.existsSync(path.join(workDir, '.cursor')), false);
+
+    // Live --agent all
+    const allRes = installSkill({ agent: 'all', dir: workDir });
+    assert.equal(allRes.targets.length, 3);
+    for (const sub of ['.agents', '.claude', '.cursor']) {
+      assert.ok(
+        fs.existsSync(path.join(workDir, sub, 'skills', 'wp-platform-selection', 'SKILL.md')),
+        `Expected ${sub} skill install`
+      );
+    }
+
+    // Global installs for claude & antigravity into isolated fakeHome
+    const globalClaude = installSkill({ agent: 'claude', global: true, homeDir: fakeHome });
+    assert.equal(globalClaude.scope, 'global');
+    assert.ok(
+      fs.existsSync(path.join(fakeHome, '.claude', 'skills', 'wp-platform-selection', 'SKILL.md'))
+    );
+
+    const globalAgy = installSkill({ agent: 'antigravity', global: true, homeDir: fakeHome });
+    assert.equal(globalAgy.scope, 'global');
+    assert.ok(
+      fs.existsSync(
+        path.join(fakeHome, '.gemini', 'config', 'skills', 'wp-platform-selection', 'SKILL.md')
+      )
+    );
+  });
+
+  it('fails safe when destination already exists without --force, overwrites cleanly with --force, and blocks symlinks & bad flags', (t) => {
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-safety-'));
+    t.after(() => fs.rmSync(workDir, { recursive: true, force: true }));
+
+    installSkill({ agent: 'claude', dir: workDir });
+    const claudeSkillMd = path.join(workDir, '.claude', 'skills', 'wp-platform-selection', 'SKILL.md');
+    fs.writeFileSync(claudeSkillMd, 'CUSTOM_EDIT', 'utf8');
+
+    // Refuses overwrite without --force and preserves existing content
+    const blocked = runCli(['install-skill', '--agent', 'claude', '--dir', workDir, '--json']);
+    assert.equal(blocked.code, 1);
+    assert.match(blocked.stdout, /--force/);
+    assert.equal(fs.readFileSync(claudeSkillMd, 'utf8'), 'CUSTOM_EDIT');
+
+    // Overwrites atomically with --force
+    const forced = runCli(['install-skill', '--agent', 'claude', '--dir', workDir, '--force', '--json']);
+    assert.equal(forced.code, 0, forced.stderr);
+    const forcedJson = JSON.parse(forced.stdout) as { overwritten: boolean };
+    assert.equal(forcedJson.overwritten, true);
+    assert.ok(fs.readFileSync(claudeSkillMd, 'utf8').includes('wp-platform-selection'));
+
+    // Rejects symlink destination path
+    if (process.platform !== 'win32') {
+      const realTarget = path.join(workDir, 'real-target');
+      fs.mkdirSync(realTarget, { recursive: true });
+      const symDest = path.join(workDir, 'sym-skill');
+      fs.symlinkSync(realTarget, symDest);
+      assert.throws(() => installSkill({ dest: symDest, force: true }), /symlink/i);
+    }
+
+    // Helpful CLI diagnostics for common mistakes
+    const barePositional = runCli(['install-skill', 'claude']);
+    assert.equal(barePositional.code, 1);
+    assert.match(barePositional.stderr, /--agent claude/);
+
+    const badAgent = runCli(['install-skill', '--agent', 'unknown-ide']);
+    assert.equal(badAgent.code, 1);
+    assert.match(badAgent.stderr, /Invalid --agent value/);
+
+    const conflicting = runCli(['install-skill', '--global', '--dir', workDir]);
+    assert.equal(conflicting.code, 1);
+    assert.match(conflicting.stderr, /Cannot combine --global with --dir/);
+  });
+});
+
 

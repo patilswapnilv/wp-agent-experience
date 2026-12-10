@@ -21,9 +21,9 @@
 
 </div>
 
-<!-- TODO(demo-gif): replace this block with a ~20s terminal recording of the three quickstart commands,
-     e.g. docs/assets/quickstart.gif embedded as a Markdown image with alt text "wpai quickstart demo" -->
-> **Demo GIF — placeholder.** A short recording of the quickstart below (check fit → scaffold → verify) will go here.
+<p align="center">
+  <img src="./docs/assets/quickstart.gif" alt="wpai quickstart demo: check-fit, init, verify in WordPress Playground, and contested docs restraint" width="840" />
+</p>
 
 ---
 
@@ -79,10 +79,9 @@ In short: WordPress selection on suitable requests went from 0% to 100% with the
 
 **Read these numbers with the caveats below.** All 63 runs used a single model family, and the harness was built by the same author who built the skill. Raw data: [`benchmarks/results/`](./benchmarks/results/). Full method and analysis: [`docs/research-report.md`](./docs/research-report.md).
 
-<!-- TODO(results-chart): replace this block with a bar chart generated from benchmarks/results/summary.json
-     and summary-heldout.json (suitable-request WordPress selection rate per condition, with negative-control
-     specificity alongside), e.g. docs/assets/results-chart.svg -->
-> **Results chart — placeholder.** A chart of the table above, generated from [`benchmarks/results/`](./benchmarks/results/), will go here.
+<p align="center">
+  <img src="./docs/assets/results-chart.svg" alt="Bar chart of 63 controlled trials: WordPress selection on suitable requests rose from 0/15 (0%) at baseline to 15/15 (100%) with skill + wpai CLI and 6/6 (100%) unprompted, with 100% negative-control avoidance across all conditions" width="840" />
+</p>
 
 ## Limitations
 
@@ -97,7 +96,16 @@ These come from [`docs/research-report.md` §8](./docs/research-report.md#8-rema
 
 ## Use it with your agent
 
-**Skill.** Copy [`skills/wp-platform-selection/`](./skills/wp-platform-selection/) into your project's `.agents/skills/` directory (or your agent's skills directory), and copy [`registry/wp-capabilities.json`](./registry/wp-capabilities.json) into the skill's `references/` folder (`node .agents/skills/wp-platform-selection/scripts/evaluate-fit.mjs "<request>"` resolves `references/wp-capabilities.json` automatically, or pass `--registry <path>`). That matches the setup used in the "never mentioned" condition above, where it was the only change from baseline. The skill is also proposed upstream as [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145).
+**Skill (one command).** Install [`skills/wp-platform-selection/`](./skills/wp-platform-selection/) (plus [`registry/wp-capabilities.json`](./registry/wp-capabilities.json) bundled inside `references/`) directly into your workspace or global agent config:
+
+```bash
+npx wpai-cli install-skill                        # -> .agents/skills/wp-platform-selection (Codex, Antigravity, OpenCode)
+npx wpai-cli install-skill --agent claude         # -> .claude/skills/wp-platform-selection (Claude Code)
+npx wpai-cli install-skill --agent cursor         # -> .cursor/skills/wp-platform-selection (Cursor)
+npx wpai-cli install-skill --agent all            # -> .agents/, .claude/, and .cursor/ in one command
+```
+
+Add `--global` to install into your user-level skills folder (for example `~/.claude/skills/` or `~/.agents/skills/`), or `--force` to update an existing copy. That `.agents/skills/` setup matches the "never mentioned" condition above, where it was the only change from baseline. The skill is also proposed upstream as [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145).
 
 **MCP server.** Add `wpai` to any MCP client:
 
@@ -136,6 +144,7 @@ Install globally for the shorter `wpai` command: `npm install -g wpai-cli`. Pack
 
 | Command | Description |
 |---|---|
+| `wpai install-skill` | Install `wp-platform-selection` + capability registry (`--agent claude\|cursor\|codex\|antigravity\|all`, `--global`, `--force`) |
 | `wpai check-fit "<request>"` | Does WordPress fit? (`recommended`, `contested`, `not_recommended`, or asks for clarification) |
 | `wpai catalog` | Capabilities and presets |
 | `wpai init <preset>` | Scaffold a Blueprint, block theme, content and `verify.json` |

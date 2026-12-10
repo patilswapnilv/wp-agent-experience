@@ -1,5 +1,14 @@
 # STATUS.md — Mission Status Log
 
+## Checkpoint — Launch Assets, `wpai install-skill` & Outreach Kit (2026-12-09)
+
+- **README visual placeholders replaced:** Generated [`docs/assets/results-chart.svg`](../../docs/assets/results-chart.svg) directly from `benchmarks/results/summary.json` + `summary-heldout.json` via [`scripts/generate-results-chart.py`](../../scripts/generate-results-chart.py) (with `--check` drift test in `benchmarks/harness/test_harness.py`), and recorded [`docs/assets/quickstart.gif`](../../docs/assets/quickstart.gif) from live Playground WASM execution via [`scripts/generate-quickstart-gif.py`](../../scripts/generate-quickstart-gif.py).
+- **One-command skill installer (`wpai install-skill`):** Added [`packages/wpai-cli/src/skill-install.ts`](../../packages/wpai-cli/src/skill-install.ts) + CLI subcommand supporting `--agent <agents|claude|cursor|codex|antigravity|opencode|all>`, `--global`, `--dir`, `--dest`, `--force`, `--dry-run`, and `--json`, automatically bundling `references/wp-capabilities.json` alongside `SKILL.md`.
+- **Outreach & launch kit staged locally:** Added [`docs/internal/LAUNCH-KIT.md`](./LAUNCH-KIT.md) (WP media/newsletter pitches, Show HN post, 5-post X/Bluesky thread, LinkedIn post, and MCP/Skill directory listings; **unsubmitted**, zero external posts sent).
+- **Verified:** Node 24 build + `npm run validate` + `62/62` Node unit tests + `npm run test:pack` + `20/20` Python harness tests all green.
+
+---
+
 ## Checkpoint — `wpai-cli@0.3.0` Released (2026-12-09)
 
 - **Released:** release PR [#38](https://github.com/patilswapnilv/wp-agent-experience/pull/38) merged to `main` (`4fad689`); annotated tag `v0.3.0` pushed; [publish run](https://github.com/patilswapnilv/wp-agent-experience/actions/runs/48361586456) passed the release gate and published `wpai-cli@0.3.0` via npm Trusted Publishing (OIDC) with SLSA provenance. [GitHub Release v0.3.0](https://github.com/patilswapnilv/wp-agent-experience/releases/tag/v0.3.0).

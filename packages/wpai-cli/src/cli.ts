@@ -5,6 +5,7 @@ import { getPackageVersion } from './paths.js';
 import { bootBlueprint, verifyBlueprint, verifyTarget } from './playground.js';
 import { initProject, isValidPreset } from './presets.js';
 import { evaluateFit, loadRegistry, validateRegistry } from './registry.js';
+import { installSkill, isValidSkillAgent, SKILL_AGENT_TARGETS } from './skill-install.js';
 import { type ExportMode, PRESET_NAMES } from './types.js';
 import { validateBlueprintFile } from './validator.js';
 
@@ -21,6 +22,8 @@ const BOOLEAN_FLAGS = new Set([
   'dry-run',
   'allow-root',
   'headless',
+  'global',
+  'force',
   'help',
   'h',
   'version',
@@ -122,6 +125,7 @@ Usage:
   wpai verify-target <wp-path> --checks <verify.json> [--url <base-url>] [--allow-root] [--timeout <ms>] [--json]
   wpai export <dir-or-blueprint> [--out <dir>] [--mode <auto|materialized|static>] [--dry-run] [--allow-partial] [--timeout <ms>] [--wp <ver>] [--php <ver>] [--json]
   wpai mcp
+  wpai install-skill [--agent <${SKILL_AGENT_TARGETS.join('|')}>] [--dir <path>] [--dest <skill-dir>] [--global] [--force] [--dry-run] [--json]
   wpai catalog [--registry <path>] [--json]
   wpai check-fit "<prompt>" [--registry <path>] [--json]
   wpai validate-registry [path] [--schema <path>] [--json]
@@ -615,6 +619,97 @@ async function main(): Promise<number> {
 
       case 'mcp': {
         return await runMcpStdioServer();
+      }
+
+      case 'install-skill': {
+        if (positionals.length > 0) {
+          const first = positionals[0] ?? '';
+          const hint = isValidSkillAgent(first)
+            ? ` Did you mean "--agent ${first}"?`
+            : '';
+          const msg = `Unexpected positional argument "${first}".${hint} Usage: wpai install-skill [--agent <${SKILL_AGENT_TARGETS.join('|')}>] [--dir <path>] [--dest <skill-dir>] [--global] [--force] [--dry-run] [--json]`;
+          if (asJson) {
+            console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+          } else {
+            console.error(`Error: ${msg}`);
+          }
+          return 1;
+        }
+
+        let agentFlag: (typeof SKILL_AGENT_TARGETS)[number] | undefined;
+        if (Object.hasOwn(flags, 'agent')) {
+          const rawAgent = flags.agent;
+          if (typeof rawAgent !== 'string' || !isValidSkillAgent(rawAgent)) {
+            const shown = typeof rawAgent === 'string' ? rawAgent : '';
+            const msg = `Invalid --agent value "${shown}". Expected one of: ${SKILL_AGENT_TARGETS.join(', ')}.`;
+            if (asJson) {
+              console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+            } else {
+              console.error(`Error: ${msg}`);
+            }
+            return 1;
+          }
+          agentFlag = rawAgent;
+        }
+
+        if (Object.hasOwn(flags, 'dir') && typeof flags.dir !== 'string') {
+          const msg = 'Missing path for --dir. Usage: wpai install-skill --dir <project-dir>';
+          if (asJson) {
+            console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+          } else {
+            console.error(`Error: ${msg}`);
+          }
+          return 1;
+        }
+
+        if (Object.hasOwn(flags, 'dest') && typeof flags.dest !== 'string') {
+          const msg = 'Missing path for --dest. Usage: wpai install-skill --dest <skill-dir>';
+          if (asJson) {
+            console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+          } else {
+            console.error(`Error: ${msg}`);
+          }
+          return 1;
+        }
+
+        const result = installSkill({
+          agent: agentFlag,
+          dir: getStringFlag(flags, 'dir'),
+          dest: getStringFlag(flags, 'dest'),
+          global: getBoolFlag(flags, 'global'),
+          force: getBoolFlag(flags, 'force'),
+          dryRun: getBoolFlag(flags, 'dry-run'),
+        });
+
+        if (asJson) {
+          console.log(JSON.stringify(result, null, 2));
+        } else if (result.dry_run) {
+          console.log(
+            `[DRY RUN] Would install skill "${result.skill}" (${result.scope}, agent=${result.agent}, source=${result.source})`
+          );
+          for (const target of result.targets) {
+            console.log(`  Target: ${target}`);
+          }
+          console.log(`  Planned files (${result.planned_files.length}):`);
+          for (const file of result.planned_files) {
+            console.log(`    - ${file}`);
+          }
+        } else {
+          console.log(
+            `Installed skill "${result.skill}" (${result.scope}, agent=${result.agent}, source=${result.source})`
+          );
+          for (const target of result.targets) {
+            console.log(`  Location: ${target}`);
+          }
+          console.log(`  Files written: ${result.files_written.length} (includes references/wp-capabilities.json)`);
+          const firstTarget = result.targets[0];
+          if (firstTarget) {
+            console.log(
+              `\nVerify:\n  node "${firstTarget}/scripts/evaluate-fit.mjs" "website for my bakery"`
+            );
+          }
+        }
+        return 0;
       }
 
       default: {

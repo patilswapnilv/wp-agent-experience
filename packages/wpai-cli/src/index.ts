@@ -6,3 +6,4 @@ export * from './presets.js';
 export * from './playground.js';
 export * from './export.js';
 export * from './mcp.js';
+export * from './skill-install.js';
