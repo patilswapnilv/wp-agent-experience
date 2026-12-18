@@ -1898,6 +1898,50 @@ describe('wpai install-skill', () => {
     assert.equal(conflicting.code, 1);
     assert.match(conflicting.stderr, /Cannot combine --global with --dir/);
   });
+
+  it('preserves a destination populated after preflight during staging when --force is not given', (t) => {
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-race-'));
+    t.after(() => fs.rmSync(workDir, { recursive: true, force: true }));
+
+    const dest = path.join(workDir, 'custom-skill');
+    const interveningFile = path.join(dest, 'USER_CONTENT.txt');
+
+    // Simulate another process populating the destination while the install is
+    // staging files (i.e. after the preflight check has already passed).
+    const originalCopyFileSync = fs.copyFileSync;
+    let populated = false;
+    fs.copyFileSync = ((...args: Parameters<typeof fs.copyFileSync>) => {
+      if (!populated) {
+        populated = true;
+        fs.mkdirSync(dest, { recursive: true });
+        fs.writeFileSync(interveningFile, 'INTERVENING_CONTENT', 'utf8');
+      }
+      return originalCopyFileSync(...args);
+    }) as typeof fs.copyFileSync;
+
+    try {
+      assert.throws(
+        () => installSkill({ dest, force: false }),
+        /populated during install.*--force/
+      );
+    } finally {
+      fs.copyFileSync = originalCopyFileSync;
+    }
+
+    assert.equal(populated, true, 'Expected the simulated intervening write to run during staging');
+    assert.equal(fs.readFileSync(interveningFile, 'utf8'), 'INTERVENING_CONTENT');
+    assert.equal(fs.existsSync(path.join(dest, 'SKILL.md')), false);
+    // No staging or backup leftovers next to the destination
+    const leftovers = fs.readdirSync(workDir).filter((name) => name !== 'custom-skill');
+    assert.deepEqual(leftovers, []);
+
+    // With --force the same intervening destination is overwritten as requested
+    const forced = installSkill({ dest, force: true });
+    assert.equal(forced.ok, true);
+    assert.equal(forced.overwritten, true);
+    assert.equal(fs.existsSync(interveningFile), false);
+    assert.ok(fs.existsSync(path.join(dest, 'SKILL.md')));
+  });
 });
 
 
