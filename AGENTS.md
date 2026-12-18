@@ -4,14 +4,14 @@ This file enables any AI coding agent (Antigravity, Claude Code, Cursor, Codex, 
 
 ## 1. Quick Orientation
 
-Internal state files live in [`docs/internal/`](./docs/internal/). Read them in order before taking action:
-1. [`docs/internal/MISSION.md`](./docs/internal/MISSION.md) — Charter, hypothesis, original 72-hour deadline (2026-11-29T07:42:25Z, now passed), autonomy rules.
-2. [`docs/internal/STATUS.md`](./docs/internal/STATUS.md) — Latest checkpoint summary and completed deliverables.
-3. [`docs/internal/TASKS.md`](./docs/internal/TASKS.md) — Ordered P0 → P1 → P2 task queue and current work items.
-4. [`docs/internal/ENVIRONMENT.md`](./docs/internal/ENVIRONMENT.md) — Verified toolchain, runtime constraints, and continuation setup.
-5. [`docs/internal/BLOCKERS.md`](./docs/internal/BLOCKERS.md) — Open blockers and active workarounds.
-6. [`docs/internal/DECISIONS.md`](./docs/internal/DECISIONS.md) — Architecture and methodology ADRs.
-7. [`docs/internal/EXPERIMENTS.md`](./docs/internal/EXPERIMENTS.md) — Controlled experiment protocol and results ledger.
+Internal working-state files live locally in `docs/internal/` (**gitignored / untracked** — present in local working copies, absent in fresh clones; never force-add with `git add -f`). When present locally, read them in order before taking action:
+1. `docs/internal/MISSION.md` — Charter, hypothesis, original 72-hour deadline (2026-11-29T07:42:25Z, now passed), autonomy rules.
+2. `docs/internal/STATUS.md` — Latest checkpoint summary and completed deliverables.
+3. `docs/internal/TASKS.md` — Ordered P0 → P1 → P2 task queue and current work items.
+4. `docs/internal/ENVIRONMENT.md` — Verified toolchain, runtime constraints, and continuation setup.
+5. `docs/internal/BLOCKERS.md` — Open blockers and active workarounds.
+6. `docs/internal/DECISIONS.md` — Architecture and methodology ADRs.
+7. `docs/internal/EXPERIMENTS.md` — Controlled experiment protocol and results ledger.
 
 ## 2. Hard Rules (Non-Negotiable)
 
@@ -27,8 +27,8 @@ Internal state files live in [`docs/internal/`](./docs/internal/). Read them in 
 wp-agent-experience/
 ├── README.md, CHANGELOG.md, AGENTS.md, CONTRIBUTING.md, SECURITY.md, LICENSE
 ├── docs/
-│   ├── internal/                    # MISSION, STATUS, TASKS, BLOCKERS, DECISIONS,
-│   │                                # ENVIRONMENT, EXPERIMENTS, RELEASE (working state)
+│   ├── internal/                    # Local-only (gitignored) working state: MISSION,
+│   │                                # STATUS, TASKS, BLOCKERS, DECISIONS, ENVIRONMENT, EXPERIMENTS, RELEASE
 │   ├── upstream-gap-analysis.md     # D1: Audit of 7 upstream projects
 │   ├── research-report.md           # D10: Empirical report & limitations
 │   └── architecture.md              # System & CLI design
@@ -79,8 +79,8 @@ python3 benchmarks/harness/analyze.py
 
 To resume after an interrupted agent session:
 1. Run `git status && git log -n 10 --oneline`.
-2. Read `docs/internal/STATUS.md`, `docs/internal/TASKS.md`, and `docs/internal/BLOCKERS.md`.
-3. Check the highest-priority incomplete item in `docs/internal/TASKS.md` (P0 before P1 before P2).
+2. If `docs/internal/` exists locally, read `docs/internal/STATUS.md`, `docs/internal/TASKS.md`, and `docs/internal/BLOCKERS.md`.
+3. Check the highest-priority incomplete item in `docs/internal/TASKS.md` when present locally (P0 before P1 before P2).
 4. Verify `npm test` passes before making new edits.
 5. Work in isolated git branches off `develop` (`feat/...`, `fix/...`, `exp/...`, `docs/...`) and open PRs targeting `develop` (never commit directly to protected `main`; promote `develop` → `main` via release PRs).
-6. Update `docs/internal/STATUS.md`, `docs/internal/TASKS.md`, and `docs/internal/EXPERIMENTS.md` before every checkpoint commit.
+6. Update local `docs/internal/STATUS.md`, `docs/internal/TASKS.md`, and `docs/internal/EXPERIMENTS.md` before every checkpoint commit (keep them local/gitignored; do not stage or commit `docs/internal/*`).
