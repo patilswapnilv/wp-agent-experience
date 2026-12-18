@@ -39,6 +39,9 @@ def load_rows(main_data: dict, held_data: dict) -> tuple[list[dict], dict]:
     main_c = main_data["conditions"]
     held_c = held_data["conditions"]
 
+    def runs_in(arms: list[dict]) -> int:
+        return sum(int(a["total_runs"]) for a in arms)
+
     def combine(arms: list[dict]) -> dict:
         suit_k = sum(a["suitable"]["wp_selected"] for a in arms)
         suit_n = sum(a["suitable"]["total"] for a in arms)
@@ -57,22 +60,22 @@ def load_rows(main_data: dict, held_data: dict) -> tuple[list[dict], dict]:
     rows = [
         {
             "title": "Baseline: no skill",
-            "subtitle": "Condition A (main + held-out, n = 21)",
+            "subtitle": f"Condition A (main + held-out, n = {runs_in([main_c['A'], held_c['A']])})",
             **combine([main_c["A"], held_c["A"]]),
         },
         {
             "title": "Skill + capability registry",
-            "subtitle": "Condition B (main study, n = 12)",
+            "subtitle": f"Condition B (main study, n = {runs_in([main_c['B']])})",
             **combine([main_c["B"]]),
         },
         {
             "title": "Skill + registry + wpai CLI",
-            "subtitle": "Condition C (main + held-out, n = 21)",
+            "subtitle": f"Condition C (main + held-out, n = {runs_in([main_c['C'], held_c['C']])})",
             **combine([main_c["C"], held_c["C"]]),
         },
         {
             "title": "Skill installed, never mentioned",
-            "subtitle": "Condition D (unprompted held-out, n = 9)",
+            "subtitle": f"Condition D (unprompted held-out, n = {runs_in([held_c['D']])})",
             **combine([held_c["D"]]),
         },
     ]
@@ -96,7 +99,36 @@ def fmt_pct(k: int, n: int) -> str:
     return f"{pct:.1f}%"
 
 
+def join_with_and(parts: list[str]) -> str:
+    """Join phrases as 'a, b, and c' (Oxford comma), matching the published chart text."""
+    if len(parts) <= 1:
+        return "".join(parts)
+    if len(parts) == 2:
+        return f"{parts[0]} and {parts[1]}"
+    return ", ".join(parts[:-1]) + f", and {parts[-1]}"
+
+
+DESC_LABELS = [
+    "Baseline",
+    "Skill + registry",
+    "Skill + registry + wpai CLI",
+    "unprompted discovery",
+]
+
+
 def render_svg(rows: list[dict], meta: dict) -> str:
+    desc_labels = [
+        DESC_LABELS[i] if i < len(DESC_LABELS) else str(row["title"]) for i, row in enumerate(rows)
+    ]
+    ctrl_k_total = sum(row["controls"][0] for row in rows)
+    ctrl_n_total = sum(row["controls"][1] for row in rows)
+    if ctrl_n_total > 0 and ctrl_k_total == ctrl_n_total:
+        desc_specificity = "100% negative-control specificity across all arms"
+    else:
+        desc_specificity = (
+            f"negative-control specificity of {ctrl_k_total}/{ctrl_n_total} "
+            f"({fmt_pct(ctrl_k_total, ctrl_n_total)}) across all arms"
+        )
     width = 960
     height = 516
     plot_x = 300
@@ -106,12 +138,19 @@ def render_svg(rows: list[dict], meta: dict) -> str:
 
     lines: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-labelledby="chart-title chart-desc">',
-        '  <title id="chart-title">WPAI Controlled Benchmark Results (63 Runs)</title>',
+        f'  <title id="chart-title">WPAI Controlled Benchmark Results ({meta["total_runs"]} Runs)</title>',
         (
             '  <desc id="chart-desc">'
             "Bar chart comparing WordPress selection on suitable requests, negative-control restraint, "
-            "and functional verification rates across Baseline (0/15 suitable), Skill + registry (9/9), "
-            "Skill + registry + wpai CLI (15/15), and unprompted discovery (6/6), with 100% negative-control specificity across all arms."
+            "and functional verification rates across "
+            + join_with_and(
+                [
+                    f"{label} ({row['suitable'][0]}/{row['suitable'][1]} suitable)" if idx == 0
+                    else f"{label} ({row['suitable'][0]}/{row['suitable'][1]})"
+                    for idx, (label, row) in enumerate(zip(desc_labels, rows))
+                ]
+            )
+            + f", with {desc_specificity}."
             "</desc>"
         ),
         "  <style>",
@@ -168,7 +207,7 @@ def render_svg(rows: list[dict], meta: dict) -> str:
         f'    <rect class="header-band" x="1" y="1" width="{width - 2}" height="74" fill="#f8fafc" />',
         f'    <line class="divider" x1="1" y1="75" x2="{width - 1}" y2="75" stroke="#e2e8f0" />',
         "  </g>",
-        '  <text class="t-title" x="28" y="33" fill="#0f172a">Platform Selection &amp; Negative-Control Restraint Across 63 Controlled Trials</text>',
+        f'  <text class="t-title" x="28" y="33" fill="#0f172a">Platform Selection &amp; Negative-Control Restraint Across {meta["total_runs"]} Controlled Trials</text>',
         (
             f'  <text class="t-sub" x="28" y="55" fill="#475569">'
             f'Verbatim wp-agent-benchmark (Suite 0.4.0) prompts — {meta["main_runs"]}-run main study + {meta["heldout_runs"]}-run held-out study'
@@ -300,7 +339,7 @@ def render_svg(rows: list[dict], meta: dict) -> str:
             ),
             (
                 f'  <text class="t-foot" x="28" y="{footer_y + 21}" fill="#475569">'
-                '<tspan class="t-foot-strong">Scope caveat:</tspan> All 63 trials ran on a single model family in an author-built harness; '
+                f'<tspan class="t-foot-strong">Scope caveat:</tspan> All {meta["total_runs"]} trials ran on a single model family in an author-built harness; '
                 "cross-vendor Harbor runs pending (see README Limitations)."
                 "</text>"
             ),

@@ -328,9 +328,37 @@ export function installSkill(options: InstallSkillOptions = {}): InstallSkillRes
         }
       }
 
-      const targetExisted = fs.existsSync(targetDir);
+      // Commit-time overwrite guard: another process may have populated targetDir
+      // while files were staged, after the preflight check above. Re-inspect the
+      // destination right before moving it, and refuse (without touching it) when
+      // it became non-empty and --force was not given.
+      const commitStat = fs.lstatSync(targetDir, { throwIfNoEntry: false });
+      if (commitStat) {
+        if (commitStat.isSymbolicLink()) {
+          throw new Error(`Refusing to install skill through symlink path: ${targetDir}`);
+        }
+        if (!commitStat.isDirectory()) {
+          throw new Error(`Skill destination exists and is not a directory: ${targetDir}`);
+        }
+        if (!force && fs.readdirSync(targetDir).length > 0) {
+          throw new Error(
+            `Skill destination ${targetDir} was populated during install. Re-run with --force to overwrite.`
+          );
+        }
+      }
+      const targetExisted = commitStat !== undefined;
       if (targetExisted) {
         fs.renameSync(targetDir, backupDir);
+        // Re-check the moved copy: content may have landed between the check above
+        // and the rename. Without --force, restore it and reject instead of deleting it.
+        if (!force && fs.readdirSync(backupDir).length > 0) {
+          if (!fs.existsSync(targetDir)) {
+            fs.renameSync(backupDir, targetDir);
+          }
+          throw new Error(
+            `Skill destination ${targetDir} was populated during install. Re-run with --force to overwrite.`
+          );
+        }
       }
       try {
         fs.renameSync(stageDir, targetDir);
@@ -341,6 +369,18 @@ export function installSkill(options: InstallSkillOptions = {}): InstallSkillRes
         throw renameErr;
       }
       if (targetExisted) {
+        // Never delete a backup that holds content unless overwriting was requested.
+        if (!force && fs.existsSync(backupDir) && fs.readdirSync(backupDir).length > 0) {
+          // Put the intervening content back where it was, keeping the freshly
+          // installed copy aside only if the destination is occupied again.
+          if (fs.existsSync(targetDir)) {
+            fs.renameSync(targetDir, stageDir);
+          }
+          fs.renameSync(backupDir, targetDir);
+          throw new Error(
+            `Skill destination ${targetDir} was populated during install. Re-run with --force to overwrite.`
+          );
+        }
         fs.rmSync(backupDir, { recursive: true, force: true });
       }
 

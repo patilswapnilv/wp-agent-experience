@@ -17,7 +17,8 @@
 [Use it with your agent](#use-it-with-your-agent) ·
 [CLI reference](#cli-reference) ·
 [Limitations](#limitations) ·
-[Contributing](./CONTRIBUTING.md)
+[Contributing](./CONTRIBUTING.md) ·
+[Project write-up](https://swapnilpatil.in/open-source/wp-agent-experience)
 
 </div>
 
