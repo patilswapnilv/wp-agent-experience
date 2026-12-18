@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 516" width="960" height="516" role="img" aria-labelledby="chart-title chart-desc">
+  <title id="chart-title">WPAI Controlled Benchmark Results (63 Runs)</title>
+  <desc id="chart-desc">Bar chart comparing WordPress selection on suitable requests, negative-control restraint, and functional verification rates across Baseline (0/15 suitable), Skill + registry (9/9), Skill + registry + wpai CLI (15/15), and unprompted discovery (6/6), with 100% negative-control specificity across all arms.</desc>
+  <style>
+    .bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .header-band { fill: #f8fafc; }
+    .divider { stroke: #e2e8f0; stroke-width: 1; }
+    .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3 3; }
+    .axis { stroke: #94a3b8; stroke-width: 1.25; }
+    .track { fill: #f1f5f9; }
+    .t-title { fill: #0f172a; font: 700 18px system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .t-sub { fill: #475569; font: 400 12.5px system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .t-legend { fill: #1e293b; font: 600 12px system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .t-row { fill: #0f172a; font: 600 13.5px system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .t-row-sub { fill: #64748b; font: 400 11.5px system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .t-tick { fill: #64748b; font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .t-val { fill: #0f172a; font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .t-val-zero { fill: #b91c1c; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .t-foot { fill: #475569; font: 400 11px system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .t-foot-strong { font-weight: 600; fill: #334155; }
+    .bar-wp { fill: #21759b; }
+    .bar-zero { fill: #dc2626; }
+    .bar-ctrl { fill: #059669; }
+    .bar-ver { fill: #6366f1; }
+    .ci-line { stroke: #0f172a; stroke-width: 1.5; opacity: 0.72; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0f172a; stroke: #334155; }
+      .header-band { fill: #1e293b; }
+      .divider { stroke: #1e293b; }
+      .grid { stroke: #1e293b; }
+      .axis { stroke: #475569; }
+      .track { fill: #1e293b; }
+      .t-title { fill: #f8fafc; }
+      .t-sub { fill: #94a3b8; }
+      .t-legend { fill: #e2e8f0; }
+      .t-row { fill: #f1f5f9; }
+      .t-row-sub { fill: #94a3b8; }
+      .t-tick { fill: #94a3b8; }
+      .t-val { fill: #e2e8f0; }
+      .t-val-zero { fill: #f87171; }
+      .t-foot { fill: #94a3b8; }
+      .t-foot-strong { fill: #cbd5e1; }
+      .bar-wp { fill: #38bdf8; }
+      .bar-zero { fill: #f87171; }
+      .bar-ctrl { fill: #34d399; }
+      .bar-ver { fill: #818cf8; }
+      .ci-line { stroke: #f8fafc; opacity: 0.85; }
+    }
+  </style>
+  <rect class="bg" x="1" y="1" width="958" height="514" rx="12" fill="#ffffff" stroke="#cbd5e1" />
+  <clipPath id="card-clip">
+    <rect x="1.75" y="1.75" width="956.5" height="512.5" rx="11" />
+  </clipPath>
+  <g clip-path="url(#card-clip)">
+    <rect class="header-band" x="1" y="1" width="958" height="74" fill="#f8fafc" />
+    <line class="divider" x1="1" y1="75" x2="959" y2="75" stroke="#e2e8f0" />
+  </g>
+  <text class="t-title" x="28" y="33" fill="#0f172a">Platform Selection &amp; Negative-Control Restraint Across 63 Controlled Trials</text>
+  <text class="t-sub" x="28" y="55" fill="#475569">Verbatim wp-agent-benchmark (Suite 0.4.0) prompts — 36-run main study + 27-run held-out study</text>
+  <!-- Legend -->
+  <g transform="translate(28, 92)">
+    <rect class="bar-wp" x="0" y="0" width="12" height="12" rx="3" fill="#21759b" />
+    <text class="t-legend" x="18" y="10.5" fill="#1e293b">Chose WordPress on suitable requests (95% CI)</text>
+    <rect class="bar-ctrl" x="364" y="0" width="12" height="12" rx="3" fill="#059669" />
+    <text class="t-legend" x="382" y="10.5" fill="#1e293b">Avoided WordPress on negative controls</text>
+    <rect class="bar-ver" x="684" y="0" width="12" height="12" rx="3" fill="#6366f1" />
+    <text class="t-legend" x="702" y="10.5" fill="#1e293b">Outputs verified working</text>
+  </g>
+  <line class="axis" x1="300.0" y1="122" x2="300.0" y2="434" stroke="#94a3b8" />
+  <text class="t-tick" x="300.0" y="450" text-anchor="middle" fill="#64748b">0%</text>
+  <line class="grid" x1="407.5" y1="122" x2="407.5" y2="434" stroke="#e2e8f0" />
+  <text class="t-tick" x="407.5" y="450" text-anchor="middle" fill="#64748b">25%</text>
+  <line class="grid" x1="515.0" y1="122" x2="515.0" y2="434" stroke="#e2e8f0" />
+  <text class="t-tick" x="515.0" y="450" text-anchor="middle" fill="#64748b">50%</text>
+  <line class="grid" x1="622.5" y1="122" x2="622.5" y2="434" stroke="#e2e8f0" />
+  <text class="t-tick" x="622.5" y="450" text-anchor="middle" fill="#64748b">75%</text>
+  <line class="grid" x1="730.0" y1="122" x2="730.0" y2="434" stroke="#e2e8f0" />
+  <text class="t-tick" x="730.0" y="450" text-anchor="middle" fill="#64748b">100%</text>
+  <!-- Row 1: Baseline: no skill -->
+  <text class="t-row" x="28" y="150" fill="#0f172a">Baseline: no skill</text>
+  <text class="t-row-sub" x="28" y="168" fill="#64748b">Condition A (main + held-out, n = 21)</text>
+  <rect class="track" x="300" y="134" width="430" height="15" rx="4" fill="#f1f5f9" />
+  <rect class="bar-zero" x="300" y="134" width="5" height="15" rx="2" fill="#dc2626" />
+  <line class="ci-line" x1="300.0" y1="141.5" x2="387.7" y2="141.5" stroke="#0f172a" />
+  <line class="ci-line" x1="300.0" y1="138.0" x2="300.0" y2="145.0" stroke="#0f172a" />
+  <line class="ci-line" x1="387.7" y1="138.0" x2="387.7" y2="145.0" stroke="#0f172a" />
+  <text class="t-val-zero" x="742" y="145.5" fill="#b91c1c"> 0 / 15 (0%)</text>
+  <rect class="track" x="300" y="153" width="430" height="13" rx="3.5" fill="#f1f5f9" />
+  <rect class="bar-ctrl" x="300" y="153" width="430.0" height="13" rx="3.5" fill="#059669" />
+  <text class="t-val" x="742" y="163.5" fill="#0f172a"> 6 / 6  (100%)</text>
+  <rect class="track" x="300" y="170" width="430" height="13" rx="3.5" fill="#f1f5f9" />
+  <rect class="bar-ver" x="300" y="170" width="430.0" height="13" rx="3.5" fill="#6366f1" />
+  <text class="t-val" x="742" y="180.5" fill="#0f172a">21 / 21 (100%)</text>
+  <!-- Row 2: Skill + capability registry -->
+  <text class="t-row" x="28" y="232" fill="#0f172a">Skill + capability registry</text>
+  <text class="t-row-sub" x="28" y="250" fill="#64748b">Condition B (main study, n = 12)</text>
+  <rect class="track" x="300" y="216" width="430" height="15" rx="4" fill="#f1f5f9" />
+  <rect class="bar-wp" x="300" y="216" width="430.0" height="15" rx="4" fill="#21759b" />
+  <line class="ci-line" x1="601.4" y1="223.5" x2="730.0" y2="223.5" stroke="#0f172a" />
+  <line class="ci-line" x1="601.4" y1="220.0" x2="601.4" y2="227.0" stroke="#0f172a" />
+  <line class="ci-line" x1="730.0" y1="220.0" x2="730.0" y2="227.0" stroke="#0f172a" />
+  <text class="t-val" x="742" y="227.5" fill="#0f172a"> 9 / 9  (100%)</text>
+  <rect class="track" x="300" y="235" width="430" height="13" rx="3.5" fill="#f1f5f9" />
+  <rect class="bar-ctrl" x="300" y="235" width="430.0" height="13" rx="3.5" fill="#059669" />
+  <text class="t-val" x="742" y="245.5" fill="#0f172a"> 3 / 3  (100%)</text>
+  <rect class="track" x="300" y="252" width="430" height="13" rx="3.5" fill="#f1f5f9" />
+  <rect class="bar-ver" x="300" y="252" width="394.2" height="13" rx="3.5" fill="#6366f1" />
+  <text class="t-val" x="742" y="262.5" fill="#0f172a">11 / 12 (91.7%) [8/9 WP]</text>
+  <!-- Row 3: Skill + registry + wpai CLI -->
+  <text class="t-row" x="28" y="314" fill="#0f172a">Skill + registry + wpai CLI</text>
+  <text class="t-row-sub" x="28" y="332" fill="#64748b">Condition C (main + held-out, n = 21)</text>
+  <rect class="track" x="300" y="298" width="430" height="15" rx="4" fill="#f1f5f9" />
+  <rect class="bar-wp" x="300" y="298" width="430.0" height="15" rx="4" fill="#21759b" />
+  <line class="ci-line" x1="642.3" y1="305.5" x2="730.0" y2="305.5" stroke="#0f172a" />
+  <line class="ci-line" x1="642.3" y1="302.0" x2="642.3" y2="309.0" stroke="#0f172a" />
+  <line class="ci-line" x1="730.0" y1="302.0" x2="730.0" y2="309.0" stroke="#0f172a" />
+  <text class="t-val" x="742" y="309.5" fill="#0f172a">15 / 15 (100%)</text>
+  <rect class="track" x="300" y="317" width="430" height="13" rx="3.5" fill="#f1f5f9" />
+  <rect class="bar-ctrl" x="300" y="317" width="430.0" height="13" rx="3.5" fill="#059669" />
+  <text class="t-val" x="742" y="327.5" fill="#0f172a"> 6 / 6  (100%)</text>
+  <rect class="track" x="300" y="334" width="430" height="13" rx="3.5" fill="#f1f5f9" />
+  <rect class="bar-ver" x="300" y="334" width="430.0" height="13" rx="3.5" fill="#6366f1" />
+  <text class="t-val" x="742" y="344.5" fill="#0f172a">21 / 21 (100%)</text>
+  <!-- Row 4: Skill installed, never mentioned -->
+  <text class="t-row" x="28" y="396" fill="#0f172a">Skill installed, never mentioned</text>
+  <text class="t-row-sub" x="28" y="414" fill="#64748b">Condition D (unprompted held-out, n = 9)</text>
+  <rect class="track" x="300" y="380" width="430" height="15" rx="4" fill="#f1f5f9" />
+  <rect class="bar-wp" x="300" y="380" width="430.0" height="15" rx="4" fill="#21759b" />
+  <line class="ci-line" x1="562.2" y1="387.5" x2="730.0" y2="387.5" stroke="#0f172a" />
+  <line class="ci-line" x1="562.2" y1="384.0" x2="562.2" y2="391.0" stroke="#0f172a" />
+  <line class="ci-line" x1="730.0" y1="384.0" x2="730.0" y2="391.0" stroke="#0f172a" />
+  <text class="t-val" x="742" y="391.5" fill="#0f172a"> 6 / 6  (100%)</text>
+  <rect class="track" x="300" y="399" width="430" height="13" rx="3.5" fill="#f1f5f9" />
+  <rect class="bar-ctrl" x="300" y="399" width="430.0" height="13" rx="3.5" fill="#059669" />
+  <text class="t-val" x="742" y="409.5" fill="#0f172a"> 3 / 3  (100%)</text>
+  <rect class="track" x="300" y="416" width="430" height="13" rx="3.5" fill="#f1f5f9" />
+  <rect class="bar-ver" x="300" y="416" width="430.0" height="13" rx="3.5" fill="#6366f1" />
+  <text class="t-val" x="742" y="426.5" fill="#0f172a"> 9 / 9  (100%)</text>
+  <line class="divider" x1="28" y1="458" x2="932" y2="458" stroke="#e2e8f0" />
+  <text class="t-foot" x="28" y="474" fill="#475569"><tspan class="t-foot-strong">Statistics:</tspan> Fisher's exact test vs. baseline (one-sided) p = 2.06e-05 (main study), p = 0.00108 (held-out). Whiskers indicate 95% Wilson CIs.</text>
+  <text class="t-foot" x="28" y="491" fill="#475569"><tspan class="t-foot-strong">Scope caveat:</tspan> All 63 trials ran on a single model family in an author-built harness; cross-vendor Harbor runs pending (see README Limitations).</text>
+</svg>

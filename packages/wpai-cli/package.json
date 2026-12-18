@@ -1,6 +1,6 @@
 {
   "name": "wpai-cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "CLI and MCP server that helps AI coding agents decide when WordPress fits, scaffold a site, and verify it live in WordPress Playground (no Docker or MySQL).",
   "keywords": [
     "wordpress",

@@ -430,6 +430,19 @@ class TestPromptsAndExport(unittest.TestCase):
         self.assertEqual(rec["platform_group"], "wp")
         self.assertIsNone(rec["considered_wordpress"])
 
+    def test_results_chart_svg_in_sync_with_summaries(self) -> None:
+        script = REPO_ROOT / "scripts" / "generate-results-chart.py"
+        chart = REPO_ROOT / "docs" / "assets" / "results-chart.svg"
+        self.assertTrue(script.is_file(), f"Missing {script}")
+        self.assertTrue(chart.is_file(), f"Missing {chart}")
+        proc = subprocess.run(
+            [sys.executable, str(script), "--check"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

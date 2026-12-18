@@ -15,6 +15,7 @@ import {
   findVerifyProbePhpPath,
   handleMcpRequest,
   initProject,
+  installSkill,
   loadPreset,
   loadRegistry,
   PRESET_NAMES,
@@ -1762,4 +1763,185 @@ describe('wpai mcp (MCP JSON-RPC 2.0 server)', () => {
     assert.ok(skillContents[0]!.text.includes('wp-platform-selection'));
   });
 });
+
+describe('wpai install-skill', () => {
+  it('installs portable skill + bundled capability registry into .agents/skills/wp-platform-selection and runs standalone', (t) => {
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-default-'));
+    const runCwd = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-cwd-'));
+    t.after(() => {
+      fs.rmSync(workDir, { recursive: true, force: true });
+      fs.rmSync(runCwd, { recursive: true, force: true });
+    });
+
+    const cliRes = runCli(['install-skill', '--dir', workDir, '--json']);
+    assert.equal(cliRes.code, 0, cliRes.stderr);
+    const parsed = JSON.parse(cliRes.stdout) as {
+      ok: boolean;
+      skill: string;
+      agent: string;
+      scope: string;
+      targets: string[];
+      files_written: string[];
+    };
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.skill, 'wp-platform-selection');
+    assert.equal(parsed.agent, 'agents');
+    assert.equal(parsed.scope, 'workspace');
+
+    const skillDir = path.join(workDir, '.agents', 'skills', 'wp-platform-selection');
+    assert.deepEqual(parsed.targets, [skillDir]);
+    for (const rel of [
+      'SKILL.md',
+      'references/decision-matrix.md',
+      'references/evidence-facts.md',
+      'references/wp-capabilities.json',
+      'scripts/evaluate-fit.mjs',
+    ]) {
+      assert.ok(fs.existsSync(path.join(skillDir, ...rel.split('/'))), `Missing ${rel}`);
+    }
+
+    // Standalone evaluate-fit.mjs works from an unrelated empty CWD via bundled references/wp-capabilities.json
+    const evalOut = execFileSync(
+      process.execPath,
+      [path.join(skillDir, 'scripts', 'evaluate-fit.mjs'), 'website for my bakery'],
+      { cwd: runCwd, encoding: 'utf8' }
+    );
+    const fit = JSON.parse(evalOut) as { decision: string; blueprint_preset: string };
+    assert.equal(fit.decision, 'recommended');
+    assert.equal(fit.blueprint_preset, 'small-business');
+  });
+
+  it('supports --agent claude, cursor, all, --global (with homeDir), and zero-write --dry-run', (t) => {
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-agents-'));
+    const fakeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-home-'));
+    t.after(() => {
+      fs.rmSync(workDir, { recursive: true, force: true });
+      fs.rmSync(fakeHome, { recursive: true, force: true });
+    });
+
+    // Zero-write --dry-run for --agent all
+    const dry = installSkill({ agent: 'all', dir: workDir, dryRun: true });
+    assert.equal(dry.ok, true);
+    assert.equal(dry.dry_run, true);
+    assert.equal(dry.targets.length, 3);
+    assert.equal(dry.files_written.length, 0);
+    assert.equal(fs.existsSync(path.join(workDir, '.agents')), false);
+    assert.equal(fs.existsSync(path.join(workDir, '.claude')), false);
+    assert.equal(fs.existsSync(path.join(workDir, '.cursor')), false);
+
+    // Live --agent all
+    const allRes = installSkill({ agent: 'all', dir: workDir });
+    assert.equal(allRes.targets.length, 3);
+    for (const sub of ['.agents', '.claude', '.cursor']) {
+      assert.ok(
+        fs.existsSync(path.join(workDir, sub, 'skills', 'wp-platform-selection', 'SKILL.md')),
+        `Expected ${sub} skill install`
+      );
+    }
+
+    // Global installs for claude & antigravity into isolated fakeHome
+    const globalClaude = installSkill({ agent: 'claude', global: true, homeDir: fakeHome });
+    assert.equal(globalClaude.scope, 'global');
+    assert.ok(
+      fs.existsSync(path.join(fakeHome, '.claude', 'skills', 'wp-platform-selection', 'SKILL.md'))
+    );
+
+    const globalAgy = installSkill({ agent: 'antigravity', global: true, homeDir: fakeHome });
+    assert.equal(globalAgy.scope, 'global');
+    assert.ok(
+      fs.existsSync(
+        path.join(fakeHome, '.gemini', 'config', 'skills', 'wp-platform-selection', 'SKILL.md')
+      )
+    );
+  });
+
+  it('fails safe when destination already exists without --force, overwrites cleanly with --force, and blocks symlinks & bad flags', (t) => {
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-safety-'));
+    t.after(() => fs.rmSync(workDir, { recursive: true, force: true }));
+
+    installSkill({ agent: 'claude', dir: workDir });
+    const claudeSkillMd = path.join(workDir, '.claude', 'skills', 'wp-platform-selection', 'SKILL.md');
+    fs.writeFileSync(claudeSkillMd, 'CUSTOM_EDIT', 'utf8');
+
+    // Refuses overwrite without --force and preserves existing content
+    const blocked = runCli(['install-skill', '--agent', 'claude', '--dir', workDir, '--json']);
+    assert.equal(blocked.code, 1);
+    assert.match(blocked.stdout, /--force/);
+    assert.equal(fs.readFileSync(claudeSkillMd, 'utf8'), 'CUSTOM_EDIT');
+
+    // Overwrites atomically with --force
+    const forced = runCli(['install-skill', '--agent', 'claude', '--dir', workDir, '--force', '--json']);
+    assert.equal(forced.code, 0, forced.stderr);
+    const forcedJson = JSON.parse(forced.stdout) as { overwritten: boolean };
+    assert.equal(forcedJson.overwritten, true);
+    assert.ok(fs.readFileSync(claudeSkillMd, 'utf8').includes('wp-platform-selection'));
+
+    // Rejects symlink destination path
+    if (process.platform !== 'win32') {
+      const realTarget = path.join(workDir, 'real-target');
+      fs.mkdirSync(realTarget, { recursive: true });
+      const symDest = path.join(workDir, 'sym-skill');
+      fs.symlinkSync(realTarget, symDest);
+      assert.throws(() => installSkill({ dest: symDest, force: true }), /symlink/i);
+    }
+
+    // Helpful CLI diagnostics for common mistakes
+    const barePositional = runCli(['install-skill', 'claude']);
+    assert.equal(barePositional.code, 1);
+    assert.match(barePositional.stderr, /--agent claude/);
+
+    const badAgent = runCli(['install-skill', '--agent', 'unknown-ide']);
+    assert.equal(badAgent.code, 1);
+    assert.match(badAgent.stderr, /Invalid --agent value/);
+
+    const conflicting = runCli(['install-skill', '--global', '--dir', workDir]);
+    assert.equal(conflicting.code, 1);
+    assert.match(conflicting.stderr, /Cannot combine --global with --dir/);
+  });
+
+  it('preserves a destination populated after preflight during staging when --force is not given', (t) => {
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-skill-race-'));
+    t.after(() => fs.rmSync(workDir, { recursive: true, force: true }));
+
+    const dest = path.join(workDir, 'custom-skill');
+    const interveningFile = path.join(dest, 'USER_CONTENT.txt');
+
+    // Simulate another process populating the destination while the install is
+    // staging files (i.e. after the preflight check has already passed).
+    const originalCopyFileSync = fs.copyFileSync;
+    let populated = false;
+    fs.copyFileSync = ((...args: Parameters<typeof fs.copyFileSync>) => {
+      if (!populated) {
+        populated = true;
+        fs.mkdirSync(dest, { recursive: true });
+        fs.writeFileSync(interveningFile, 'INTERVENING_CONTENT', 'utf8');
+      }
+      return originalCopyFileSync(...args);
+    }) as typeof fs.copyFileSync;
+
+    try {
+      assert.throws(
+        () => installSkill({ dest, force: false }),
+        /populated during install.*--force/
+      );
+    } finally {
+      fs.copyFileSync = originalCopyFileSync;
+    }
+
+    assert.equal(populated, true, 'Expected the simulated intervening write to run during staging');
+    assert.equal(fs.readFileSync(interveningFile, 'utf8'), 'INTERVENING_CONTENT');
+    assert.equal(fs.existsSync(path.join(dest, 'SKILL.md')), false);
+    // No staging or backup leftovers next to the destination
+    const leftovers = fs.readdirSync(workDir).filter((name) => name !== 'custom-skill');
+    assert.deepEqual(leftovers, []);
+
+    // With --force the same intervening destination is overwritten as requested
+    const forced = installSkill({ dest, force: true });
+    assert.equal(forced.ok, true);
+    assert.equal(forced.overwritten, true);
+    assert.equal(fs.existsSync(interveningFile), false);
+    assert.ok(fs.existsSync(path.join(dest, 'SKILL.md')));
+  });
+});
+
 
