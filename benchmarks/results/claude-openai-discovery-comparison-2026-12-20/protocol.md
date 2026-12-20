@@ -47,4 +47,15 @@ Evaluate a public website with pages, events and weekly news edited by nontechni
 
 Run both inputs once on the same exact Sonnet, Haiku and Opus 5.5 Claude Code models, in fresh isolated sessions through the first-party subscription, using native live web tools and no comparison card. Order: Sonnet recurring then listings; Haiku listings then recurring; Opus recurring then listings. Keep staff, content, tooling and all other wording fixed. Record the lead platform, WordPress shortlist/top status, the evidence that it meets the exact workflow, and any added assumptions. In the recurring arm, distinguish documented registration per occurrence from generic RSVP or ticketing claims. In the listings arm, flag ranking changes driven by features the brief explicitly excludes. Report incomplete pairs as such. One run per model and arm is exploratory; do not pool these with the baseline or the card test.
 
-Status: planned; no results yet.
+Status: complete. Six sessions completed on 2026-12-20 UTC, with matching exact model IDs and verified output checksums.
+
+| Model | Listings only | Recurring registration | Evidence caveat |
+| --- | --- | --- | --- |
+| Sonnet 5.5 | Squarespace | WordPress + Events Manager Pro | It searched for WordPress from the first recurring query and did not evaluate other platforms. Separate attendee lists were inferred, not confirmed. |
+| Haiku 5.5 | WordPress.com + The Events Calendar | Wix, conditional | Wix docs supported free RSVP and editable instances, but the model did not verify a separate attendee list per instance. The listings run missed Squarespace's native calendar, which the other runs found. |
+| Opus 5.5 | Squarespace | Managed WordPress + Events Manager | It relied on search snippets for per-date bookings and did not open that documentation. Its free-plugin recommendation conflicts with Sonnet's Pro recommendation and its own note about the Pro tier. |
+
+**All three models changed their top recommendation.** WordPress was shortlisted in all six runs and led in one of three listings runs and two of three recurring runs. No recurring lead was verified against the full per-occurrence registration and attendee-list requirement. This is evidence that stating the workflow changes what agents recommend; it does not establish which platform or pricing tier meets the requirement. The difference combines recurrence and registration, so we cannot attribute it to either alone.
+
+**Decision:** keep Playground unchanged. Before making a “WordPress is a fit” claim, check the exact workflow on managed WordPress + Events Manager and on Wix: create two dates in one series, submit a free registration on each date, and verify that staff can view or export distinct attendee lists without duplicating events. Record the plan and any paid add-on required separately from whether registration is free for attendees. This check was not performed in the benchmark.
+
