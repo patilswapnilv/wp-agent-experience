@@ -6,6 +6,19 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'scripts/build-pages.py'
+      - 'scripts/build_docs.py'
+      - 'docs/**'
+      - 'blueprints/**/README.md'
+      - 'skills/wp-platform-selection/**'
+      - 'packages/wpai-cli/README.md'
+      - 'upstream-drafts/**'
+      - 'benchmarks/results/README.md'
+      - 'benchmarks/wpab-integration/README.md'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - 'CODE_OF_CONDUCT.md'
+      - 'SECURITY.md'
       - 'site/**'
       - 'benchmarks/results/openai-discovery-pilot-2026-12-20/**'
       - 'benchmarks/results/claude-openai-discovery-comparison-2026-12-20/**'
@@ -25,8 +38,12 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Install the pinned documentation renderer
+        run: |
+          python3 -m venv "$RUNNER_TEMP/wpai-pages-venv"
+          "$RUNNER_TEMP/wpai-pages-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: -r site/docs-requirements.txt
       - name: Assemble the allowlisted public files
-        run: python3 scripts/build-pages.py "$RUNNER_TEMP/wpai-pages"
+        run: '"$RUNNER_TEMP/wpai-pages-venv/bin/python" scripts/build-pages.py "$RUNNER_TEMP/wpai-pages"'
       - name: Upload the Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4

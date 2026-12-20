@@ -1,7 +1,9 @@
-"""Build an allowlisted, dependency-free GitHub Pages site."""
+"""Build an allowlisted, GitHub Pages site."""
 import argparse
 from pathlib import Path
 from shutil import copyfile
+
+from build_docs import build_docs
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT = ROOT / "benchmarks/results/openai-discovery-pilot-2026-12-20"
@@ -38,6 +40,7 @@ def build(output):
             )
         else:
             copyfile(source, target)
+    build_docs(ROOT, output)
     (output / ".nojekyll").touch()
 
 

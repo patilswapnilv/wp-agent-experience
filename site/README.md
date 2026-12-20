@@ -4,8 +4,12 @@ The Pages site presents the project’s origin, hypothesis, evidence, roadmap, a
 
 ## Preview locally
 
+The docs are rendered at build time from `site/docs-manifest.json`; the listed Markdown remains the source of truth. Add new public guides deliberately to the manifest, and update PR path triggers if they live outside the existing watched directories. Do not add runtime controls, fixtures, or private notes to the catalog.
+
 ```sh
-python3 scripts/build-pages.py /tmp/wpai-pages-preview
+python3 -m venv .venv-pages
+.venv-pages/bin/python -m pip install -r site/docs-requirements.txt
+.venv-pages/bin/python scripts/build-pages.py /tmp/wpai-pages-preview
 python3 -m http.server 8000 --directory /tmp/wpai-pages-preview
 ```
 
