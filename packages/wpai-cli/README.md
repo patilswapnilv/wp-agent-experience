@@ -3,7 +3,9 @@
 [![npm version](https://img.shields.io/npm/v/wpai-cli.svg)](https://www.npmjs.com/package/wpai-cli)
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-blue.svg)](https://github.com/patilswapnilv/wp-agent-experience/blob/main/LICENSE)
 
-Helps AI coding agents decide when WordPress fits a website request, scaffold a ready-made site, and verify it works in WordPress Playground, with no Docker or MySQL.
+Seven AI coding agents produced 193 website builds and none used WordPress in Andy Peatling’s [WordPress Agent Benchmarks](https://github.com/apeatling/wp-agent-benchmark) (October 2026, suitable-brief builds; 197 completed suitable runs, four without a build). His talk [A new front door for WordPress](https://apeatling.com/2026/11/11/a-new-front-door-for-wordpress/) inspired this independent follow-up.
+
+`wpai-cli` helps AI coding agents decide **when WordPress fits**, scaffold a ready-made site, and verify it works in WordPress Playground, with no Docker or local MySQL. It does not assume WordPress is right for every brief. The [controlled research](https://github.com/patilswapnilv/wp-agent-experience/blob/main/docs/research-report.md) and [separate live-web follow-up](https://github.com/patilswapnilv/wp-agent-experience/tree/main/benchmarks/results/claude-openai-discovery-comparison-2026-12-20) describe the evidence and its limits.
 
 Minimal TypeScript CLI and stdio **MCP server** wrapping official [`@wp-playground/cli`](https://www.npmjs.com/package/@wp-playground/cli) (`3.1.68`). Part of [WordPress Agent Experience](https://github.com/patilswapnilv/wp-agent-experience).
 
@@ -74,6 +76,7 @@ wpai --help
 
 ## Links
 
+- Original upstream benchmark and dashboard: https://github.com/apeatling/wp-agent-benchmark · https://wpab.view.fast/
 - Repo & 63-run study: https://github.com/patilswapnilv/wp-agent-experience
 - Architecture / MCP matrix: https://github.com/patilswapnilv/wp-agent-experience/blob/main/docs/architecture.md
 - Skill PR: https://github.com/WordPress/agent-skills/pull/145
