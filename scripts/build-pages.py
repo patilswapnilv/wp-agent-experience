@@ -23,7 +23,18 @@ def build(output):
     for name, source in outputs.items():
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        copyfile(source, target)
+        if source == COMPARISON / "README.md":
+            # Preserve repository-relative links in Git; rewrite for the published layout.
+            document = source.read_text(encoding="utf-8")
+            target.write_text(
+                document.replace(
+                    "(../openai-discovery-pilot-2026-12-20/README.md)",
+                    "(../openai-discovery-pilot/README.md)",
+                ),
+                encoding="utf-8",
+            )
+        else:
+            copyfile(source, target)
     (output / ".nojekyll").touch()
 
 
