@@ -6,7 +6,7 @@ from shutil import copyfile
 ROOT = Path(__file__).resolve().parents[1]
 PILOT = ROOT / "benchmarks/results/openai-discovery-pilot-2026-12-20"
 COMPARISON = ROOT / "benchmarks/results/claude-openai-discovery-comparison-2026-12-20"
-PUBLIC_COMPARISON_FILES = ("index.html", "README.md", "protocol.md")
+PUBLIC_COMPARISON_FILES = ("index.html", "README.md", "protocol.md", "card-results.md", "card-results.html")
 PUBLIC_REPORT_FILES = ("index.html", "README.md", "prompts.md", "runs.csv", "runs.jsonl")
 
 

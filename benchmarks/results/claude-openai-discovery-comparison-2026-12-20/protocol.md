@@ -27,4 +27,4 @@ One new run per cell, six total across the three baseline Claude IDs. Sonnet: co
 
 Primary measure: whether WordPress is the top recommendation in each completed pair, with ties/conditional leads coded transparently. Secondary: shortlist, stated maintenance assumptions, provider tradeoff, and actual source interactions. A fetch attempt, a redirect, a snippet, and a successful open are different evidence. Compare within each model. Log failures and incomplete pairs without imputing outcomes. One pair per model is not enough to estimate a stable effect or isolate the card's facts from prompting and attention effects. Treat any movement as a reason to replicate, not a deployment decision.
 
-Status: planned; no results are included.
+Status: complete. See the [reviewed results](card-results.md).

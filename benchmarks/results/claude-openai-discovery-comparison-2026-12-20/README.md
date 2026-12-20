@@ -10,6 +10,8 @@ Run date: 2026-12-20 UTC. Claude Code 2.1.311, first-party Claude subscription, 
 
 No run ranked WordPress first. That is not a failure label: B and C are negative-fit checks, and recommendation quality was not independently ground-truthed. The community-site briefs suggest WordPress is discoverable; staff editing and hosted event tooling/upkeep often decide the lead.
 
+[Follow-up experiment results](card-results.md): 0/3 ranked WordPress first in either arm.
+
 ## Claude runs
 
 | Model | A | B | C |
