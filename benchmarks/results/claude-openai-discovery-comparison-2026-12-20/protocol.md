@@ -59,3 +59,29 @@ Status: complete. Six sessions completed on 2026-12-20 UTC, with matching exact 
 
 **Decision:** keep Playground unchanged. Before making a “WordPress is a fit” claim, check the exact workflow on managed WordPress + Events Manager and on Wix: create two dates in one series, submit a free registration on each date, and verify that staff can view or export distinct attendee lists without duplicating events. Record the plan and any paid add-on required separately from whether registration is free for attendees. This check was not performed in the benchmark.
 
+### Hands-on check: do the exports stay separate?
+
+**Local WordPress: passed. Wix: supported by vendor documentation, not tested live.** The model results above are unchanged; this is a separate product verification.
+
+#### WordPress + Events Manager
+
+Tested on WordPress 7.2 with **free Events Manager 7.10.2**, PHP 8.5.7 and MySQL 9.6.0 in a fresh local install. No Pro add-on or paid checkout was used. Mail and outbound WordPress HTTP requests were disabled. The fixture used the plugin's event and booking APIs, not inserted booking rows or a custom CSV generator.
+
+1. Enable repeating events. Create one synthetic series, February 1–2, 2027, 12:00–13:00 UTC, with a $0 ticket. The recurrence generator produced event IDs 5 and 6 from the same recurrence set (ID 2); the plugin generated distinct child tickets (IDs 3 and 4).
+2. Save one approved booking using the plugin booking API per date: Fixture Alder on February 1 and Fixture Birch on February 2. The plugin recorded each booking at $0.
+3. Run the plugin's native Attendees CSV exporter for each occurrence ID with the **Confirmed** filter. The initial export under the default Needs attention filter returned no attendee rows; explicitly selecting Confirmed returned one row per occurrence. CSV assertions checked names, dates, zero price, and no row crossing between dates.
+
+| Occurrence | Native export | Expected and observed attendee |
+| --- | --- | --- |
+| February 1 (ID 5) | [Date 1 CSV](attendees-date-1.csv) | Fixture Alder only, $0.00, Approved |
+| February 2 (ID 6) | [Date 2 CSV](attendees-date-2.csv) | Fixture Birch only, $0.00, Approved |
+
+SHA-256: `67fa1ae164ca7b5adb8ede1bb3ee743868bed30d0b688b86cacdf7ad595a4e54` (date 1); `fb5c5f1135f225bb14c415c6f723eed0e4598fb3d7d2d4b677eae0539621bd88` (date 2). The native exporter adds a UTF-8 BOM and uses the same basename for both occurrence exports; the evidence files were renamed to distinguish them.
+
+This verifies zero-price bookings and distinct staff exports without Pro in the tested configuration. It does **not** verify the public guest form, a no-account RSVP experience, confirmation emails, or any managed host's configuration. The free ticket booking path should not be confused with a feature named “Free RSVP” on a pricing page. The [plugin listing](https://wordpress.org/plugins/events-manager/) and [recurrence documentation](https://wp-events-plugin.com/documentation/recurring-events/) describe the components separately.
+
+#### Wix Events
+
+Wix documents [recurring RSVP events and date selection](https://support.wix.com/en/article/wix-events-creating-a-recurring-event-2644272), [opening individual dates in the dashboard](https://support.wix.com/en/article/wix-events-managing-your-events), and [exporting the guest list for the selected event](https://support.wix.com/en/article/wix-events-exporting-your-guest-list-or-order-list). The [Wix Events guest API](https://dev.wix.com/docs/api-reference/business-solutions/events/registration/event-guests/introduction) also describes selecting guests by event ID. Together these are good evidence the workflow should work; they are not proof that two exports are disjoint under a particular Wix plan. The dashboard required sign-in, so no test series, RSVPs, or CSVs were created on Wix. Do not treat Wix as a failure or declare a cheapest Wix tier from this check.
+
+**Decision:** WordPress is a stronger candidate than the model-only runs could establish for this exact workflow. A signed-in non-production Wix site is needed for the same two-export test, and a browser-based WordPress guest registration would finish the public-flow check. This still does not make Playground the right surface for platform discovery.
