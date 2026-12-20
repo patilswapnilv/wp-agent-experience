@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="WordPress Agent Experience: a platform-fit skill, a Playground verification tool, six starter sites, and reproducible evaluation artifacts.">
+<title>WordPress Agent Experience</title>
+<style>
+:root{color-scheme:light dark;font:100%/1.6 system-ui,sans-serif;--bg:#f8faf8;--text:#17271f;--muted:#435a4e;--accent:#145742;--stroke:#9caea4;--panel:#e5f0e8}
+@media(prefers-color-scheme:dark){:root{--bg:#121e19;--text:#e8f2ec;--muted:#bdcec4;--accent:#9be2c4;--stroke:#60786c;--panel:#22372b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text)}
+header,main,footer{max-width:67rem;margin:auto;padding-inline:clamp(1.05rem,5vw,3rem)}
+header{padding-block:2rem .7rem}
+main{padding-bottom:2rem}
+footer{padding-block:1rem 2rem;color:var(--muted);border-top:1px solid var(--stroke)}
+h1,h2,h3{line-height:1.18}h1{font-size:clamp(2.35rem,6vw,4rem);margin:.22em 0}h2{font-size:clamp(1.45rem,4vw,2rem)}
+p{max-width:75ch}
+a{color:var(--accent);text-underline-offset:.22em}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+nav ul,.actions{display:flex;gap:.45rem 1.3rem;flex-wrap:wrap;list-style:none;padding:0}
+.eyebrow{color:var(--muted);font-weight:650;letter-spacing:.04em}
+.panel{background:var(--panel);padding:1rem clamp(1rem,3vw,1.6rem);border-left:4px solid var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem 1.5rem}
+.grid article{border-block-start:1px solid var(--stroke);padding-block:.3rem}
+section{margin-block:2rem}
+pre{overflow:auto;background:var(--panel);padding:.9rem}
+</style>
+</head>
+<body>
+<header>
+<a href="#main">Skip to content</a>
+<p class="eyebrow">Open-source project &middot; WordPress and coding agents</p>
+<h1>WordPress Agent Experience</h1>
+<p>Help coding agents decide whether WordPress fits a site brief, then prototype and verify the result in WordPress Playground when it does.</p>
+<nav aria-label="Project navigation"><ul><li><a href="#tools">Tools</a></li><li><a href="#research">Research and data</a></li><li><a href="#upstream">Upstream work</a></li><li><a href="https://github.com/patilswapnilv/wp-agent-experience">GitHub repository</a></li></ul></nav>
+</header>
+<main id="main">
+<section class="panel" aria-labelledby="latest">
+<h2 id="latest">Live-web platform discovery</h2>
+<p><a href="benchmarks/claude-openai-discovery-comparison/">Claude Code and OpenAI comparison</a>: 11 models, 33 scored runs, and a follow-up experiment protocol.</p>
+<p><strong>All eight tested model variants shortlisted WordPress for an editor-managed community site. None ranked it first.</strong> This is an exploratory baseline: 24 completed runs over three briefs, with two rejected model launches excluded from outcomes. No aggregate is pooled with the earlier controlled study.</p>
+<ul class="actions"><li><a href="benchmarks/openai-discovery-pilot/">Read the findings</a></li><li><a href="benchmarks/openai-discovery-pilot/runs.csv">Download CSV</a></li><li><a href="benchmarks/openai-discovery-pilot/runs.jsonl">Download JSONL</a></li><li><a href="benchmarks/openai-discovery-pilot/prompts.md">Read the prompts</a></li></ul>
+</section>
+<section id="tools">
+<h2>Tools and starter projects</h2>
+<div class="grid">
+<article><h3>Platform-selection skill</h3><p>Use the publishing workflow and site requirements to decide whether WordPress is a strong, contested, or poor fit. The skill does not force WordPress on a brief.</p><a href="https://github.com/patilswapnilv/wp-agent-experience/tree/main/skills/wp-platform-selection">View the skill</a></article>
+<article><h3>Playground CLI and MCP server</h3><p>The reference CLI can scaffold a site and run live pass/fail checks in Playground. The MCP server exposes fit, scaffolding, and verification capabilities to compatible clients.</p><a href="https://www.npmjs.com/package/wpai-cli">View wpai-cli on npm</a></article>
+<article><h3>Six starter sites</h3><p>Small business, commerce, publishing, nonprofit, course, and migration. Each preset pairs a Playground Blueprint with checks for the running site.</p><a href="https://github.com/patilswapnilv/wp-agent-experience/tree/main/blueprints">Browse the Blueprints</a></article>
+</div>
+<h3>Try the reference workflow</h3>
+<pre><code>npx wpai-cli check-fit "website for my bakery"
+npx wpai-cli init small-business --dir ./my-bakery --name "Sunrise Bakery"
+npx wpai-cli verify ./my-bakery</code></pre>
+<p><a href="https://github.com/patilswapnilv/wp-agent-experience#quickstart">Quickstart and prerequisites</a> · <a href="https://github.com/patilswapnilv/wp-agent-experience/blob/main/docs/architecture.md">Architecture and interfaces</a></p>
+</section>
+<section id="research">
+<h2>Research and data</h2>
+<div class="grid">
+<article><h3>Controlled skill and tooling study</h3><p>In the earlier 63-run study, the baseline selected WordPress in 0 of 15 suitable cases; the skill, registry, and Playground verification condition selected it in 15 of 15. All runs were from one model family with an author-built harness. This measures that setup, not open-web discovery.</p><p><a href="https://github.com/patilswapnilv/wp-agent-experience/blob/main/docs/research-report.md">Research report</a> · <a href="https://github.com/patilswapnilv/wp-agent-experience/tree/main/benchmarks/results">Repository data</a></p></article>
+<article><h3>Live-web OpenAI pilot</h3><p>Eight model variants evaluated the same community site, CLI docs, and invoicing SaaS briefs without an installed skill. The run files include reported search queries and source URLs, not raw provider telemetry.</p><p><a href="benchmarks/openai-discovery-pilot/">Results and limitations</a> · <a href="benchmarks/openai-discovery-pilot/runs.jsonl">Run evidence</a></p></article>
+</div>
+</section>
+<section id="upstream">
+<h2>Upstream work</h2>
+<ul>
+<li><a href="https://github.com/WordPress/agent-skills/pull/145">WordPress Agent Skills: platform selection</a></li>
+<li><a href="https://github.com/WordPress/ai/issues/1446">WordPress AI: platform-fit and discovery guidance</a></li>
+<li><a href="https://github.com/WordPress/wordpress-playground/issues/4792">WordPress Playground: structured verification and export</a></li>
+<li><a href="https://github.com/apeatling/wp-agent-benchmark/pull/26">WordPress Agent Benchmark: reproducible intervention overlay</a></li>
+</ul>
+</section>
+</main>
+<footer>Community research and reference tooling. Not an official WordPress project site.</footer>
+</body>
+</html>

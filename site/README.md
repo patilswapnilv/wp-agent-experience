@@ -1,0 +1,23 @@
+# GitHub Pages
+
+The Pages site presents the project, the controlled study, and the live-web benchmark results and downloads. It is built from `site/index.html` and explicit per-cohort allowlists in `scripts/build-pages.py`. It does not publish the rest of the repository or upload the project source tree as a Pages artifact.
+
+## Preview locally
+
+```sh
+python3 scripts/build-pages.py /tmp/wpai-pages-preview
+python3 -m http.server 8000 --directory /tmp/wpai-pages-preview
+```
+
+Use a fresh output directory. Open `http://localhost:8000/` for the project page and follow **Read the findings** to the pilot report.
+
+## Release
+
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The workflow validates pull requests targeting `develop` or `main`; every push to `main` and manual runs from `main` can deploy. Deployment jobs share one queue, and an older run skips deployment if `main` has moved. Every new `main` head gets a build so skipping an old run does not strand a Pages update. If the repository's `github-pages` environment has branch protection, keep it restricted to `main`. The workflow run records the deployed URL once it succeeds. Promote `develop` through the normal release PR before expecting a public site.
+
+### Add a benchmark cohort
+
+1. Put the review-ready evidence in its own versioned directory under `benchmarks/results/`.
+2. In `scripts/build-pages.py`, map that source directory to a stable public output prefix under `benchmarks/` and list only the files intended for publication. If source Markdown links use repository-relative versioned paths, map them to the corresponding public paths at build time.
+3. Add the source directory to the pull-request path filter in `.github/workflows/pages.yml`. The push trigger already covers every `main` update; keep it unfiltered.
+4. Link the cohort from `site/index.html`, build into a fresh directory, and verify the rendered links and downloads. Keep methods, model IDs, and launch failures visible alongside the results.
