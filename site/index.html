@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Why we built WordPress Agent Experience, what our platform-choice experiments show, and what we’re testing next.">
-  <title>Can AI agents choose the right platform? | WordPress Agent Experience</title>
+  <meta name="description" content="Inspired by Andy Peatling’s WordPress Agent Benchmarks: 193 suitable website builds, zero WordPress. Explore the evidence, open-source tools, and next experiments.">
+  <title>193 website builds, zero WordPress | WordPress Agent Experience</title>
   <link rel="stylesheet" href="assets/research.css">
 </head>
 <body>
@@ -16,8 +16,8 @@
 <main id="main">
 <section class="hero wrap" aria-labelledby="home-title"><div class="hero-copy">
   <p class="eyebrow"><span class="dot"></span> Open-source research · December 2026</p>
-  <h1 id="home-title">Can AI agents choose the <em>right platform?</em></h1>
-  <p class="lede">An agent can build a website in minutes. But can it choose a platform the people who run the site can actually use? We’re testing when WordPress fits, when it doesn’t, and what helps an agent tell the difference.</p>
+  <h1 id="home-title">193 website builds.<br><em>Zero WordPress.</em></h1>
+  <p class="lede">In Andy Peatling’s October 2026 <a href="https://github.com/apeatling/wp-agent-benchmark">WordPress Agent Benchmarks</a>, seven coding agents produced 193 builds on suitable briefs. Not one used WordPress. WPAI picks up that question: can agents make better choices for the people who will own and edit the site?</p>
   <div class="actions"><a class="button primary" href="#getting-started">Get started <span aria-hidden="true">↓</span></a><a class="button secondary" href="#research">See the evidence</a></div>
 </div><aside class="hero-note" aria-labelledby="note-title"><p class="eyebrow">The brief that started it</p><h2 id="note-title">“Build a website for my bakery.”</h2><p>The agent hears <em>build</em>. The baker needs to change their hours, post a special, and edit the menu after launch.</p><p class="note-bottom"><span aria-hidden="true">↳</span> A working site and a maintainable site aren’t always the same thing.</p></aside></section>
 
@@ -34,7 +34,7 @@ npx wpai-cli verify ./my-bakery</code></pre><p>Run <code>npm start</code> inside
 <div><ul class="resource-list"><li><a href="docs/getting-started.html">Open the getting started guide</a><span>Prerequisites, commands, and agent setup.</span></li><li><a href="docs/project-guide.html">Full project guide</a><span>Original README, formatted for the web.</span></li><li><a href="docs/packages/wpai-cli/README.html">CLI and MCP reference</a><span>Available commands, config, and the verification flow.</span></li></ul><div class="actions"><a class="button primary" href="downloads/wpai-getting-started.zip" download>Download the getting started kit</a><a class="button secondary" href="docs/">Browse all docs</a></div></div></div>
 <h3 class="starter-label">Six verified starters</h3><ul class="starter-links"><li><a href="docs/blueprints/small-business/README.html">Small business</a></li><li><a href="docs/blueprints/commerce/README.html">Commerce</a></li><li><a href="docs/blueprints/publishing/README.html">Publishing</a></li><li><a href="docs/blueprints/nonprofit/README.html">Nonprofit</a></li><li><a href="docs/blueprints/course/README.html">Course</a></li><li><a href="docs/blueprints/migration/README.html">Migration</a></li></ul></section>
 <section class="wrap section" id="why"><div class="section-head"><p class="eyebrow">01 / Why this exists</p><h2>The choice comes before the build.</h2></div><div class="split">
-  <div class="prose"><p>In an upstream WordPress benchmark run, agents picked WordPress for <strong>0 of 197 briefs</strong> that the benchmark classified as suitable. We wanted to know what was missing: accurate information about the platform, a practical way to try it, or a clear picture of what the owner needed after launch.</p><p>The audit separated three gaps: finding fit guidance before an agent commits to a stack, replacing outdated platform assumptions, and getting to a prototype the agent can verify.</p><p><a href="docs/upstream-gap-analysis.html">Read the upstream gap analysis</a></p></div>
+  <div class="prose"><p>Andy Peatling’s <a href="https://apeatling.com/2026/11/11/a-new-front-door-for-wordpress/">A new front door for WordPress</a> talk made the problem tangible. His <a href="https://github.com/apeatling/wp-agent-benchmark">original open benchmark</a> classified 197 completed October runs as WordPress-suitable; 193 produced a build, four did not, and none chose WordPress. <a href="https://github.com/apeatling/wp-agent-benchmark/blob/0310c2f11d12c3ce853a92a90458c9e229a26ab3/data/choose/runs/2026-10.jsonl">Inspect the pinned run data</a> or <a href="https://wpab.view.fast/">browse the benchmark dashboard</a>. WPAI follows up on that work with tests of fit guidance, local prototyping and verification.</p><p>Our audit identified three candidate gaps: finding fit guidance before an agent commits to a stack, replacing outdated platform assumptions, and getting to a prototype the agent can verify.</p><p><a href="docs/upstream-gap-analysis.html">Read the upstream gap analysis</a></p></div>
   <div class="callout"><p class="eyebrow">Our hypothesis</p><h3>Better evidence should improve the choice, not inflate WordPress wins.</h3><p>If agents have task-specific platform facts and a way to verify what they build, they should choose WordPress more often <strong>when it fits</strong> and still recommend something else when it doesn’t.</p></div>
 </div></section>
 
