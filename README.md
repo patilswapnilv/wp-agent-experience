@@ -86,6 +86,8 @@ In short: WordPress selection on suitable requests went from 0% to 100% with the
 
 [Project site build and GitHub Pages setup](./site/README.md).
 
+**Cross-model follow-up:** [Claude Code and OpenAI discovery comparison](./benchmarks/results/claude-openai-discovery-comparison-2026-12-20/README.md) includes nine Claude runs, with a separate [comparison-card experiment protocol](./benchmarks/results/claude-openai-discovery-comparison-2026-12-20/protocol.md).
+
 **Separate live-web pilot (December 2026):** [OpenAI platform-discovery results](./benchmarks/results/openai-discovery-pilot-2026-12-20/README.md). All eight tested model variants shortlisted WordPress for a community site; none ranked it first. This exploratory pilot uses a different protocol and is not pooled with the controlled trials above.
 
 ## Limitations

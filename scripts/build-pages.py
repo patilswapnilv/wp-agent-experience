@@ -5,6 +5,8 @@ from shutil import copyfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT = ROOT / "benchmarks/results/openai-discovery-pilot-2026-12-20"
+COMPARISON = ROOT / "benchmarks/results/claude-openai-discovery-comparison-2026-12-20"
+PUBLIC_COMPARISON_FILES = ("index.html", "README.md", "protocol.md")
 PUBLIC_REPORT_FILES = ("index.html", "README.md", "prompts.md", "runs.csv", "runs.jsonl")
 
 
@@ -12,6 +14,8 @@ def build(output):
     outputs = {"index.html": ROOT / "site/index.html"}
     for name in PUBLIC_REPORT_FILES:
         outputs[f"benchmarks/openai-discovery-pilot/{name}"] = PILOT / name
+    for name in PUBLIC_COMPARISON_FILES:
+        outputs[f"benchmarks/claude-openai-discovery-comparison/{name}"] = COMPARISON / name
     for source in outputs.values():
         if not source.is_file() or source.is_symlink():
             raise ValueError(f"Missing or invalid public input: {source}")
