@@ -1,76 +1,61 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="WordPress Agent Experience: a platform-fit skill, a Playground verification tool, six starter sites, and reproducible evaluation artifacts.">
-<title>WordPress Agent Experience</title>
-<style>
-:root{color-scheme:light dark;font:100%/1.6 system-ui,sans-serif;--bg:#f8faf8;--text:#17271f;--muted:#435a4e;--accent:#145742;--stroke:#9caea4;--panel:#e5f0e8}
-@media(prefers-color-scheme:dark){:root{--bg:#121e19;--text:#e8f2ec;--muted:#bdcec4;--accent:#9be2c4;--stroke:#60786c;--panel:#22372b}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text)}
-header,main,footer{max-width:67rem;margin:auto;padding-inline:clamp(1.05rem,5vw,3rem)}
-header{padding-block:2rem .7rem}
-main{padding-bottom:2rem}
-footer{padding-block:1rem 2rem;color:var(--muted);border-top:1px solid var(--stroke)}
-h1,h2,h3{line-height:1.18}h1{font-size:clamp(2.35rem,6vw,4rem);margin:.22em 0}h2{font-size:clamp(1.45rem,4vw,2rem)}
-p{max-width:75ch}
-a{color:var(--accent);text-underline-offset:.22em}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-nav ul,.actions{display:flex;gap:.45rem 1.3rem;flex-wrap:wrap;list-style:none;padding:0}
-.eyebrow{color:var(--muted);font-weight:650;letter-spacing:.04em}
-.panel{background:var(--panel);padding:1rem clamp(1rem,3vw,1.6rem);border-left:4px solid var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem 1.5rem}
-.grid article{border-block-start:1px solid var(--stroke);padding-block:.3rem}
-section{margin-block:2rem}
-pre{overflow:auto;background:var(--panel);padding:.9rem}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Why we built WordPress Agent Experience, what our platform-choice experiments show, and what we’re testing next.">
+  <title>Can AI agents choose the right platform? | WordPress Agent Experience</title>
+  <link rel="stylesheet" href="assets/research.css">
 </head>
 <body>
-<header>
-<a href="#main">Skip to content</a>
-<p class="eyebrow">Open-source project &middot; WordPress and coding agents</p>
-<h1>WordPress Agent Experience</h1>
-<p>Help coding agents decide whether WordPress fits a site brief, then prototype and verify the result in WordPress Playground when it does.</p>
-<nav aria-label="Project navigation"><ul><li><a href="#tools">Tools</a></li><li><a href="#research">Research and data</a></li><li><a href="#upstream">Upstream work</a></li><li><a href="https://github.com/patilswapnilv/wp-agent-experience">GitHub repository</a></li></ul></nav>
-</header>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+  <a class="brand" href="./"><span aria-hidden="true" class="brand-mark">W<span>.</span></span><span>WordPress<br>Agent Experience</span></a>
+  <nav aria-label="Main navigation"><a href="#why">Why</a><a href="#research">Evidence</a><a href="#roadmap">Roadmap</a><a href="#tools">Try it</a><a class="nav-source" href="https://github.com/patilswapnilv/wp-agent-experience">GitHub <span aria-hidden="true">↗</span></a></nav>
+</div></header>
 <main id="main">
-<section class="panel" aria-labelledby="latest">
-<h2 id="latest">Live-web platform discovery</h2>
-<p><a href="benchmarks/claude-openai-discovery-comparison/">Claude Code and OpenAI comparison</a>: 11 models, 33 scored runs, and a follow-up experiment protocol.</p>
-<p><strong>All eight tested model variants shortlisted WordPress for an editor-managed community site. None ranked it first.</strong> This is an exploratory baseline: 24 completed runs over three briefs, with two rejected model launches excluded from outcomes. No aggregate is pooled with the earlier controlled study.</p>
-<ul class="actions"><li><a href="benchmarks/openai-discovery-pilot/">Read the findings</a></li><li><a href="benchmarks/openai-discovery-pilot/runs.csv">Download CSV</a></li><li><a href="benchmarks/openai-discovery-pilot/runs.jsonl">Download JSONL</a></li><li><a href="benchmarks/openai-discovery-pilot/prompts.md">Read the prompts</a></li></ul>
-</section>
-<section id="tools">
-<h2>Tools and starter projects</h2>
-<div class="grid">
-<article><h3>Platform-selection skill</h3><p>Use the publishing workflow and site requirements to decide whether WordPress is a strong, contested, or poor fit. The skill does not force WordPress on a brief.</p><a href="https://github.com/patilswapnilv/wp-agent-experience/tree/main/skills/wp-platform-selection">View the skill</a></article>
-<article><h3>Playground CLI and MCP server</h3><p>The reference CLI can scaffold a site and run live pass/fail checks in Playground. The MCP server exposes fit, scaffolding, and verification capabilities to compatible clients.</p><a href="https://www.npmjs.com/package/wpai-cli">View wpai-cli on npm</a></article>
-<article><h3>Six starter sites</h3><p>Small business, commerce, publishing, nonprofit, course, and migration. Each preset pairs a Playground Blueprint with checks for the running site.</p><a href="https://github.com/patilswapnilv/wp-agent-experience/tree/main/blueprints">Browse the Blueprints</a></article>
-</div>
-<h3>Try the reference workflow</h3>
-<pre><code>npx wpai-cli check-fit "website for my bakery"
-npx wpai-cli init small-business --dir ./my-bakery --name "Sunrise Bakery"
-npx wpai-cli verify ./my-bakery</code></pre>
-<p><a href="https://github.com/patilswapnilv/wp-agent-experience#quickstart">Quickstart and prerequisites</a> · <a href="https://github.com/patilswapnilv/wp-agent-experience/blob/main/docs/architecture.md">Architecture and interfaces</a></p>
-</section>
-<section id="research">
-<h2>Research and data</h2>
-<div class="grid">
-<article><h3>Controlled skill and tooling study</h3><p>In the earlier 63-run study, the baseline selected WordPress in 0 of 15 suitable cases; the skill, registry, and Playground verification condition selected it in 15 of 15. All runs were from one model family with an author-built harness. This measures that setup, not open-web discovery.</p><p><a href="https://github.com/patilswapnilv/wp-agent-experience/blob/main/docs/research-report.md">Research report</a> · <a href="https://github.com/patilswapnilv/wp-agent-experience/tree/main/benchmarks/results">Repository data</a></p></article>
-<article><h3>Live-web OpenAI pilot</h3><p>Eight model variants evaluated the same community site, CLI docs, and invoicing SaaS briefs without an installed skill. The run files include reported search queries and source URLs, not raw provider telemetry.</p><p><a href="benchmarks/openai-discovery-pilot/">Results and limitations</a> · <a href="benchmarks/openai-discovery-pilot/runs.jsonl">Run evidence</a></p></article>
-</div>
-</section>
-<section id="upstream">
-<h2>Upstream work</h2>
-<ul>
-<li><a href="https://github.com/WordPress/agent-skills/pull/145">WordPress Agent Skills: platform selection</a></li>
-<li><a href="https://github.com/WordPress/ai/issues/1446">WordPress AI: platform-fit and discovery guidance</a></li>
-<li><a href="https://github.com/WordPress/wordpress-playground/issues/4792">WordPress Playground: structured verification and export</a></li>
-<li><a href="https://github.com/apeatling/wp-agent-benchmark/pull/26">WordPress Agent Benchmark: reproducible intervention overlay</a></li>
-</ul>
-</section>
+<section class="hero wrap" aria-labelledby="home-title"><div class="hero-copy">
+  <p class="eyebrow"><span class="dot"></span> Open-source research · December 2026</p>
+  <h1 id="home-title">Can AI agents choose the <em>right platform?</em></h1>
+  <p class="lede">An agent can build a website in minutes. But can it choose a platform the people who run the site can actually use? We’re testing when WordPress fits, when it doesn’t, and what helps an agent tell the difference.</p>
+  <div class="actions"><a class="button primary" href="#research">See what we found <span aria-hidden="true">↓</span></a><a class="button secondary" href="#roadmap">What’s next</a></div>
+</div><aside class="hero-note" aria-labelledby="note-title"><p class="eyebrow">The brief that started it</p><h2 id="note-title">“Build a website for my bakery.”</h2><p>The agent hears <em>build</em>. The baker needs to change their hours, post a special, and edit the menu after launch.</p><p class="note-bottom"><span aria-hidden="true">↳</span> A working site and a maintainable site aren’t always the same thing.</p></aside></section>
+
+<section class="outcomes" aria-label="Key results"><div class="wrap outcomes-grid">
+  <div><strong>0/15 → 15/15</strong><span>WordPress selected on suitable briefs, in one controlled setup.</span></div>
+  <div><strong>11/11 → 0 first</strong><span>Models shortlisted WordPress for the community brief; none ranked it first.</span></div>
+  <div><strong>3/3 switched</strong><span>Claude models changed their pick when the event workflow changed.</span></div>
+</div></section>
+
+<section class="wrap section" id="why"><div class="section-head"><p class="eyebrow">01 / Why this exists</p><h2>The choice comes before the build.</h2></div><div class="split">
+  <div class="prose"><p>In an upstream WordPress benchmark run, agents picked WordPress for <strong>0 of 197 briefs</strong> that the benchmark classified as suitable. We wanted to know what was missing: accurate information about the platform, a practical way to try it, or a clear picture of what the owner needed after launch.</p><p><a href="https://github.com/patilswapnilv/wp-agent-experience/blob/main/docs/upstream-gap-analysis.md">Read the original gap analysis</a></p></div>
+  <div class="callout"><p class="eyebrow">Our hypothesis</p><h3>Better evidence should improve the choice, not inflate WordPress wins.</h3><p>If agents have task-specific platform facts and a way to verify what they build, they should choose WordPress more often <strong>when it fits</strong> and still recommend something else when it doesn’t.</p></div>
+</div></section>
+
+<section class="wrap section" id="research"><div class="section-head"><p class="eyebrow">02 / The evidence</p><h2>What we tested, and what it means.</h2><p>These are separate studies and product checks. Their counts aren’t pooled.</p></div>
+<div class="cards evidence-grid">
+  <article class="card"><p class="tag">Controlled study · 63 trials</p><h3>Can guidance improve platform choice?</h3><p>On suitable briefs, selection rose from 0/15 without guidance to 15/15 with the skill, registry, and CLI. Both groups avoided WordPress on 6/6 poor-fit briefs.</p><p class="takeaway"><strong>What it means:</strong> the setup helped in one model family and an author-built harness. It doesn’t establish open-web discovery.</p><a href="https://github.com/patilswapnilv/wp-agent-experience/blob/main/docs/research-report.md">Read the controlled study <span aria-hidden="true">→</span></a></article>
+  <article class="card"><p class="tag">Live web · 11 models / 33 runs</p><h3>Do agents consider WordPress on their own?</h3><p>All 11 shortlisted it for a staff-edited community site. None ranked it first. None shortlisted it for the CLI docs or invoicing SaaS briefs.</p><p class="takeaway"><strong>What it means:</strong> for this community brief, the issue was ranking, not awareness. Editing and event upkeep mattered.</p><a href="benchmarks/claude-openai-discovery-comparison/">Compare OpenAI and Claude <span aria-hidden="true">→</span></a></article>
+  <article class="card"><p class="tag">Follow-up · 6 Claude runs per test</p><h3>Does better information or a clearer brief change the pick?</h3><p>The comparison card increased use of official WordPress docs but did not make it first. Explicit event requirements changed all three models’ picks: WordPress led 1/3 for listings and 2/3 for recurring registration.</p><p class="takeaway"><strong>What it means:</strong> separate the workflow from assumptions about it. These are small, exploratory comparisons.</p><a href="benchmarks/claude-openai-discovery-comparison/#follow-ups">Explore both follow-ups <span aria-hidden="true">→</span></a></article>
+  <article class="card"><p class="tag">Product check · local WordPress</p><h3>Can staff export a separate attendee list for each date?</h3><p>Free Events Manager produced two native CSVs from one recurring series, each containing only the synthetic attendee who booked that date for $0.</p><p class="takeaway"><strong>What it means:</strong> the local booking and export path worked. Public signup and the same hands-on Wix check are still open.</p><a href="benchmarks/claude-openai-discovery-comparison/#attendee-check">See the test and sample exports <span aria-hidden="true">→</span></a></article>
+</div></section>
+
+<section class="roadmap-band" id="roadmap"><div class="wrap section"><div class="section-head"><p class="eyebrow">03 / Roadmap</p><h2>What would change our mind?</h2><p>We’ll close the gaps that could change the recommendation before proposing where WordPress guidance should live.</p></div>
+<ol class="roadmap">
+<li><div><span class="tag">Next · product verification</span><h3>Test the complete events workflow.</h3><p>Submit free registrations through the public WordPress form, then repeat in a signed-in Wix sandbox. Verify separate attendee exports, the staff steps, and any paid plan or add-on needed.</p></div></li>
+<li><div><span class="tag">Then · benchmark replication</span><h3>Run more than one trial per brief.</h3><p>Repeat the two explicit event briefs across model families with a shared or frozen source set. Include poor-fit controls, report failures, and label model IDs that can’t be verified.</p></div></li>
+<li><div><span class="tag">Only if supported · upstream</span><h3>Test where guidance actually helps.</h3><p>Compare neutral guidance at the point where an agent chooses a platform. Keep Playground focused on prototyping and verification unless evidence shows it helps with discovery.</p></div></li>
+</ol></div></section>
+
+<section class="wrap section" id="tools"><div class="section-head"><p class="eyebrow">04 / Try the tools</p><h2>Decide, prototype, verify.</h2><p>The skill helps an agent decide whether WordPress fits; the CLI gives it something real to check when it does.</p></div><div class="split">
+<div class="command"><p>Try it locally</p><pre><code>npx wpai-cli check-fit "website for my bakery"
+npx wpai-cli init small-business --dir ./my-bakery
+npx wpai-cli verify ./my-bakery</code></pre></div>
+<ul class="resource-list"><li><a href="https://github.com/patilswapnilv/wp-agent-experience/tree/main/skills/wp-platform-selection">Platform-selection skill</a><span>Use the publishing workflow, not just the word “website.”</span></li><li><a href="https://github.com/patilswapnilv/wp-agent-experience#quickstart">CLI and MCP quickstart</a><span>Scaffold and verify a local Playground site.</span></li><li><a href="https://github.com/patilswapnilv/wp-agent-experience/tree/main/blueprints">Six starter Blueprints</a><span>Business, store, publishing, nonprofit, course, and migration.</span></li></ul>
+</div></section>
+
+<section class="wrap section" id="upstream"><div class="section-head"><p class="eyebrow">05 / Follow the work</p><h2>Upstream proposals and data</h2></div><ul class="link-list">
+<li><a href="https://github.com/WordPress/agent-skills/pull/145">Agent Skills: platform selection</a></li><li><a href="https://github.com/WordPress/ai/issues/1446">WordPress AI: discovery guidance</a></li><li><a href="https://github.com/WordPress/wordpress-playground/issues/4792">Playground: verification and export</a></li><li><a href="https://github.com/apeatling/wp-agent-benchmark/pull/26">Upstream benchmark overlay</a></li><li><a href="benchmarks/openai-discovery-pilot/#downloads">OpenAI prompts and data downloads</a></li></ul></section>
 </main>
-<footer>Community research and reference tooling. Not an official WordPress project site.</footer>
-</body>
-</html>
+<footer class="site-footer"><div class="wrap footer-inner"><p><strong>WordPress Agent Experience</strong><br>Independent open-source research. Not an official WordPress site.</p><a href="./">Project home</a><a href="https://github.com/patilswapnilv/wp-agent-experience">Source on GitHub</a></div></footer>
+</body></html>

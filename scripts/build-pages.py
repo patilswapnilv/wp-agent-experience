@@ -11,7 +11,10 @@ PUBLIC_REPORT_FILES = ("index.html", "README.md", "prompts.md", "runs.csv", "run
 
 
 def build(output):
-    outputs = {"index.html": ROOT / "site/index.html"}
+    outputs = {
+        "index.html": ROOT / "site/index.html",
+        "assets/research.css": ROOT / "site/research.css",
+    }
     for name in PUBLIC_REPORT_FILES:
         outputs[f"benchmarks/openai-discovery-pilot/{name}"] = PILOT / name
     for name in PUBLIC_COMPARISON_FILES:

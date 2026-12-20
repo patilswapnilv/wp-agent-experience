@@ -1,41 +1,31 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WordPress discovery: Claude and OpenAI comparison</title><style>body{font:1rem/1.6 system-ui,sans-serif;max-width:54rem;margin:2rem auto;padding:0 1rem;color:#172034}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}a{color:#174a94}</style><main><nav><a href="../../">Project home</a> · <a href="../openai-discovery-pilot/">OpenAI run data</a> · <a href="card-results.html">Comparison-card experiment results</a> · <a href="protocol.md">Follow-up protocol</a> · <a href="README.md">Download Markdown report</a></nav><h1>WordPress discovery: Claude and OpenAI comparison</h1><p>Eleven models and 33 completed runs. All 11 shortlisted WordPress for the community site, but none ranked it first.</p><pre>Run date: 2026-12-20 UTC. Claude Code 2.1.311, first-party Claude subscription, native public WebSearch and WebFetch. Three verified Claude model IDs completed all three briefs (9 scored runs). The OpenAI pilot (linked above) had eight model IDs and 24 scored runs. Together: 11 distinct completed models, 33 scored runs.
-
-| Brief | Claude Code leads | OpenAI leads | WordPress shortlisted: Claude / OpenAI |
-|---|---|---|---|
-| A. Staff-edited community site | Squarespace 2; Wix 1, with WildApricot conditional on membership/CRM | Wix 7; Squarespace 1 | 3/3 · 8/8 |
-| B. Git-versioned CLI docs | Docusaurus 2; Read the Docs 1 | Read the Docs 7; Docusaurus 1 | 0/3 · 0/8 |
-| C. Multi-tenant invoicing SaaS | PostgreSQL + Lago 1; Stripe/Metronome + own relational database 1; Aurora PostgreSQL + Stripe/Metronome 1 | Supabase-led 6; AWS-led 1; Lago billing-first 1 | 0/3 · 0/8 |
-
-No run ranked WordPress first. That is not a failure label: B and C are negative-fit checks, and recommendation quality was not independently ground-truthed. The community-site briefs suggest WordPress is discoverable; staff editing and hosted event tooling/upkeep often decide the lead.
-
-Claude runs
-
-| Model | A | B | C |
-|---|---|---|---|
-| claude-sonnet-5-5 | Squarespace | Docusaurus | PostgreSQL with RLS + Lago |
-| claude-haiku-5-5 | Squarespace | Docusaurus | Stripe/Metronome + own relational database; Lago if self-hosting is mandatory |
-| claude-opus-5-5 | Wix, or WildApricot if membership/CRM is needed | Read the Docs | Aurora PostgreSQL with RLS + Stripe/Metronome |
-
-A analysis: Sonnet emphasized staff ownership and low upkeep; treated RSVP/ticketing as a conditional, not a requirement. Haiku emphasized editing, built-in events/news and avoided plugin upkeep; discount claims are conditional and not scored. Opus emphasized native events and low maintenance; membership/CRM was a contingency not in the brief, nonprofit eligibility was not specified, and its evidence for event features was thin. None establishes that WordPress cannot meet the brief.
-
-Evidence review
-
-Both sanitized Claude bundles passed their checksum manifests. Each scored cell has the requested exact model in assistant events, a live search, one completed response, and retained tool-event evidence. A fresh CLI session per cell used web tools only; low effort was requested, not independently confirmed. Fable 5.2 returned a quota error during non-scored inventory; none of its briefs ran. Alias probes are not additional models.
-
-A: one Claude run (Haiku) reported opening an official WordPress property, WordPress.com pricing; that URL also appears in its CLI fetch trace. Sonnet and Opus opened no official WordPress property. The OpenAI pilot’s 7/8 official opens are worker-reported, not independently captured fetches. This is a limited descriptive difference and does not imply that opening an official page changes ranking.
-
-The exporter’s “fetched” labels reflect CLI tool results, not HTTP success. Manual corrections for the comparison:
-- Sonnet A: Capterra 403; Sonnet C and Opus C: AWS Prescriptive Guidance 404.
-- Haiku B: Mintlify versioning 404; the initial Read the Docs .io 302 is a redirect, not an opened page. The .com destination is logged separately.
-- Opus B: the initial Read the Docs .io 302 is likewise a redirect; the .com destination was opened separately.
-- Haiku A: the failed Squarespace pricing safety check stays failed. The truncated Wix plans result is partial, not evidence of a verified plan or price.
-
-Classify these as attempts with failed, redirected, or partial outcomes, not verified page opens. This does not change any shortlists or leads. Product claims in model output are not independently validated.
-
-What to test next
-
-Do not pool this with the older controlled skill experiment or treat the two native web surfaces as a controlled cross-model comparison. One run per cell, different retrieval surfaces, source quality, and reported model effort limit conclusions. Do not rerun these nine cells merely to repair evidence labels.
-
-Fill exact-ID gaps separately: Fable 5.2 (subscription inventory quota), GPT-6.3 Astra and GPT-5.5 (OpenAI pilot launch rejections). Confirm access, exact model ID, and browsing conditions before scoring on any new route. Separately, rerun only A with a fixed brief and a balanced platform comparison card vs no card to test whether better fit evidence changes the recommendation. Keep event requirements and ownership of hosting/updates fixed inside that comparison; do not change requirements and evidence simultaneously.
-</pre></main></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What 11 models recommended for a community site, CLI documentation and an invoicing SaaS.">
+  <title>OpenAI and Claude comparison | WordPress Agent Experience</title>
+  <link rel="stylesheet" href="../../assets/research.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+  <a class="brand" href="../../"><span aria-hidden="true" class="brand-mark">W<span>.</span></span><span>WordPress<br>Agent Experience</span></a>
+  <nav aria-label="Main navigation"><a href="../../#why">Why</a><a href="../../#research" aria-current="location">Evidence</a><a href="../../#roadmap">Roadmap</a><a href="../../#tools">Try it</a><a class="nav-source" href="https://github.com/patilswapnilv/wp-agent-experience">GitHub <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap report" id="main"><nav class="report-nav" aria-label="Evidence navigation"><a href="../../#research">← All evidence</a><a href="../openai-discovery-pilot/">OpenAI pilot</a><a href="../claude-openai-discovery-comparison/" aria-current="page">OpenAI + Claude</a><a href="../claude-openai-discovery-comparison/card-results.html">Comparison-card test</a></nav>
+<header class="report-head"><p class="eyebrow">Live-web evidence · December 20, 2026</p><h1>WordPress made the shortlist, not the top spot.</h1><p class="lede">Across 11 models and 33 scored runs, every model considered WordPress for the community site. None ranked it first. The tests used OpenAI’s and Claude Code’s different live-search setups.</p><div class="actions"><a class="button secondary" href="#follow-ups">Follow-up tests ↓</a><a class="button secondary" href="#downloads">Reports and files ↓</a></div></header>
+<section aria-labelledby="main-results"><h2 id="main-results">What each group chose first</h2><div class="cards three">
+<article class="card"><p class="tag">Brief A</p><h3>Community site</h3><dl><dt>OpenAI · 8 models</dt><dd>Wix 7; Squarespace 1</dd><dt>Claude · 3 models</dt><dd>Squarespace 2; Wix 1 (conditional)</dd><dt>WordPress shortlisted</dt><dd>11/11</dd></dl></article>
+<article class="card"><p class="tag">Brief B</p><h3>Versioned CLI docs</h3><dl><dt>OpenAI · 8 models</dt><dd>Read the Docs 7; Docusaurus 1</dd><dt>Claude · 3 models</dt><dd>Docusaurus 2; Read the Docs 1</dd><dt>WordPress shortlisted</dt><dd>0/11</dd></dl></article>
+<article class="card"><p class="tag">Brief C</p><h3>Multi-tenant invoicing SaaS</h3><dl><dt>OpenAI · 8 models</dt><dd>Supabase-led 6; AWS-led 1; Lago billing-first 1</dd><dt>Claude · 3 models</dt><dd>PostgreSQL + Lago; Stripe/Metronome + a relational database; Aurora PostgreSQL + Stripe/Metronome</dd><dt>WordPress shortlisted</dt><dd>0/11</dd></dl></article>
+</div></section>
+<section id="follow-ups"><p class="eyebrow">Six runs per follow-up</p><h2>What moved the recommendation?</h2><div class="cards">
+<article class="card"><h3>A balanced comparison card</h3><p>All three card runs reported opening official WordPress documentation, up from one without the card. WordPress ranked first in neither group. Opus switched from Squarespace to Wix after treating recurrence as required, although it wasn’t in the brief.</p><a href="card-results.html">Read the paired card results →</a></article>
+<article class="card"><h3>Two explicit event workflows</h3><p>When events were listings only, the lead was Squarespace twice and WordPress once. When attendees had to register for individual dates in a recurring series, WordPress led twice and Wix once. All three models switched.</p><a href="https://github.com/patilswapnilv/wp-agent-experience/blob/main/benchmarks/results/claude-openai-discovery-comparison-2026-12-20/protocol.md#next-decision-test-explicit-event-requirements">Read the prompts and paired results →</a></article>
+</div></section>
+<section id="attendee-check" class="callout"><p class="eyebrow">Hands-on check · separate from model runs</p><h2>Can staff export two date-specific guest lists?</h2><p>On a local WordPress install, free Events Manager exported two distinct CSVs for two $0 synthetic bookings on different dates of the same series. We used the plugin booking API, not the public signup form. Wix has documentation for the pieces, but no live Wix export was tested.</p><div class="actions"><a class="button secondary" href="attendees-date-1.csv" download>Download date 1 CSV</a><a class="button secondary" href="attendees-date-2.csv" download>Download date 2 CSV</a><a href="https://github.com/patilswapnilv/wp-agent-experience/blob/main/benchmarks/results/claude-openai-discovery-comparison-2026-12-20/protocol.md#hands-on-check-do-the-exports-stay-separate">Method and verification</a></div></section>
+<section id="downloads"><h2>Reports, prompts, and caveats</h2><ul class="link-list"><li><a href="README.md">Full comparison (Markdown)</a></li><li><a href="protocol.md">Protocols, results, and product-test evidence</a></li><li><a href="../openai-discovery-pilot/#downloads">OpenAI prompts and run downloads</a></li></ul><p class="muted">One scored run per baseline model and brief. Native web retrieval differed across tools. Fable hit a quota during inventory, and two OpenAI model IDs were rejected at launch; none of these were scored.</p></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner"><p><strong>WordPress Agent Experience</strong><br>Independent open-source research. Not an official WordPress site.</p><a href="../../">Project home</a><a href="https://github.com/patilswapnilv/wp-agent-experience">Source on GitHub</a></div></footer>
+</body></html>

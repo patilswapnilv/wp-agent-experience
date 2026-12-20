@@ -1,6 +1,6 @@
 # GitHub Pages
 
-The Pages site presents the project, the controlled study, and the live-web benchmark results and downloads. It is built from `site/index.html` and explicit per-cohort allowlists in `scripts/build-pages.py`. It does not publish the rest of the repository or upload the project source tree as a Pages artifact.
+The Pages site presents the project’s origin, hypothesis, evidence, roadmap, and tools. Its landing page (`site/index.html`) and research reports share `site/research.css`. The published evidence uses explicit per-cohort allowlists in `scripts/build-pages.py`. It does not publish the rest of the repository or upload the project source tree as a Pages artifact.
 
 ## Preview locally
 
