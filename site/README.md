@@ -1,11 +1,15 @@
 # GitHub Pages
 
-The Pages site presents the project, the controlled study, and the live-web benchmark results and downloads. It is built from `site/index.html` and explicit per-cohort allowlists in `scripts/build-pages.py`. It does not publish the rest of the repository or upload the project source tree as a Pages artifact.
+The Pages site presents the project’s origin, hypothesis, evidence, roadmap, and tools. Its landing page (`site/index.html`) and research reports share `site/research.css`. The published evidence uses explicit per-cohort allowlists in `scripts/build-pages.py`. It does not publish the rest of the repository or upload the project source tree as a Pages artifact.
 
 ## Preview locally
 
+The docs are rendered at build time from `site/docs-manifest.json`; the listed Markdown remains the source of truth. Add new public guides deliberately to the manifest, and update PR path triggers if they live outside the existing watched directories. Do not add runtime controls, fixtures, or private notes to the catalog.
+
 ```sh
-python3 scripts/build-pages.py /tmp/wpai-pages-preview
+python3 -m venv .venv-pages
+.venv-pages/bin/python -m pip install -r site/docs-requirements.txt
+.venv-pages/bin/python scripts/build-pages.py /tmp/wpai-pages-preview
 python3 -m http.server 8000 --directory /tmp/wpai-pages-preview
 ```
 

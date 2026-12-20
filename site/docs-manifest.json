@@ -1,0 +1,45 @@
+{
+  "Start here": {
+    "site/getting-started.md": "Getting started kit",
+    "README.md": "Full project guide",
+    "packages/wpai-cli/README.md": "CLI and MCP reference",
+    "skills/wp-platform-selection/SKILL.md": "Platform-selection skill",
+    "skills/wp-platform-selection/references/decision-matrix.md": "Decision matrix",
+    "skills/wp-platform-selection/references/evidence-facts.md": "Evidence and capability facts"
+  },
+  "Starter sites": {
+    "blueprints/small-business/README.md": "Small business",
+    "blueprints/commerce/README.md": "Commerce",
+    "blueprints/publishing/README.md": "Publishing",
+    "blueprints/nonprofit/README.md": "Nonprofit",
+    "blueprints/course/README.md": "Course",
+    "blueprints/migration/README.md": "Migration"
+  },
+  "Architecture and research": {
+    "docs/architecture.md": "Architecture",
+    "docs/export-security-and-parity.md": "Export and parity",
+    "docs/research-report.md": "Controlled research report",
+    "docs/upstream-gap-analysis.md": "Upstream gap analysis",
+    "benchmarks/results/README.md": "Benchmark data index",
+    "benchmarks/wpab-integration/README.md": "Upstream benchmark integration",
+    "benchmarks/results/openai-discovery-pilot-2026-12-20/README.md": "OpenAI live-web report",
+    "benchmarks/results/openai-discovery-pilot-2026-12-20/prompts.md": "OpenAI pilot prompts",
+    "benchmarks/results/claude-openai-discovery-comparison-2026-12-20/README.md": "Claude and OpenAI report",
+    "benchmarks/results/claude-openai-discovery-comparison-2026-12-20/card-results.md": "Comparison-card results",
+    "benchmarks/results/claude-openai-discovery-comparison-2026-12-20/protocol.md": "Follow-up protocols and results"
+  },
+  "Contribute and follow along": {
+    "CONTRIBUTING.md": "Contributing",
+    "CHANGELOG.md": "Changelog",
+    "CODE_OF_CONDUCT.md": "Code of conduct",
+    "SECURITY.md": "Security policy",
+    "site/README.md": "Pages maintenance",
+    "upstream-drafts/README.md": "Upstream proposals index",
+    "upstream-drafts/playground-blueprint-gallery.md": "Draft: Playground Blueprint gallery",
+    "upstream-drafts/playground-verify-and-materialize-proposal.md": "Draft: Playground verification and export",
+    "upstream-drafts/publication-post-draft.md": "Draft: publication write-up",
+    "upstream-drafts/wordpress-agent-skills-pr.md": "Draft: WordPress Agent Skills",
+    "upstream-drafts/wordpress-llms-txt-proposal.md": "Draft: discovery guidance",
+    "upstream-drafts/wp-agent-benchmark-pr.md": "Draft: benchmark integration"
+  }
+}
