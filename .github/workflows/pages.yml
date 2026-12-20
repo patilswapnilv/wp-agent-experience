@@ -7,6 +7,7 @@ on:
       - '.github/workflows/pages.yml'
       - 'scripts/build-pages.py'
       - 'scripts/build_docs.py'
+      - 'scripts/test_build_docs.py'
       - 'docs/**'
       - 'blueprints/**/README.md'
       - 'skills/wp-platform-selection/**'
@@ -41,7 +42,9 @@ jobs:
       - name: Install the pinned documentation renderer
         run: |
           python3 -m venv "$RUNNER_TEMP/wpai-pages-venv"
-          "$RUNNER_TEMP/wpai-pages-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: -r site/docs-requirements.txt
+          "$RUNNER_TEMP/wpai-pages-venv/bin/python" -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r site/docs-requirements.txt
+      - name: Test documentation rendering
+        run: '"$RUNNER_TEMP/wpai-pages-venv/bin/python" -m unittest discover -s scripts -p test_build_docs.py'
       - name: Assemble the allowlisted public files
         run: '"$RUNNER_TEMP/wpai-pages-venv/bin/python" scripts/build-pages.py "$RUNNER_TEMP/wpai-pages"'
       - name: Upload the Pages artifact

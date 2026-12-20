@@ -1,5 +1,4 @@
 """Render the explicitly approved project documentation for GitHub Pages."""
-from collections import Counter
 from html import escape
 from pathlib import Path
 import json
@@ -12,6 +11,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from markdown_it import MarkdownIt
 
 REPO = "https://github.com/patilswapnilv/wp-agent-experience"
+HUB = "docs/index.html"
+KIT = "downloads/wpai-getting-started.zip"
+RESERVED_ROUTES = {HUB, KIT, "index.html", "assets/research.css", ".nojekyll"}
 ASSETS = {
     "docs/assets/quickstart.gif": "assets/quickstart.gif",
     "docs/assets/results-chart.svg": "assets/results-chart.svg",
@@ -68,7 +70,7 @@ def tokens_in(tokens):
 
 def render_markdown(root, source, output, routes, text):
     tokens = MD.parse(safe_source_text(source, text))
-    counts = Counter()
+    used_ids = {'main'}
     toc = []
     for i, token in enumerate(tokens):
         if token.type != "heading_open":
@@ -76,8 +78,11 @@ def render_markdown(root, source, output, routes, text):
         inline = tokens[i + 1]
         label = "".join(t.content for t in inline.children or [] if t.type in ("text", "code_inline"))
         slug = re.sub(r"[^\w\- ]", "", label.lower()).replace(" ", "-") or "section"
-        counts[slug] += 1
-        anchor = slug if counts[slug] == 1 else f"{slug}-{counts[slug] - 1}"
+        anchor, suffix = slug, 1
+        while anchor in used_ids:
+            anchor = f"{slug}-{suffix}"
+            suffix += 1
+        used_ids.add(anchor)
         token.attrSet("id", anchor)
         if token.tag in ("h1", "h2"):
             # Each documentation page has an accessible title from the catalog.
@@ -115,6 +120,55 @@ def render_markdown(root, source, output, routes, text):
     rendered = MD.renderer.render(tokens, MD.options, {})
     in_page = "".join(f'<a href="#{escape(fragment)}">{escape(label)}</a>' for fragment, label in toc if label)
     return rendered, in_page
+
+
+def kit_markdown(root, source, content, included):
+    """Keep Markdown syntax and only replace link destinations the ZIP cannot serve."""
+    env = {}
+    parsed = MD.parse(content, env)
+    live_links = {
+        token.attrGet("href" if token.type == "link_open" else "src")
+        for token in tokens_in(parsed) if token.type in ("link_open", "image")
+    }
+    live_links.update(reference["href"] for reference in env.get("references", {}).values())
+    # Do not rewrite literal examples, including fenced blocks and inline code spans.
+    lines = [0]
+    for line in content.splitlines(keepends=True):
+        lines.append(lines[-1] + len(line))
+    protected = [(lines[t.map[0]], lines[t.map[1]]) for t in parsed
+                 if t.type in ("fence", "code_block") and t.map]
+    protected.extend((m.start(), m.end()) for m in re.finditer(
+        r"(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)", content))
+    changes = []
+    markers = r"(?<!\\)\]\([ \t]*|(?m:^[ ]{0,3}\[[^\]\n]+\]:[ \t]*)"
+    for marker in re.finditer(markers, content):
+        start = marker.end()
+        if start == len(content) or any(lo <= start < hi for lo, hi in protected):
+            continue
+        end = MD.helpers.parseLinkDestination(content, start, len(content))
+        if not end.ok or MD.normalizeLink(end.str) not in live_links:
+            continue
+        url = urlsplit(end.str)
+        if not url.path or url.scheme or url.netloc:
+            continue
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(source), unquote(url.path)))
+        if path in included or path.startswith(("../", "/")):
+            continue
+        guide = f"{path}/README.md"
+        if guide in included:
+            new_path = posixpath.relpath(guide, posixpath.dirname(source) or ".")
+            href = urlunsplit(("", "", quote(new_path, safe="/"), url.query, url.fragment))
+        else:
+            mode = "tree" if (root / path).is_dir() else "blob"
+            href = urlunsplit(("https", "github.com",
+                               f"/patilswapnilv/wp-agent-experience/{mode}/main/{quote(path, safe='/')}",
+                               url.query, url.fragment))
+        if content[start] == "<":
+            href = f"<{href}>"
+        changes.append((start, end.pos, href))
+    for start, end, href in reversed(changes):
+        content = content[:start] + href + content[end:]
+    return content
 
 
 def page(title, body, output, sidebar=""):
@@ -157,8 +211,8 @@ def build_docs(root, output):
                 raise ValueError(f"Invalid docs path: {name}")
             catalog[name] = title
     routes = {name: destination(name) for name in catalog} | ASSETS | WEB_DATA
-    if len(set(routes.values())) != len(routes):
-        raise ValueError("Docs output routes must be unique")
+    if len(set(routes.values())) != len(routes) or RESERVED_ROUTES.intersection(routes.values()):
+        raise ValueError("Docs output routes must be unique and not reserved")
     for name, out in ASSETS.items():
         copyfile(public_source(root, name), output / out)
 
@@ -182,7 +236,7 @@ def build_docs(root, output):
         source_link = f'<p><a href="{REPO}/blob/main/{quote(source, safe="/")}">View the Markdown source on GitHub</a></p>'
         target.write_text(page(title, intro + outline + article + source_link, dest, nav(groups, dest, source)),
                           encoding="utf-8")
-    hub = "docs/index.html"
+    hub = HUB
     directory = ['<p class="eyebrow">Project handbook</p><h1>Documentation</h1>',
                  '<p class="lede">Start a verified WordPress prototype, connect your agent, or dig into the research and implementation.</p>',
                  '<div class="actions"><a class="button primary" href="getting-started.html">Open the quickstart</a>',
@@ -198,7 +252,7 @@ def build_docs(root, output):
 
     downloads = output / "downloads"
     downloads.mkdir()
-    with ZipFile(downloads / "wpai-getting-started.zip", "w", compression=ZIP_DEFLATED) as kit:
+    with ZipFile(output / KIT, "w", compression=ZIP_DEFLATED) as kit:
         def entry(name, data):
             info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = ZIP_DEFLATED
@@ -206,7 +260,8 @@ def build_docs(root, output):
         entry("START-HERE.md", "# WordPress Agent Experience\n\nOpen site/getting-started.md, then the preset guide you need. "
               "This kit contains documentation, not the npm runtime or repository source. "
               "Use the [online documentation](https://patilswapnilv.github.io/wp-agent-experience/docs/) for rendered guides and source links.\n")
+        included = set(contents) | set(ASSETS) | {"START-HERE.md"}
         for name, value in contents.items():
-            entry(name, value)
+            entry(name, kit_markdown(root, name, value, included))
         for name in ASSETS:
             entry(name, public_source(root, name).read_bytes())
