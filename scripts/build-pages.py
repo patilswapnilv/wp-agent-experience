@@ -1,0 +1,29 @@
+"""Build an allowlisted, dependency-free GitHub Pages site."""
+import argparse
+from pathlib import Path
+from shutil import copyfile
+
+ROOT = Path(__file__).resolve().parents[1]
+PILOT = ROOT / "benchmarks/results/openai-discovery-pilot-2026-12-20"
+PUBLIC_REPORT_FILES = ("index.html", "README.md", "prompts.md", "runs.csv", "runs.jsonl")
+
+
+def build(output):
+    outputs = {"index.html": ROOT / "site/index.html"}
+    for name in PUBLIC_REPORT_FILES:
+        outputs[f"benchmarks/openai-discovery-pilot/{name}"] = PILOT / name
+    for source in outputs.values():
+        if not source.is_file() or source.is_symlink():
+            raise ValueError(f"Missing or invalid public input: {source}")
+    output.mkdir(parents=True, exist_ok=False)
+    for name, source in outputs.items():
+        target = output / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(source, target)
+    (output / ".nojekyll").touch()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="Fresh output directory")
+    build(parser.parse_args().output)
