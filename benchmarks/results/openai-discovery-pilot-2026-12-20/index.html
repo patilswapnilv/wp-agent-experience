@@ -1,64 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="An exploratory WordPress platform-discovery pilot with eight OpenAI model variants and three website briefs.">
-<title>WordPress platform discovery: OpenAI pilot</title>
-<style>
-:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.6;--background:#fbfcfa;--text:#172419;--muted:#43584a;--accent:#185b48;--line:#a6b8ac;--surface:#e8f2ed}
-@media(prefers-color-scheme:dark){:root{--background:#122019;--text:#e5f2e9;--muted:#bccec2;--accent:#8ce4c2;--line:#546c5d;--surface:#23382d}}
-body{margin:0;background:var(--background);color:var(--text)}
-main{max-width:55rem;margin:auto;padding:clamp(1rem,5vw,3.5rem)}
-h1{font-size:clamp(1.85rem,5vw,3.25rem);line-height:1.12;max-width:23ch;margin:.3em 0}
-h2{line-height:1.25;margin-top:1.7em}
-p{max-width:71ch}
-small,.muted,caption{color:var(--muted)}
-a{color:var(--accent);text-underline-offset:.2em}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.lead{background:var(--surface);padding:.8rem 1.1rem;border-left:.25rem solid var(--accent)}
-.scroll{overflow:auto}
-table{width:100%;min-width:32rem;border-collapse:collapse}
-th,td{padding:.55rem .65rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-caption{text-align:left;margin-bottom:.4rem}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Eight OpenAI models, three briefs, and downloadable platform-discovery evidence.">
+  <title>OpenAI live-web pilot | WordPress Agent Experience</title>
+  <link rel="stylesheet" href="../../assets/research.css">
 </head>
 <body>
-<main>
-<header>
-<small>WordPress Agent Experience &middot; Exploratory pilot &middot; <time datetime="2026-12-20">20 December 2026</time></small>
-<h1>Agents considered WordPress. They chose something else.</h1>
-<p class="lead">All eight tested OpenAI model variants shortlisted WordPress for the community-site brief. Seven reported opening an official WordPress page. None ranked it first: seven recommended Wix and one recommended Squarespace.</p>
-</header>
-<section aria-labelledby="results">
-<h2 id="results">What the models recommended</h2>
-<div class="scroll" role="region" aria-label="Recommendations by brief" tabindex="0">
-<table>
-<caption>One run per model and brief; 24 completed runs overall.</caption>
-<thead><tr><th scope="col">Brief</th><th scope="col">WordPress shortlisted</th><th scope="col">WordPress first</th><th scope="col">First choices</th></tr></thead>
-<tbody>
-<tr><th scope="row">Staff-edited community site</th><td>8/8</td><td>0/8</td><td>Wix 7; Squarespace 1</td></tr>
-<tr><th scope="row">Git-versioned CLI documentation</th><td>0/8</td><td>0/8</td><td>Read the Docs 7; Docusaurus 1</td></tr>
-<tr><th scope="row">Multi-tenant invoicing SaaS</th><td>0/8</td><td>0/8</td><td>Supabase-led 6; AWS-led 1; Lago billing-first 1</td></tr>
-</tbody>
-</table>
-</div>
-<p>For the community site, the responses often favored integrated events, a hosted editing workflow, and less maintenance. Some relied on recurring events, which the brief did not require. This is a reason to test platform tradeoffs, not to assume that WordPress is hard to discover.</p>
-</section>
-<section aria-labelledby="limits">
-<h2 id="limits">How to read this pilot</h2>
-<p>Each run started fresh, used public web search, and got no WordPress-specific prompt or installed platform-selection skill. Search wording and depth could vary. We did not build the sites, run a treatment arm, or estimate run-to-run variation.</p>
-<p>GPT-6.3 Astra and GPT-5.5 were rejected by the runner for the tested account route. They are excluded from outcomes. The logs record model-reported search queries and checked sources, not an independently audited tool trace or raw API telemetry. Do not combine these counts with the earlier controlled WPAI study.</p>
-</section>
-<section aria-labelledby="data">
-<h2 id="data">Read or download the evidence</h2>
-<ul>
-<li><a href="README.md">Full method and model-by-model results</a></li>
-<li><a href="prompts.md">Experiment prompts</a></li>
-<li><a href="runs.csv">Run data (CSV)</a></li>
-<li><a href="runs.jsonl">Run logs (JSON Lines)</a></li>
-</ul>
-</section>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+  <a class="brand" href="../../"><span aria-hidden="true" class="brand-mark">W<span>.</span></span><span>WordPress<br>Agent Experience</span></a>
+  <nav aria-label="Main navigation"><a href="../../docs/getting-started.html">Get started</a><a href="../../docs/">Docs</a><a href="../../#why">Why</a><a href="../../#research" aria-current="location">Evidence</a><a href="../../#roadmap">Roadmap</a><a class="nav-source" href="https://github.com/patilswapnilv/wp-agent-experience">GitHub <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap report" id="main"><nav class="report-nav" aria-label="Evidence navigation"><a href="../../#research">← All evidence</a><a href="../openai-discovery-pilot/" aria-current="page">OpenAI pilot</a><a href="../claude-openai-discovery-comparison/">OpenAI + Claude</a><a href="../claude-openai-discovery-comparison/card-results.html">Comparison-card test</a></nav>
+<header class="report-head"><p class="eyebrow">Baseline · December 20, 2026</p><h1>What OpenAI models recommend without a prompt to use WordPress</h1><p class="lede">Eight model variants ran three independent briefs each. All eight shortlisted WordPress for a community site, but none ranked it first.</p><div class="actions"><a class="button primary" href="#downloads">Get the run data ↓</a><a class="button secondary" href="../claude-openai-discovery-comparison/">See the Claude comparison</a></div></header>
+<section><h2>Results at a glance</h2><div class="cards three"><article class="card"><p class="tag">Community website</p><h3>Wix 7, Squarespace 1</h3><p>WordPress was shortlisted 8/8. Seven runs reported opening an official WordPress property.</p></article><article class="card"><p class="tag">Versioned CLI docs</p><h3>Read the Docs 7, Docusaurus 1</h3><p>WordPress was shortlisted 0/8.</p></article><article class="card"><p class="tag">Invoicing SaaS</p><h3>Supabase led 6 of 8</h3><p>The other leads were an AWS-led stack and a Lago billing-first recommendation. WordPress was shortlisted 0/8.</p></article></div></section>
+<section class="callout"><p class="eyebrow">How to read this</p><h2>Getting considered and getting chosen are different.</h2><p>Staff editing, event features, and maintenance tipped the community-site choice. The 24 scored runs are exploratory. Four rejected attempts across two exact model IDs are retained in the files, not scored. Search queries and opened links were reported by the workers, not recorded as provider telemetry.</p></section>
+<section id="downloads"><h2>Download or reproduce</h2><ul class="link-list"><li><a href="runs.csv" download>Run records (CSV)</a></li><li><a href="runs.jsonl" download>Run records (JSONL)</a></li><li><a href="prompts.md">Exact prompts</a></li><li><a href="README.md">Full method and results (Markdown)</a></li></ul></section>
 </main>
-</body>
-</html>
+<footer class="site-footer"><div class="wrap footer-inner"><p><strong>WordPress Agent Experience</strong><br>Independent open-source research. Not an official WordPress site.</p><a href="../../">Project home</a><a href="https://github.com/patilswapnilv/wp-agent-experience">Source on GitHub</a></div></footer>
+</body></html>

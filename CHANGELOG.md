@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Documentation
+
+- Credit Andy Peatling’s original WordPress Agent Benchmarks and WordCamp Canada talk across the project README, research landing page, and npm README. Clarify the 193 builds / 197 completed suitable-run denominators and distinguish the independent WPAI studies from the upstream baseline.
+
 ## [0.3.1] — 2026-12-09
 
 ### Added

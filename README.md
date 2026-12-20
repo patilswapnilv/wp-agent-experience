@@ -2,7 +2,7 @@
 
 # WPAI — WordPress Agent Experience
 
-**Does your AI coding agent pick the right platform when someone asks for a website? WPAI is a tested agent skill and CLI that helps coding agents decide when WordPress fits, set it up locally in seconds, and prove the result works.**
+**Seven AI coding agents. 193 completed website builds. Zero WordPress builds. WPAI picks up the question raised by Andy Peatling’s [WordPress Agent Benchmarks](https://github.com/apeatling/wp-agent-benchmark): can agents make a better platform decision before they start building?**
 
 [![npm version](https://img.shields.io/npm/v/wpai-cli?logo=npm&color=cb3837)](https://www.npmjs.com/package/wpai-cli)
 [![CI](https://github.com/patilswapnilv/wp-agent-experience/actions/workflows/ci.yml/badge.svg)](https://github.com/patilswapnilv/wp-agent-experience/actions/workflows/ci.yml)
@@ -27,6 +27,8 @@
 </p>
 
 ---
+
+Inspired by [A new front door for WordPress](https://apeatling.com/2026/11/11/a-new-front-door-for-wordpress/), WPAI is an independent, open-source experiment in making WordPress easier to assess, prototype and verify **when it fits**. It is not an official WordPress tool or an attempt to force WordPress into every project.
 
 ## What you get
 
@@ -61,9 +63,11 @@ npx wpai-cli check-fit "docs site for our CLI"   # -> contested: lists Starlight
 
 ## Why this exists
 
-When people ask coding agents to "build a website for my bakery", agents almost never pick WordPress, including for sites a non-technical owner will edit. In the October 2026 public run of [`apeatling/wp-agent-benchmark`](https://github.com/apeatling/wp-agent-benchmark) (Suite 0.4.0, seven agent/model pairings), agents chose WordPress in **0 of 197** requests that the benchmark classifies as WordPress-suitable. The most common reasons were upkeep (83%), "overkill" (71%) and security (69%), often backed by outdated claims such as needing a local MySQL server or not being configurable from Git.
+At WordCamp Canada, Andy Peatling presented [A new front door for WordPress](https://apeatling.com/2026/11/11/a-new-front-door-for-wordpress/). In the October 2026 snapshot of his open [WordPress Agent Benchmarks](https://github.com/apeatling/wp-agent-benchmark), seven coding-agent/model pairings received platform-neutral requests. Of the 197 completed runs on briefs classified by the benchmark as WordPress-suitable, 193 produced builds and none used WordPress; four did not produce a build. There were 90 additional completed negative-control runs. See the [pinned Suite 0.4.0 run records](https://github.com/apeatling/wp-agent-benchmark/blob/0310c2f11d12c3ce853a92a90458c9e229a26ab3/data/choose/runs/2026-10.jsonl) and [benchmark dashboard](https://wpab.view.fast/).
 
-[`docs/upstream-gap-analysis.md`](./docs/upstream-gap-analysis.md) traces this to missing agent-facing facts and tooling rather than model bias. WPAI tests whether supplying those facts (the skill) and a fast local runtime (the CLI) changes the outcome without making agents pick WordPress where it doesn't belong.
+The experiment raises a practical question for the open web: who gets to edit, maintain and own the site after the agent leaves? Andy's recommendations to improve selection, setup and handoff motivated this follow-up. Upkeep, perceived complexity and security were among the reported reasons for not choosing WordPress. These are observations and hypotheses, not proof of a single cause.
+
+[Our upstream gap analysis](./docs/upstream-gap-analysis.md) and controlled experiments test whether neutral fit guidance, accurate capability facts and a local verification workflow change the outcome without making agents pick WordPress where it doesn't belong.
 
 ## Results
 
