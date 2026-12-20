@@ -8,13 +8,10 @@ on:
       - 'scripts/build-pages.py'
       - 'site/**'
       - 'benchmarks/results/openai-discovery-pilot-2026-12-20/**'
+      - 'benchmarks/results/claude-openai-discovery-comparison-2026-12-20/**'
   push:
+    # Every new main head must have a replacement run if an older deploy is skipped.
     branches: [main]
-    paths:
-      - '.github/workflows/pages.yml'
-      - 'scripts/build-pages.py'
-      - 'site/**'
-      - 'benchmarks/results/openai-discovery-pilot-2026-12-20/**'
   workflow_dispatch:
 
 permissions:
@@ -41,6 +38,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     concurrency:
@@ -50,6 +48,24 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check that this is still the main head
+        id: freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" || exit 1
+          if ! [[ "$latest" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Could not verify the current main commit." >&2
+            exit 1
+          fi
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping stale deployment; main is now $latest."
+          fi
       - name: Deploy to GitHub Pages
+        if: steps.freshness.outputs.current == 'true'
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
