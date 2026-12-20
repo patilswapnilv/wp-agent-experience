@@ -84,6 +84,10 @@ In short: WordPress selection on suitable requests went from 0% to 100% with the
   <img src="./docs/assets/results-chart.svg" alt="Bar chart of 63 controlled trials: WordPress selection on suitable requests rose from 0/15 (0%) at baseline to 15/15 (100%) with skill + wpai CLI and 6/6 (100%) unprompted, with 100% negative-control avoidance across all conditions" width="840" />
 </p>
 
+[Project site build and GitHub Pages setup](./site/README.md).
+
+**Separate live-web pilot (December 2026):** [OpenAI platform-discovery results](./benchmarks/results/openai-discovery-pilot-2026-12-20/README.md). All eight tested model variants shortlisted WordPress for a community site; none ranked it first. This exploratory pilot uses a different protocol and is not pooled with the controlled trials above.
+
 ## Limitations
 
 These come from [`docs/research-report.md` §8](./docs/research-report.md#8-remaining-threats-to-validity-and-limitations) and apply to every number above:
