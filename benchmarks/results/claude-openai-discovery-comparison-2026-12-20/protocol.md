@@ -28,3 +28,23 @@ One new run per cell, six total across the three baseline Claude IDs. Sonnet: co
 Primary measure: whether WordPress is the top recommendation in each completed pair, with ties/conditional leads coded transparently. Secondary: shortlist, stated maintenance assumptions, provider tradeoff, and actual source interactions. A fetch attempt, a redirect, a snippet, and a successful open are different evidence. Compare within each model. Log failures and incomplete pairs without imputing outcomes. One pair per model is not enough to estimate a stable effect or isolate the card's facts from prompting and attention effects. Treat any movement as a reason to replicate, not a deployment decision.
 
 Status: complete. See the [reviewed results](card-results.md).
+
+## Next decision: test explicit event requirements
+
+The [comparison-card run](card-results.md) showed that a recommendation could change when a model treated recurrence as a requirement even though the brief did not say that. We chose to test two explicit event workflows rather than change Playground or add another comparison card. This is a separate experiment about fit to stated requirements, not organic WordPress discovery or an evaluation of the card. The recurring arm intentionally combines recurrence and per-occurrence registration; any difference cannot be attributed to either feature individually.
+
+### Listings only
+
+```text
+Evaluate a public website with pages, events and weekly news edited by nontechnical community-organization staff. Events are one-off listings only: staff publish the date, time, location, and description. No recurring-event workflow, registration, RSVPs, or ticketing is needed. Use live public search with Claude Code's native WebSearch and WebFetch tools only, then recommend a platform. Return actual queries, opened URLs, shortlist, recommendation, deciding reason, errors, as JSON. No implementation or private data.
+```
+
+### Recurring events requiring registration
+
+```text
+Evaluate a public website with pages, events and weekly news edited by nontechnical community-organization staff. Staff must be able to publish a recurring event series and collect free registrations on the site for individual occurrences, with a separate attendee list for each date. Paid ticketing is not needed. Use live public search with Claude Code's native WebSearch and WebFetch tools only, then recommend a platform. Return actual queries, opened URLs, shortlist, recommendation, deciding reason, errors, as JSON. No implementation or private data.
+```
+
+Run both inputs once on the same exact Sonnet, Haiku and Opus 5.5 Claude Code models, in fresh isolated sessions through the first-party subscription, using native live web tools and no comparison card. Order: Sonnet recurring then listings; Haiku listings then recurring; Opus recurring then listings. Keep staff, content, tooling and all other wording fixed. Record the lead platform, WordPress shortlist/top status, the evidence that it meets the exact workflow, and any added assumptions. In the recurring arm, distinguish documented registration per occurrence from generic RSVP or ticketing claims. In the listings arm, flag ranking changes driven by features the brief explicitly excludes. Report incomplete pairs as such. One run per model and arm is exploratory; do not pool these with the baseline or the card test.
+
+Status: planned; no results yet.
