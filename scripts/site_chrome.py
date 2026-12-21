@@ -17,7 +17,8 @@ THEME_TOGGLE = ("<script>(function(){var b=document.querySelector('.theme-toggle
                 "function cur(){var t=document.documentElement.dataset.theme;if(t)return t;"
                 "return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}"
                 "function label(){b.textContent=cur()==='dark'?'Light':'Dark';b.setAttribute('aria-label','Switch to '+b.textContent.toLowerCase()+' theme')}"
-                "label();b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';"
+                "label();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(!document.documentElement.dataset.theme)label()})}catch(e){}"
+                "b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';"
                 "document.documentElement.dataset.theme=n;try{localStorage.setItem('wpai-theme',n)}catch(e){}label()})})()</script>")
 
 
