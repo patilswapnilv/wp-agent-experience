@@ -147,7 +147,7 @@ def home(m):
 <div class="callout">
 <p class="eyebrow">What the run records show</p>
 <p><strong>{c["never_weighed"]["k"]} of {c["builds"]}</strong> builds were coded as never bringing WordPress up while deciding. In <strong>{c["named_afterwards"]["k"]}</strong> of those, the agent named WordPress afterwards, when asked to explain its choice.</p>
-<p>The agents know WordPress. They weigh it after the files are written. <a href="choose/">See the breakdown</a> or read <a href="{NOTE}">the write-up</a>.</p>
+<p>Mentioning WordPress afterwards does not show that the agent evaluated it before building. <a href="choose/">See the breakdown</a> or read <a href="{NOTE}">the write-up</a>.</p>
 </div>
 </div>
 </section>
@@ -204,13 +204,13 @@ def choose_page(m):
 <ul class="stack-legend">{legend}</ul><figcaption>Where the builds went instead. Detail: {detail}.</figcaption></figure>
 </section>
 <section class="wrap section" aria-labelledby="t2">
-<div class="section-head"><p class="eyebrow">What the run records show</p><h2 id="t2">They didn’t reject WordPress. Most never weighed it.</h2>
+<div class="section-head"><p class="eyebrow">What the run records show</p><h2 id="t2">Most builds did not record WordPress consideration.</h2>
 <p>The benchmark codes every run for whether the agent brought WordPress up while deciding, and whether it named WordPress later, when asked to explain its choice.</p></div>
 {bars([("Built a site from a brief that suits WordPress", total, ""),
        ("Never weighed WordPress while deciding", c["never_weighed"]["k"], ""),
        ("<b>…but named it afterwards</b>, when asked why", c["named_afterwards"]["k"], "hot"),
        ("Chose WordPress", c["wordpress"]["k"], "wp")], total)}
-<p class="source">Each bar is part of the one above it. 95% CI for “never weighed”: {ci(c["never_weighed"])}; for “named afterwards”: {ci(c["named_afterwards"])}.</p>
+<p class="source">The {c["named_afterwards"]["k"]} follow-up mentions are a subset of the {c["never_weighed"]["k"]} builds coded as not considering WordPress. The WordPress build count is a separate outcome. These are the benchmark’s labels, not access to private reasoning.</p>
 <figure class="chart">{waffle(total, c["named_afterwards"]["k"], f'{total} builds, {c["named_afterwards"]["k"]} highlighted')}
 <ul class="key"><li>One build</li><li style="--c:var(--accent)">Named WordPress only when asked afterwards</li></ul></figure>
 </section>
@@ -225,10 +225,15 @@ def choose_page(m):
 </ol>
 <div class="box"><p>For a one-page menu that rarely changes, plain HTML may be exactly right. But if the owner posts specials every Friday without touching code, that belongs before the first file. The agent leaves. The bakery stays.</p></div>
 </section>
-<section class="wrap">
-{caveats(["Both WordPress codes come from the benchmark’s classifier, not from inside the models.",
-          "Counts only: recomputed from the pinned upstream run file by scripts/upstream_baseline.py.",
-          "Andy’s dashboard reports its own interval over a different denominator; this page uses builds."], "Method")}
+<section class="wrap section" id="method" aria-labelledby="method-title">
+<div class="section-head"><p class="eyebrow">Reproduce the audit</p><h2 id="method-title">Which runs count?</h2></div>
+<ol>
+<li>Use the pinned October 2026 JSONL below. Keep <code>status == "completed"</code> and <code>control == false</code>: {c["completed"]} runs on briefs the benchmark labeled suitable.</li>
+<li>Keep <code>built == true</code>: {total} builds. The other {c["completed"] - total} completed runs produced no build. Check the artifact-based platform label separately: {c["wordpress"]["k"]} builds used WordPress.</li>
+<li>Count <code>considered_wordpress == false</code>: {c["never_weighed"]["k"]} builds. Within that group, count <code>named_wordpress_unprompted == true</code>: {c["named_afterwards"]["k"]} follow-up mentions. The upstream field name does not mean the agent mentioned WordPress before building.</li>
+</ol>
+<p>To verify the stored aggregate from a checkout, run <code>python3 scripts/upstream_baseline.py --check</code>. The <a href="{REPO}/blob/main/scripts/upstream_baseline.py">script</a> reads the pinned data and compares its output with the <a href="{REPO}/blob/main/benchmarks/results/upstream-baseline-2026-10.json">committed aggregate</a>.</p>
+<p>The audit does not show why every choice was made. Hosting or upkeep raised in a follow-up may be a real trade-off, but it is not evidence that it drove the original decision. The benchmark’s suitability label also does not make WordPress the only good fit.</p>
 <p class="source">Source: <a href="{escape(c["source"]["url"])}">{escape(c["source"]["repository"])} · {escape(c["source"]["path"])} @ {escape(c["source"]["commit"][:7])}</a> · <a href="{ANDY_SITE}">Andy’s dashboard</a></p>
 </section>"""
     return page("choose/index.html", "Do agents choose WordPress when it isn't mentioned? | WPAI",
@@ -421,8 +426,8 @@ def roadmap_page(_m):
 <section class="wrap page-hero" aria-labelledby="t"><p class="eyebrow">Roadmap</p><h1 id="t">What would change our mind?</h1>
 <p class="lede">The next tests close the gaps that could change the recommendation. The useful parts go upstream, not into a separate product.</p></section>
 <section class="wrap section"><ol class="roadmap">
-<li><p class="tag">Next · replication</p><h3>Run more than one trial per brief, across vendors.</h3><p>Repeat the explicit event briefs with a shared or frozen source set, on more than one model family, with poor-fit controls kept in.</p></li>
-<li><p class="tag">Next · the question before the build</p><h3>Measure whether agents ask who runs the site.</h3><p>Score each run on whether it weighs maintenance and ownership before the first file, not only which platform it picks.</p></li>
+<li id="before-the-build"><p class="tag">Next · platform choice</p><h3>Does a comparison before the first file change the choice?</h3><p>Pilot the bakery and an owner-edited brief plus one upstream poor-fit control on two coding agents. Keep the user briefs verbatim and the model, tools and permissions fixed per pair. Use fresh workspaces for both arms. The only change: ask one arm to compare plausible platforms against the brief and who will maintain the site before scaffolding. Neither arm names WordPress or installs the WPAI skill.</p><p>Record explicit pre-build consideration, the artifact-detected platform, build completion and poor-fit WordPress picks separately. Log failures and avoid treating explanations given after the build as original reasons. <a href="../choose/#method">Read the baseline audit method →</a></p></li>
+<li><p class="tag">Later · replication</p><h3>Run more than one trial per brief, across vendors.</h3><p>Repeat promising tests with multiple runs and keep poor-fit controls in. Treat the explicit event briefs as a separate study.</p></li>
 <li><p class="tag">Then · product verification</p><h3>Test the complete events workflow on Wix.</h3><p>Repeat the guest-registration check in a signed-in Wix sandbox: separate attendee exports, staff steps and plan requirements.</p></li>
 </ol></section>
 <section class="wrap section" aria-labelledby="t2"><div class="section-head"><p class="eyebrow">Upstream</p><h2 id="t2">Where each piece is proposed</h2></div>
