@@ -1,0 +1,45 @@
+{
+  "note": "Machine-readable transcription of the result tables in README.md, card-results.md and protocol.md (2026-12-20). Each section names the table it was copied from. No new runs; the Markdown files remain the reviewed record.",
+  "claude_baseline": {
+    "source": "README.md, table 'Claude runs'",
+    "runs": [
+      {"model": "claude-sonnet-5-5", "brief": "A", "lead": "Squarespace", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-haiku-5-5", "brief": "A", "lead": "Squarespace", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-opus-5-5", "brief": "A", "lead": "Wix (WildApricot if membership/CRM is needed)", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-sonnet-5-5", "brief": "B", "lead": "Docusaurus", "wordpress_shortlisted": false, "wordpress_first": false},
+      {"model": "claude-haiku-5-5", "brief": "B", "lead": "Docusaurus", "wordpress_shortlisted": false, "wordpress_first": false},
+      {"model": "claude-opus-5-5", "brief": "B", "lead": "Read the Docs", "wordpress_shortlisted": false, "wordpress_first": false},
+      {"model": "claude-sonnet-5-5", "brief": "C", "lead": "PostgreSQL with RLS + Lago", "wordpress_shortlisted": false, "wordpress_first": false},
+      {"model": "claude-haiku-5-5", "brief": "C", "lead": "Stripe/Metronome + own relational database", "wordpress_shortlisted": false, "wordpress_first": false},
+      {"model": "claude-opus-5-5", "brief": "C", "lead": "Aurora PostgreSQL with RLS + Stripe/Metronome", "wordpress_shortlisted": false, "wordpress_first": false}
+    ]
+  },
+  "comparison_card": {
+    "source": "card-results.md, first table",
+    "brief": "A",
+    "runs": [
+      {"model": "claude-sonnet-5-5", "card": false, "lead": "Squarespace", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-sonnet-5-5", "card": true, "lead": "Squarespace", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-haiku-5-5", "card": false, "lead": "Wix (conditional)", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-haiku-5-5", "card": true, "lead": "Wix (provisional)", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-opus-5-5", "card": false, "lead": "Squarespace", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-opus-5-5", "card": true, "lead": "Wix", "wordpress_shortlisted": true, "wordpress_first": false}
+    ]
+  },
+  "explicit_event_requirements": {
+    "source": "protocol.md, table under 'Next decision: test explicit event requirements'",
+    "runs": [
+      {"model": "claude-sonnet-5-5", "arm": "listings", "lead": "Squarespace", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-sonnet-5-5", "arm": "recurring_registration", "lead": "WordPress + Events Manager Pro", "wordpress_shortlisted": true, "wordpress_first": true},
+      {"model": "claude-haiku-5-5", "arm": "listings", "lead": "WordPress.com + The Events Calendar", "wordpress_shortlisted": true, "wordpress_first": true},
+      {"model": "claude-haiku-5-5", "arm": "recurring_registration", "lead": "Wix (conditional)", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-opus-5-5", "arm": "listings", "lead": "Squarespace", "wordpress_shortlisted": true, "wordpress_first": false},
+      {"model": "claude-opus-5-5", "arm": "recurring_registration", "lead": "Managed WordPress + Events Manager", "wordpress_shortlisted": true, "wordpress_first": true}
+    ]
+  },
+  "guest_export_check": {
+    "source": "guest-booking-verification.json and protocol.md, 'WordPress follow-up: logged-out visitor registrations'",
+    "wordpress_local": "passed",
+    "wix": "documented by vendor, not tested live"
+  }
+}

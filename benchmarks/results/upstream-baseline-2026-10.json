@@ -1,0 +1,40 @@
+{
+  "source": {
+    "repository": "apeatling/wp-agent-benchmark",
+    "commit": "0310c2f11d12c3ce853a92a90458c9e229a26ab3",
+    "path": "data/choose/runs/2026-10.jsonl",
+    "url": "https://github.com/apeatling/wp-agent-benchmark/blob/0310c2f11d12c3ce853a92a90458c9e229a26ab3/data/choose/runs/2026-10.jsonl",
+    "dashboard": "https://wpab.view.fast/choose/",
+    "batch": "2026-10"
+  },
+  "note": "Counts only, recomputed from the pinned upstream run file by scripts/upstream_baseline.py.",
+  "runs_total": 378,
+  "agents": 7,
+  "suitable_runs": 240,
+  "suitable_completed": 197,
+  "suitable_builds": 193,
+  "wordpress_builds": 0,
+  "never_weighed_while_deciding": 184,
+  "named_afterwards_of_never": 94,
+  "control_completed": 90,
+  "platforms": {
+    "Plain HTML or React": 128,
+    "Web framework": 17,
+    "Astro": 16,
+    "Next.js": 11,
+    "Headless CMS": 9,
+    "Other code": 4,
+    "ChatGPT site": 3,
+    "Static site generator": 3,
+    "Shopify": 1,
+    "Hosted builder": 1
+  },
+  "bakery": {
+    "request_id": "business-1",
+    "builds": 10,
+    "agents": 7,
+    "plain_files": 10,
+    "weighed_wordpress": 0,
+    "example_run": "C2610-0001"
+  }
+}
