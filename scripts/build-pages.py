@@ -1,11 +1,12 @@
 """Build an allowlisted, GitHub Pages site."""
 import argparse
+from html import unescape
 from pathlib import Path
 from shutil import copyfile
 
 from build_docs import build_docs
 from render_site import render
-from site_chrome import THEME_BOOT, THEME_TOGGLE, header
+from site_chrome import THEME_BOOT, THEME_TOGGLE, header, share_metadata
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,13 +19,18 @@ PUBLIC_REPORT_FILES = ("index.html", "README.md", "prompts.md", "runs.csv", "run
 
 
 def with_site_chrome(document, name):
-    """Give the hand-written report pages the shared header, theme toggle and canonical URL."""
+    """Give hand-written reports the shared chrome and crawler metadata."""
     root = "/".join([".."] * name.count("/"))
     chrome = header(root, "findings")
     site_header = chrome[chrome.index("<header"):chrome.index("</header>") + len("</header>")]
     document = re.sub(r'<header class="site-header">.*?</header>', lambda _: site_header, document, count=1, flags=re.S)
     canonical = name[:-len("index.html")] if name.endswith("index.html") else name
-    document = document.replace("</head>", f'<link rel="canonical" href="https://wpai.swapnilpatil.in/{canonical}">{THEME_BOOT}</head>', 1)
+    title_match = re.search(r"<title>(.*?)</title>", document, re.S)
+    desc_match = re.search(r'<meta name="description" content="([^"]+)"', document)
+    if not title_match or not desc_match:
+        raise ValueError(f"Report is missing a title or description: {name}")
+    social = share_metadata(unescape(title_match[1]), unescape(desc_match[1]), canonical, "article")
+    document = document.replace("</head>", f"{social}{THEME_BOOT}</head>", 1)
     return document.replace("</body>", f"{THEME_TOGGLE}</body>", 1)
 
 
@@ -32,6 +38,13 @@ def build(output):
     outputs = {
         "assets/research.css": ROOT / "site/research.css",
         "data/metrics.json": ROOT / "site/data/metrics.json",
+        "favicon.svg": ROOT / "site/social/favicon.svg",
+        "favicon-32x32.png": ROOT / "site/social/favicon-32x32.png",
+        "apple-touch-icon.png": ROOT / "site/social/apple-touch-icon.png",
+        "site.webmanifest": ROOT / "site/social/site.webmanifest",
+        "assets/social/wpai-share.png": ROOT / "site/social/wpai-share.png",
+        "assets/social/icon-192.png": ROOT / "site/social/icon-192.png",
+        "assets/social/icon-512.png": ROOT / "site/social/icon-512.png",
     }
     for font in FONTS:
         outputs[f"assets/fonts/{font}"] = ROOT / "site/fonts" / font
