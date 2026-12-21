@@ -26,7 +26,7 @@ WEB_DATA = {
 WEB_DATA.update({
     f"benchmarks/results/claude-openai-discovery-comparison-2026-12-20/{name}":
     f"benchmarks/claude-openai-discovery-comparison/{name}"
-    for name in ("attendees-date-1.csv", "attendees-date-2.csv")
+    for name in ("attendees-date-1.csv", "attendees-date-2.csv", "guest-attendees-date-1.csv", "guest-attendees-date-2.csv", "guest-booking-verification.json")
 })
 ALLOWED_PREFIXES = ("docs/", "blueprints/", "skills/wp-platform-selection/", "benchmarks/results/",
                     "benchmarks/wpab-integration/", "upstream-drafts/")

@@ -1,0 +1,67 @@
+{
+  "before": {
+    "users": 1,
+    "bookings": 0,
+    "wp": "7.2",
+    "php": "8.5.13",
+    "options": {
+      "dbem_bookings_registration_disable": "1",
+      "dbem_bookings_approval": "0",
+      "dbem_bookings_anonymous": "1"
+    }
+  },
+  "after": {
+    "users": 1,
+    "bookings": 2,
+    "wp": "7.2",
+    "php": "8.5.13",
+    "options": {
+      "dbem_bookings_registration_disable": "1",
+      "dbem_bookings_approval": "0",
+      "dbem_bookings_anonymous": "1"
+    }
+  },
+  "result": [
+    {
+      "event_id": "2",
+      "date": "2027-02-01",
+      "name": "Guest Aspen",
+      "confirmation": "Booking successful.",
+      "csv": "guest-attendees-date-1.csv",
+      "sha256": "d34edceadc43be143f54b771c5c7091b23bcb7385813dd18be41a807b7fbc55e",
+      "staff_view": "attendees",
+      "staff_status_filter": "confirmed",
+      "attendee_count": 1,
+      "logged_in_before": false,
+      "logged_in_after": false
+    },
+    {
+      "event_id": "3",
+      "date": "2027-02-02",
+      "name": "Guest Rowan",
+      "confirmation": "Booking successful.",
+      "csv": "guest-attendees-date-2.csv",
+      "sha256": "e0a3e697a9c4326e0cf888d4214c9983a87b3fe1061dcd6206248c147bc858af",
+      "staff_view": "attendees",
+      "staff_status_filter": "confirmed",
+      "attendee_count": 1,
+      "logged_in_before": false,
+      "logged_in_after": false
+    }
+  ],
+  "executed_on": "2026-12-21",
+  "environment": {
+    "wordpress": "7.2",
+    "events_manager": "7.10.2 (free)",
+    "playground_cli": "3.1.68",
+    "php": "8.5.13",
+    "database": "SQLite (Playground)",
+    "browser": "Chromium (Playwright 1.62.1)",
+    "outbound_wordpress_http": false,
+    "mail_delivery": false
+  },
+  "recurrence_set_id": 1,
+  "timezone": "UTC",
+  "start_time": "12:00",
+  "end_time": "13:00"
+}
