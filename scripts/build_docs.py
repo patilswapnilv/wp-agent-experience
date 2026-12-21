@@ -10,13 +10,16 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from markdown_it import MarkdownIt
 
+from site_chrome import footer, head, header
+
 REPO = "https://github.com/patilswapnilv/wp-agent-experience"
 HUB = "docs/index.html"
 KIT = "downloads/wpai-getting-started.zip"
-RESERVED_ROUTES = {HUB, KIT, "index.html", "assets/research.css", ".nojekyll"}
+RESERVED_ROUTES = {HUB, KIT, "index.html", "assets/research.css", ".nojekyll", "CNAME", "data/metrics.json"}
 ASSETS = {
     "docs/assets/quickstart.gif": "assets/quickstart.gif",
     "docs/assets/results-chart.svg": "assets/results-chart.svg",
+    "docs/assets/findings.svg": "assets/findings.svg",
 }
 WEB_DATA = {
     f"benchmarks/results/openai-discovery-pilot-2026-12-20/{name}":
@@ -56,6 +59,8 @@ def safe_source_text(source, content):
     if source == "README.md":
         # Retain the README content while replacing its trusted presentation wrappers.
         content = re.sub(r'^\s*</?(?:div|p)(?: align="center")?>\s*$', "", content, flags=re.M)
+        content = re.sub(r'^\s*<a href="(https://[^"]+)"><img src="(\./docs/assets/[^"]+)" alt="([^"]*)" width="840" /></a>\s*$',
+                         r'\n[![\3](\2)](\1)\n', content, flags=re.M)
         content = re.sub(r'^\s*<img src="(\./docs/assets/[^"]+)" alt="([^"]*)" width="840" />\s*$',
                          r'\n![\2](\1)\n', content, flags=re.M)
     return content
@@ -173,16 +178,13 @@ def kit_markdown(root, source, content, included):
 
 def page(title, body, output, sidebar=""):
     root = posixpath.relpath(".", posixpath.dirname(output))
-    e = escape(title)
-    return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e} | WordPress Agent Experience</title><link rel="stylesheet" href="{root}/assets/research.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="{root}/"><span class="brand-mark" aria-hidden="true">W<span>.</span></span><span>WordPress<br>Agent Experience</span></a>
-<nav aria-label="Main navigation"><a href="{root}/docs/getting-started.html">Get started</a><a href="{root}/docs/" aria-current="location">Docs</a><a href="{root}/#research">Evidence</a><a href="{root}/#roadmap">Roadmap</a><a href="{REPO}">GitHub</a></nav></div></header>
-<main class="wrap docs-page" id="main"><div class="docs-layout{' with-sidebar' if sidebar else ''}"><article class="doc-content">{body}</article>{sidebar}</div></main>
-<footer class="site-footer"><div class="wrap footer-inner"><a href="{root}/">Project home</a><a href="{root}/docs/">All documentation</a><a href="{REPO}">GitHub source</a></div></footer></body></html>
-"""
+    path = output[:-len("index.html")] if output.endswith("index.html") else output
+    layout = "docs-layout with-sidebar" if sidebar else "docs-layout"
+    return (head(f"{title} | WordPress Agent Experience", root, f"{title}: WPAI documentation.", path)
+            + header(root, "docs")
+            + f'<main class="wrap docs-page" id="main"><div class="{layout}">'
+            + f'<article class="doc-content">{body}</article>{sidebar}</div></main>'
+            + footer(root))
 
 
 def nav(groups, output, current=None):
@@ -259,7 +261,7 @@ def build_docs(root, output):
             kit.writestr(info, data)
         entry("START-HERE.md", "# WordPress Agent Experience\n\nOpen site/getting-started.md, then the preset guide you need. "
               "This kit contains documentation, not the npm runtime or repository source. "
-              "Use the [online documentation](https://patilswapnilv.github.io/wp-agent-experience/docs/) for rendered guides and source links.\n")
+              "Use the [online documentation](https://wpai.swapnilpatil.in/docs/) for rendered guides and source links.\n")
         included = set(contents) | set(ASSETS) | {"START-HERE.md"}
         for name, value in contents.items():
             entry(name, kit_markdown(root, name, value, included))

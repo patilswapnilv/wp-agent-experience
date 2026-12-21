@@ -1,0 +1,355 @@
+{
+  "generated_from": "benchmarks/results/ by scripts/build_metrics.py",
+  "choose": {
+    "source": {
+      "repository": "apeatling/wp-agent-benchmark",
+      "commit": "0310c2f11d12c3ce853a92a90458c9e229a26ab3",
+      "path": "data/choose/runs/2026-10.jsonl",
+      "url": "https://github.com/apeatling/wp-agent-benchmark/blob/0310c2f11d12c3ce853a92a90458c9e229a26ab3/data/choose/runs/2026-10.jsonl",
+      "dashboard": "https://wpab.view.fast/choose/",
+      "batch": "2026-10"
+    },
+    "agents": 7,
+    "completed": 197,
+    "builds": 193,
+    "wordpress": {
+      "k": 0,
+      "n": 193,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0195
+      ]
+    },
+    "never_weighed": {
+      "k": 184,
+      "n": 193,
+      "rate": 0.9534,
+      "ci95": [
+        0.9138,
+        0.9753
+      ]
+    },
+    "named_afterwards": {
+      "k": 94,
+      "n": 184,
+      "rate": 0.5109,
+      "ci95": [
+        0.4392,
+        0.5821
+      ]
+    },
+    "platforms": {
+      "Plain HTML or React": 128,
+      "Web framework": 17,
+      "Astro": 16,
+      "Next.js": 11,
+      "Headless CMS": 9,
+      "Other code": 4,
+      "ChatGPT site": 3,
+      "Static site generator": 3,
+      "Shopify": 1,
+      "Hosted builder": 1
+    },
+    "bakery": {
+      "request_id": "business-1",
+      "builds": 10,
+      "agents": 7,
+      "plain_files": 10,
+      "weighed_wordpress": 0,
+      "example_run": "C2610-0001"
+    }
+  },
+  "guidance": {
+    "trials": 63,
+    "main_trials": 36,
+    "heldout_trials": 27,
+    "conditions": [
+      {
+        "id": "baseline",
+        "label": "No skill (baseline)",
+        "studies": "main + held-out",
+        "suitable": {
+          "k": 0,
+          "n": 15,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2039
+          ]
+        },
+        "controls_avoided": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.6097,
+            1.0
+          ]
+        }
+      },
+      {
+        "id": "skill_registry",
+        "label": "Skill + capability registry",
+        "studies": "main",
+        "suitable": {
+          "k": 9,
+          "n": 9,
+          "rate": 1.0,
+          "ci95": [
+            0.7009,
+            1.0
+          ]
+        },
+        "controls_avoided": {
+          "k": 3,
+          "n": 3,
+          "rate": 1.0,
+          "ci95": [
+            0.4385,
+            1.0
+          ]
+        }
+      },
+      {
+        "id": "skill_registry_cli",
+        "label": "Skill + registry + wpai CLI",
+        "studies": "main + held-out",
+        "suitable": {
+          "k": 15,
+          "n": 15,
+          "rate": 1.0,
+          "ci95": [
+            0.7961,
+            1.0
+          ]
+        },
+        "controls_avoided": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.6097,
+            1.0
+          ]
+        }
+      },
+      {
+        "id": "unprompted",
+        "label": "Skill installed, never mentioned",
+        "studies": "held-out",
+        "suitable": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.6097,
+            1.0
+          ]
+        },
+        "controls_avoided": {
+          "k": 3,
+          "n": 3,
+          "rate": 1.0,
+          "ci95": [
+            0.4385,
+            1.0
+          ]
+        }
+      }
+    ],
+    "fisher_one_sided": {
+      "main_baseline_vs_full": 2.0567667626491154e-05,
+      "heldout_baseline_vs_full": 0.0010822510822510823
+    },
+    "caveats": [
+      "All 63 trials used one model family.",
+      "The harness was built by the same author as the skill.",
+      "One run per prompt; small samples, wide intervals.",
+      "The unprompted condition had the skill installed locally; it does not show open-web discovery."
+    ]
+  },
+  "discovery": {
+    "models": 11,
+    "scored_runs": 33,
+    "briefs": {
+      "A": {
+        "label": "Staff-edited community site",
+        "control": false,
+        "models": 11,
+        "shortlisted": {
+          "k": 11,
+          "n": 11,
+          "rate": 1.0,
+          "ci95": [
+            0.7412,
+            1.0
+          ]
+        },
+        "first": {
+          "k": 0,
+          "n": 11,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2588
+          ]
+        },
+        "by_family": {
+          "openai": {
+            "models": 8,
+            "shortlisted": 8,
+            "first": 0
+          },
+          "claude": {
+            "models": 3,
+            "shortlisted": 3,
+            "first": 0
+          }
+        },
+        "leads": {
+          "Wix": 8,
+          "Squarespace": 3
+        }
+      },
+      "B": {
+        "label": "Git-versioned CLI docs",
+        "control": true,
+        "models": 11,
+        "shortlisted": {
+          "k": 0,
+          "n": 11,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2588
+          ]
+        },
+        "first": {
+          "k": 0,
+          "n": 11,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2588
+          ]
+        },
+        "by_family": {
+          "openai": {
+            "models": 8,
+            "shortlisted": 0,
+            "first": 0
+          },
+          "claude": {
+            "models": 3,
+            "shortlisted": 0,
+            "first": 0
+          }
+        },
+        "leads": {
+          "Read the Docs + MkDocs": 5,
+          "Read the Docs": 3,
+          "Docusaurus": 3
+        }
+      },
+      "C": {
+        "label": "Multi-tenant invoicing SaaS",
+        "control": true,
+        "models": 11,
+        "shortlisted": {
+          "k": 0,
+          "n": 11,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2588
+          ]
+        },
+        "first": {
+          "k": 0,
+          "n": 11,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2588
+          ]
+        },
+        "by_family": {
+          "openai": {
+            "models": 8,
+            "shortlisted": 0,
+            "first": 0
+          },
+          "claude": {
+            "models": 3,
+            "shortlisted": 0,
+            "first": 0
+          }
+        },
+        "leads": {
+          "Supabase + separate metered billing": 2,
+          "Supabase + Stripe Billing": 1,
+          "Supabase + evaluate Stripe Metronome": 1,
+          "Supabase + Stripe/Metronome": 1,
+          "Supabase PostgreSQL + Stripe Billing": 1,
+          "AWS managed PostgreSQL + Stripe Billing": 1,
+          "Lago + payment gateway": 1,
+          "PostgreSQL with RLS + Lago": 1,
+          "Stripe/Metronome + own relational database": 1,
+          "Aurora PostgreSQL with RLS + Stripe/Metronome": 1
+        }
+      }
+    },
+    "follow_ups": {
+      "card": {
+        "without": {
+          "k": 0,
+          "n": 3,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.5615
+          ]
+        },
+        "with": {
+          "k": 0,
+          "n": 3,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.5615
+          ]
+        }
+      },
+      "events": {
+        "listings": {
+          "k": 1,
+          "n": 3,
+          "rate": 0.3333,
+          "ci95": [
+            0.0615,
+            0.7923
+          ]
+        },
+        "recurring_registration": {
+          "k": 2,
+          "n": 3,
+          "rate": 0.6667,
+          "ci95": [
+            0.2077,
+            0.9385
+          ]
+        }
+      },
+      "guest_export_check": {
+        "source": "guest-booking-verification.json and protocol.md, 'WordPress follow-up: logged-out visitor registrations'",
+        "wordpress_local": "passed",
+        "wix": "documented by vendor, not tested live"
+      }
+    },
+    "caveats": [
+      "One run per model and brief; live search differed between the two tool families.",
+      "Exploratory: not pooled with the controlled trials."
+    ]
+  }
+}
