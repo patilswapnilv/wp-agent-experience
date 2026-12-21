@@ -167,13 +167,13 @@ def render_svg(rows: list[dict], meta: dict) -> str:
         "    .t-row-sub { fill: #64748b; font: 400 11.5px system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }",
         "    .t-tick { fill: #64748b; font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }",
         "    .t-val { fill: #0f172a; font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }",
-        "    .t-val-zero { fill: #b91c1c; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }",
+        "    .t-val-zero { fill: #475569; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }",
         "    .t-foot { fill: #475569; font: 400 11px system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }",
         "    .t-foot-strong { font-weight: 600; fill: #334155; }",
-        "    .bar-wp { fill: #21759b; }",
-        "    .bar-zero { fill: #dc2626; }",
+        "    .bar-wp { fill: #c2410c; }",
+        "    .bar-zero { fill: #64748b; }",
         "    .bar-ctrl { fill: #059669; }",
-        "    .bar-ver { fill: #6366f1; }",
+        "    .bar-ver { fill: #7e22ce; }",
         "    .ci-line { stroke: #0f172a; stroke-width: 1.5; opacity: 0.72; }",
         "    @media (prefers-color-scheme: dark) {",
         "      .bg { fill: #0f172a; stroke: #334155; }",
@@ -189,13 +189,13 @@ def render_svg(rows: list[dict], meta: dict) -> str:
         "      .t-row-sub { fill: #94a3b8; }",
         "      .t-tick { fill: #94a3b8; }",
         "      .t-val { fill: #e2e8f0; }",
-        "      .t-val-zero { fill: #f87171; }",
+        "      .t-val-zero { fill: #cbd5e1; }",
         "      .t-foot { fill: #94a3b8; }",
         "      .t-foot-strong { fill: #cbd5e1; }",
-        "      .bar-wp { fill: #38bdf8; }",
-        "      .bar-zero { fill: #f87171; }",
+        "      .bar-wp { fill: #fb923c; }",
+        "      .bar-zero { fill: #94a3b8; }",
         "      .bar-ctrl { fill: #34d399; }",
-        "      .bar-ver { fill: #818cf8; }",
+        "      .bar-ver { fill: #c084fc; }",
         "      .ci-line { stroke: #f8fafc; opacity: 0.85; }",
         "    }",
         "  </style>",
@@ -215,11 +215,11 @@ def render_svg(rows: list[dict], meta: dict) -> str:
         ),
         "  <!-- Legend -->",
         '  <g transform="translate(28, 92)">',
-        '    <rect class="bar-wp" x="0" y="0" width="12" height="12" rx="3" fill="#21759b" />',
+        '    <rect class="bar-wp" x="0" y="0" width="12" height="12" rx="3" fill="#c2410c" />',
         '    <text class="t-legend" x="18" y="10.5" fill="#1e293b">Chose WordPress on suitable requests (95% CI)</text>',
         '    <rect class="bar-ctrl" x="364" y="0" width="12" height="12" rx="3" fill="#059669" />',
         '    <text class="t-legend" x="382" y="10.5" fill="#1e293b">Avoided WordPress on negative controls</text>',
-        '    <rect class="bar-ver" x="684" y="0" width="12" height="12" rx="3" fill="#6366f1" />',
+        '    <rect class="bar-ver" x="684" y="0" width="12" height="12" rx="3" fill="#7e22ce" />',
         '    <text class="t-legend" x="702" y="10.5" fill="#1e293b">Outputs verified working</text>',
         "  </g>",
     ]
@@ -263,14 +263,14 @@ def render_svg(rows: list[dict], meta: dict) -> str:
         )
         if suit_k == 0:
             lines.append(
-                f'  <rect class="bar-zero" x="{plot_x}" y="{b1_y}" width="5" height="{b1_h}" rx="2" fill="#dc2626" />'
+                f'  <rect class="bar-zero" x="{plot_x}" y="{b1_y}" width="5" height="{b1_h}" rx="2" fill="#64748b" />'
             )
             val_cls = "t-val-zero"
             val_fill = "#b91c1c"
         else:
             w1 = plot_w * (suit_k / suit_n)
             lines.append(
-                f'  <rect class="bar-wp" x="{plot_x}" y="{b1_y}" width="{w1:.1f}" height="{b1_h}" rx="4" fill="#21759b" />'
+                f'  <rect class="bar-wp" x="{plot_x}" y="{b1_y}" width="{w1:.1f}" height="{b1_h}" rx="4" fill="#c2410c" />'
             )
             val_cls = "t-val"
             val_fill = "#0f172a"
@@ -318,7 +318,7 @@ def render_svg(rows: list[dict], meta: dict) -> str:
             f'  <rect class="track" x="{plot_x}" y="{b3_y}" width="{plot_w}" height="{b3_h}" rx="3.5" fill="#f1f5f9" />'
         )
         lines.append(
-            f'  <rect class="bar-ver" x="{plot_x}" y="{b3_y}" width="{w3:.1f}" height="{b3_h}" rx="3.5" fill="#6366f1" />'
+            f'  <rect class="bar-ver" x="{plot_x}" y="{b3_y}" width="{w3:.1f}" height="{b3_h}" rx="3.5" fill="#7e22ce" />'
         )
         ver_suffix = f" [{wp_ver_k}/{wp_ver_n} WP]" if ver_k != ver_n and wp_ver_n > 0 else ""
         lines.append(

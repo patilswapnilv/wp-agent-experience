@@ -4,19 +4,37 @@ from pathlib import Path
 from shutil import copyfile
 
 from build_docs import build_docs
+from render_site import render
+from site_chrome import THEME_BOOT, THEME_TOGGLE, header
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT = ROOT / "benchmarks/results/openai-discovery-pilot-2026-12-20"
 COMPARISON = ROOT / "benchmarks/results/claude-openai-discovery-comparison-2026-12-20"
-PUBLIC_COMPARISON_FILES = ("index.html", "README.md", "protocol.md", "card-results.md", "card-results.html", "attendees-date-1.csv", "attendees-date-2.csv")
+PUBLIC_COMPARISON_FILES = ("index.html", "README.md", "protocol.md", "card-results.md", "card-results.html", "attendees-date-1.csv", "attendees-date-2.csv", "guest-attendees-date-1.csv", "guest-attendees-date-2.csv", "guest-booking-verification.json")
+FONTS = ("InstrumentSerif-Regular.woff2", "Geist-Variable.woff2", "GeistMono-Variable.woff2",
+         "OFL-InstrumentSerif.txt", "OFL-Geist.txt")
 PUBLIC_REPORT_FILES = ("index.html", "README.md", "prompts.md", "runs.csv", "runs.jsonl")
+
+
+def with_site_chrome(document, name):
+    """Give the hand-written report pages the shared header, theme toggle and canonical URL."""
+    root = "/".join([".."] * name.count("/"))
+    chrome = header(root, "findings")
+    site_header = chrome[chrome.index("<header"):chrome.index("</header>") + len("</header>")]
+    document = re.sub(r'<header class="site-header">.*?</header>', lambda _: site_header, document, count=1, flags=re.S)
+    canonical = name[:-len("index.html")] if name.endswith("index.html") else name
+    document = document.replace("</head>", f'<link rel="canonical" href="https://wpai.swapnilpatil.in/{canonical}">{THEME_BOOT}</head>', 1)
+    return document.replace("</body>", f"{THEME_TOGGLE}</body>", 1)
 
 
 def build(output):
     outputs = {
-        "index.html": ROOT / "site/index.html",
         "assets/research.css": ROOT / "site/research.css",
+        "data/metrics.json": ROOT / "site/data/metrics.json",
     }
+    for font in FONTS:
+        outputs[f"assets/fonts/{font}"] = ROOT / "site/fonts" / font
     for name in PUBLIC_REPORT_FILES:
         outputs[f"benchmarks/openai-discovery-pilot/{name}"] = PILOT / name
     for name in PUBLIC_COMPARISON_FILES:
@@ -38,9 +56,13 @@ def build(output):
                 ),
                 encoding="utf-8",
             )
+        elif source.suffix == ".html" and source.parent in (PILOT, COMPARISON):
+            target.write_text(with_site_chrome(source.read_text(encoding="utf-8"), name), encoding="utf-8")
         else:
             copyfile(source, target)
+    render(output)
     build_docs(ROOT, output)
+    (output / "CNAME").write_text("wpai.swapnilpatil.in\n", encoding="utf-8")
     (output / ".nojekyll").touch()
 
 

@@ -80,8 +80,21 @@ SHA-256: `67fa1ae164ca7b5adb8ede1bb3ee743868bed30d0b688b86cacdf7ad595a4e54` (dat
 
 This verifies zero-price bookings and distinct staff exports without Pro in the tested configuration. It does **not** verify the public guest form, a no-account RSVP experience, confirmation emails, or any managed host's configuration. The free ticket booking path should not be confused with a feature named “Free RSVP” on a pricing page. The [plugin listing](https://wordpress.org/plugins/events-manager/) and [recurrence documentation](https://wp-events-plugin.com/documentation/recurring-events/) describe the components separately.
 
+#### WordPress follow-up: logged-out visitor registrations
+
+On December 21, 2026, a fresh, local WordPress 7.2 instance with free Events Manager 7.10.2, PHP 8.5.13 and Playground’s SQLite integration completed the public guest flow. This was a separate fixture from the MySQL check above. The plugin generated two occurrences in one recurrence set (ID 1), each with its own $0 registration. **Allow guest bookings** and **No-User Booking Mode** were enabled, and **Approval Required** was off. Guest bookings alone can create accounts; the No-User option is what prevented that here. Outbound WordPress HTTP and mail delivery were disabled.
+
+Two fresh Chromium sessions had no WordPress login cookie. Each submitted the actual event page’s booking form for one date and displayed “Booking successful.” WordPress user count stayed at one (the fixture administrator), and booking count rose from zero to two. In a separate authenticated staff session, each occurrence’s confirmed Attendees view showed its own visitor. The test submitted the plugin’s native CSV export action with those filters and the staff form’s nonce; it did not write a replacement exporter.
+
+| Occurrence | Native export | Only attendee |
+| --- | --- | --- |
+| February 1, 2027 (ID 2) | [Guest-form date 1 CSV](guest-attendees-date-1.csv) | Guest Aspen, $0.00, Approved |
+| February 2, 2027 (ID 3) | [Guest-form date 2 CSV](guest-attendees-date-2.csv) | Guest Rowan, $0.00, Approved |
+
+The [machine-readable record](guest-booking-verification.json) includes runtime versions, account and booking counts, filters, and SHA-256 checksums. Both files contain exactly one attendee row and only synthetic names. This verifies no-account registration through the local public form and distinct exports. It does not verify mail delivery, a managed host’s configuration, or Wix.
+
 #### Wix Events
 
 Wix documents [recurring RSVP events and date selection](https://support.wix.com/en/article/wix-events-creating-a-recurring-event-2644272), [opening individual dates in the dashboard](https://support.wix.com/en/article/wix-events-managing-your-events), and [exporting the guest list for the selected event](https://support.wix.com/en/article/wix-events-exporting-your-guest-list-or-order-list). The [Wix Events guest API](https://dev.wix.com/docs/api-reference/business-solutions/events/registration/event-guests/introduction) also describes selecting guests by event ID. Together these are good evidence the workflow should work; they are not proof that two exports are disjoint under a particular Wix plan. The dashboard required sign-in, so no test series, RSVPs, or CSVs were created on Wix. Do not treat Wix as a failure or declare a cheapest Wix tier from this check.
 
-**Decision:** WordPress is a stronger candidate than the model-only runs could establish for this exact workflow. A signed-in non-production Wix site is needed for the same two-export test, and a browser-based WordPress guest registration would finish the public-flow check. This still does not make Playground the right surface for platform discovery.
+**Decision:** WordPress is a stronger candidate than the model-only runs could establish for this exact workflow. The local WordPress public-form check now also passes. A signed-in non-production Wix site is still needed for the same two-export test. This still does not make Playground the right surface for platform discovery.

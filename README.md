@@ -11,6 +11,8 @@
 [![WordPress Playground](https://img.shields.io/badge/WordPress%20Playground-WASM%20PHP%208.3-21759b?logo=wordpress&logoColor=white)](https://developer.wordpress.org/playground/)
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-blue.svg)](./LICENSE)
 
+**[Research site: data, prompts and every run →](https://wpai.swapnilpatil.in)**
+
 [Quickstart](#quickstart) ·
 [Why](#why-this-exists) ·
 [Results](#results) ·
@@ -23,7 +25,7 @@
 </div>
 
 <p align="center">
-  <img src="./docs/assets/quickstart.gif" alt="wpai quickstart demo: check-fit, init, verify in WordPress Playground, and contested docs restraint" width="840" />
+  <a href="https://wpai.swapnilpatil.in"><img src="./docs/assets/findings.svg" alt="0% of 193 agent-built sites from WordPress-suited briefs used WordPress; neutral fit guidance moved suitable briefs from 0% to 100%; 11 of 11 models shortlisted WordPress on the open web and 0 ranked it first. Each dot is one build." width="840" /></a>
 </p>
 
 ---
@@ -39,6 +41,10 @@ Inspired by [A new front door for WordPress](https://apeatling.com/2026/11/11/a-
 ## Quickstart
 
 Requires **Node.js 24.18 or later** and `wpai-cli` **0.3.1 or later**. Nothing else to install.
+
+<p align="center">
+  <img src="./docs/assets/quickstart.gif" alt="wpai quickstart demo: check-fit, init, verify in WordPress Playground, and contested docs restraint" width="840" />
+</p>
 
 ```bash
 # 1. Ask whether WordPress fits the request

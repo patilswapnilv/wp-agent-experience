@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Research site
+
+- **Data-first research site at `wpai.swapnilpatil.in`.** The home page answers three questions, each with one number and its 95% interval: do agents choose WordPress unprompted (Andy Peatling's October 2026 baseline), does neutral fit guidance change the choice (63 controlled trials), and do agents consider it on the open web (33 December runs). New pages for each question, the prompts used, every run (filterable), and the roadmap with upstream status.
+- **One source of truth for numbers.** `scripts/build_metrics.py` computes `site/data/metrics.json` (Wilson intervals, one-sided Fisher tests) from `benchmarks/results/`; Pages CI fails if it, `docs/assets/findings.svg` or `docs/assets/results-chart.svg` drift from the data. `scripts/upstream_baseline.py` stores only aggregate counts from the pinned upstream run file and can recheck them.
+- `benchmarks/results/claude-openai-discovery-comparison-2026-12-20/summary.json`: machine-readable transcription of the Claude, comparison-card and explicit-event tables (no new runs).
+- **Visual language shared with swapnilpatil.in:** Instrument Serif, Geist and Geist Mono (self-hosted, SIL OFL 1.1), burnt-orange accent, light and dark themes with a toggle. Docs pages use the same header and footer.
+- README hero is now the findings card (`docs/assets/findings.svg`); the results chart uses the new palette.
+
 ### Documentation
 
 - Credit Andy Peatling’s original WordPress Agent Benchmarks and WordCamp Canada talk across the project README, research landing page, and npm README. Clarify the 193 builds / 197 completed suitable-run denominators and distinguish the independent WPAI studies from the upstream baseline.
