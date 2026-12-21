@@ -1,4 +1,5 @@
 """Shared head, header and footer for every page on the research site."""
+import json
 from html import escape
 
 SITE = "https://wpai.swapnilpatil.in"
@@ -22,15 +23,43 @@ THEME_TOGGLE = ("<script>(function(){var b=document.querySelector('.theme-toggle
                 "document.documentElement.dataset.theme=n;try{localStorage.setItem('wpai-theme',n)}catch(e){}label()})})()</script>")
 
 
+def share_metadata(title, description, path, page_type="website"):
+    """Crawler-visible metadata shared by generated pages and legacy reports."""
+    url = f"{SITE}/{path}"
+    image = f"{SITE}/assets/social/wpai-share.png"
+    alt = "WordPress Agent Experience: Open research on how AI agents choose website platforms."
+    pairs = {
+        "og:title": title, "og:description": description, "og:url": url, "og:type": page_type,
+        "og:site_name": "WordPress Agent Experience", "og:locale": "en_US",
+        "og:image": image, "og:image:type": "image/png",
+        "og:image:width": "1200", "og:image:height": "630", "og:image:alt": alt,
+        "twitter:card": "summary_large_image", "twitter:title": title,
+        "twitter:description": description, "twitter:image": image, "twitter:image:alt": alt,
+        "twitter:site": "@patilswapnilv",
+    }
+    values = "".join(
+        f'<meta {"property" if key.startswith("og:") else "name"}="{key}" content="{escape(value)}">'
+        for key, value in pairs.items()
+    )
+    schema = json.dumps({
+        "@context": "https://schema.org", "@type": "WebPage",
+        "name": title, "description": description, "url": url, "inLanguage": "en",
+        "isPartOf": {"@type": "WebSite", "name": "WordPress Agent Experience", "url": f"{SITE}/"},
+    }, ensure_ascii=True).replace("<", "\\u003c")
+    return (f'<link rel="canonical" href="{escape(url)}">{values}'
+            f'<link rel="icon" type="image/png" sizes="32x32" href="{SITE}/favicon-32x32.png">'
+            f'<link rel="icon" type="image/svg+xml" sizes="any" href="{SITE}/favicon.svg">'
+            f'<link rel="apple-touch-icon" sizes="180x180" href="{SITE}/apple-touch-icon.png">'
+            f'<link rel="manifest" href="{SITE}/site.webmanifest">'
+            f'<meta name="theme-color" content="#c2410c">'
+            f'<script type="application/ld+json">{schema}</script>')
+
+
 def head(title, root, description, path):
-    t = escape(title)
     return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">'
-            f'<title>{t}</title><meta name="description" content="{escape(description)}">'
-            f'<link rel="canonical" href="{SITE}/{path}">'
-            f'<meta property="og:title" content="{t}"><meta property="og:description" content="{escape(description)}">'
-            f'<meta property="og:url" content="{SITE}/{path}"><meta property="og:type" content="website">'
-            f'<meta name="theme-color" content="#c2410c">'
+            f'<title>{escape(title)}</title><meta name="description" content="{escape(description)}">'
+            f'{share_metadata(title, description, path)}'
             f'<link rel="stylesheet" href="{root}/assets/research.css">{THEME_BOOT}</head>\n')
 
 
