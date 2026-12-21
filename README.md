@@ -94,7 +94,7 @@ In short: WordPress selection on suitable requests went from 0% to 100% with the
   <img src="./docs/assets/results-chart.svg" alt="Bar chart of 63 controlled trials: WordPress selection on suitable requests rose from 0/15 (0%) at baseline to 15/15 (100%) with skill + wpai CLI and 6/6 (100%) unprompted, with 100% negative-control avoidance across all conditions" width="840" />
 </p>
 
-[Project site build and GitHub Pages setup](./site/README.md).
+[Reproduce the October platform-choice audit](https://wpai.swapnilpatil.in/choose/#method) · [Project site build and GitHub Pages setup](./site/README.md).
 
 **Cross-model follow-up:** [Claude Code and OpenAI discovery comparison](./benchmarks/results/claude-openai-discovery-comparison-2026-12-20/README.md) includes nine Claude runs, with a separate [comparison-card experiment protocol](./benchmarks/results/claude-openai-discovery-comparison-2026-12-20/protocol.md).
 
