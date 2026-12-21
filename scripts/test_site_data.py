@@ -67,12 +67,27 @@ class RenderTests(unittest.TestCase):
         for text in (f'of the {c["builds"]} sites', f'{c["never_weighed"]["k"]}/{c["builds"]}',
                      f'{a["shortlisted"]["k"]}/{a["shortlisted"]["n"]}'):
             self.assertIn(text, home)
+        # The headline 11/11 carries its own interval, not only the ranked-first one.
+        lo, hi = a["shortlisted"]["ci95"]
+        self.assertIn(f"{round(lo * 100)}–{round(hi * 100)}%", home)
         self.assertEqual(home.count('<i class="hot"></i>'), c["named_afterwards"]["k"])
         self.assertEqual(home.count("<i></i>") + home.count('<i class="hot"></i>'), c["builds"])
 
     def test_runs_table_lists_every_run(self):
         runs = self.pages["runs/index.html"]
         self.assertEqual(runs.count("<tr data-study="), METRICS["guidance"]["trials"])
+
+    def test_runs_page_lists_the_follow_ups_separately(self):
+        runs = self.pages["runs/index.html"]
+        follow = runs.split('id="t4"', 1)[1]
+        fu = METRICS["discovery"]["follow_ups"]
+        n = sum(v["n"] for key in ("card", "events") for v in fu[key].values())
+        self.assertEqual(follow.count("<tr><td>Comparison card</td>") + follow.count("<tr><td>Explicit event requirements</td>"), n)
+        k = sum(v["k"] for key in ("card", "events") for v in fu[key].values())
+        self.assertEqual(follow.count("<td>Yes</td></tr>"), k)
+
+    def test_theme_label_follows_the_os_when_no_choice_is_stored(self):
+        self.assertIn("addEventListener('change'", self.pages["index.html"])
 
     def test_prompts_page_credits_the_benchmark(self):
         prompts = self.pages["prompts/index.html"]

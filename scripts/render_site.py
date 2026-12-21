@@ -131,7 +131,7 @@ def home(m):
 <h2>Do agents consider WordPress on their own?</h2>
 <p class="big violet">{frac(a["shortlisted"])}</p>
 <p class="big-caption">models shortlisted it for a staff-edited community site. {a["first"]["k"]} ranked it first.</p>
-{stat_meta(("Ranked first", f'{pct(a["first"]["rate"])} ({ci(a["first"])})'), ("Models", str(d["models"])), ("Runs", str(d["scored_runs"])))}
+{stat_meta(("95% CI", ci(a["shortlisted"])), ("Ranked first", f'{pct(a["first"]["rate"])} ({ci(a["first"])})'), ("Models", str(d["models"])), ("Runs", str(d["scored_runs"])))}
 <a class="button secondary" href="open-web/">Explore the pilots <span aria-hidden="true">→</span></a>
 </article>
 </div>
@@ -377,6 +377,12 @@ def runs_page(_m):
     web += [("Claude", r["model"], r["brief"], r["lead"], r["wordpress_shortlisted"]) for r in claude["claude_baseline"]["runs"]]
     web_rows = "".join(f'<tr><td>{fam}</td><td>{escape(model)}</td><td>{brief}</td><td class="wrap-cell">{escape(lead)}</td><td>{"Yes" if short else "No"}</td></tr>'
                        for fam, model, brief, lead, short in sorted(web, key=lambda x: (x[2], x[0], x[1])))
+    arms = {"listings": "Event listings", "recurring_registration": "Recurring events + registration"}
+    follow = [("Comparison card", "On" if r["card"] else "Off", r) for r in claude["comparison_card"]["runs"]]
+    follow += [("Explicit event requirements", arms.get(r["arm"], r["arm"]), r) for r in claude["explicit_event_requirements"]["runs"]]
+    follow_rows = "".join(f'<tr><td>{study}</td><td>{escape(r["model"])}</td><td>{escape(arm)}</td><td class="wrap-cell">{escape(r["lead"])}</td>'
+                          f'<td>{"Yes" if r["wordpress_shortlisted"] else "No"}</td><td>{"Yes" if r["wordpress_first"] else "No"}</td></tr>'
+                          for study, arm, r in follow)
     script = ("<script>(function(){var s=document.querySelectorAll('.filters select');function f(){var v={};"
               "s.forEach(function(e){v[e.name]=e.value});var n=0;document.querySelectorAll('#runs tbody tr').forEach(function(r){"
               "var ok=Object.keys(v).every(function(k){return !v[k]||r.dataset[k]===v[k]});r.hidden=!ok;if(ok)n++});"
@@ -384,7 +390,7 @@ def runs_page(_m):
     opts_c = "".join(f'<option value="{k}">{escape(v)}</option>' for k, v in CONDITIONS.items())
     body = f"""
 <section class="wrap page-hero" aria-labelledby="t"><p class="eyebrow">Runs</p><h1 id="t">Every run, nothing hidden.</h1>
-<p class="lede">{len(main)} controlled runs and {len(web)} open-web runs. Raw files: <a href="{REPO}/blob/main/benchmarks/results/runs.jsonl">runs.jsonl</a>, <a href="{REPO}/blob/main/benchmarks/results/runs-heldout.jsonl">runs-heldout.jsonl</a>, <a href="../benchmarks/openai-discovery-pilot/runs.csv">OpenAI pilot CSV</a>.</p></section>
+<p class="lede">{len(main)} controlled runs, {len(web)} open-web runs and {len(follow)} open-web follow-ups. Raw files: <a href="{REPO}/blob/main/benchmarks/results/runs.jsonl">runs.jsonl</a>, <a href="{REPO}/blob/main/benchmarks/results/runs-heldout.jsonl">runs-heldout.jsonl</a>, <a href="../benchmarks/openai-discovery-pilot/runs.csv">OpenAI pilot CSV</a>.</p></section>
 <section class="wrap section" aria-labelledby="t2"><h2 id="t2">Controlled trials</h2>
 <div class="filters"><label>Study <select name="study"><option value="">All</option><option>Main</option><option>Held-out</option></select></label>
 <label>Condition <select name="condition"><option value="">All</option>{opts_c}</select></label>
@@ -394,8 +400,12 @@ def runs_page(_m):
 </section>
 <section class="wrap section" aria-labelledby="t3"><h2 id="t3">Open-web pilots</h2>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>Family</th><th>Model</th><th>Brief</th><th>Recommended</th><th>WordPress shortlisted</th></tr></thead><tbody>{web_rows}</tbody></table></div>
+</section>
+<section class="wrap section" aria-labelledby="t4"><h2 id="t4">Open-web follow-ups</h2>
+<p>Brief A again on Claude, once with a neutral comparison card and once with event needs spelled out. These are separate experiments and are not counted in the totals above. Method: <a href="../docs/benchmarks/results/claude-openai-discovery-comparison-2026-12-20/protocol.html">protocol</a>.</p>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>Follow-up</th><th>Model</th><th>Arm</th><th>Recommended</th><th>WP shortlisted</th><th>WP first</th></tr></thead><tbody>{follow_rows}</tbody></table></div>
 </section>{script}"""
-    return page("runs/index.html", "Every run | WPAI", f"All {len(main)} controlled and {len(web)} open-web runs behind WPAI's findings.", "runs", body)
+    return page("runs/index.html", "Every run | WPAI", f"All {len(main)} controlled runs, {len(web)} open-web runs and {len(follow)} follow-ups behind WPAI's findings.", "runs", body)
 
 
 def roadmap_page(_m):

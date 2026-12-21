@@ -11,6 +11,7 @@ on:
       - 'scripts/render_site.py'
       - 'scripts/site_chrome.py'
       - 'scripts/generate_findings_svg.py'
+      - 'scripts/generate-results-chart.py'
       - 'scripts/upstream_baseline.py'
       - 'scripts/test_*.py'
       - 'benchmarks/prompts*.json'
