@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   deriveFallbackVerifySpec,
   evaluateFit,
@@ -46,6 +46,27 @@ function runCli(
     stderr: res.stderr ?? '',
   };
 }
+
+describe('first-run CLI', () => {
+  it('prints npx commands after init without requiring a global executable', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wpai-first-run-'));
+    try {
+      const res = runCli(['init', 'small-business', '--dir', dir]);
+      assert.equal(res.code, 0, res.stderr);
+      for (const command of ['validate', 'verify', 'boot']) {
+        assert.match(res.stdout, new RegExp(`npx wpai-cli@\\d+\\.\\d+\\.\\d+ ${command} `));
+      }
+      assert.doesNotMatch(res.stdout, /^  wpai /m);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+  it('exits with an upgrade instruction before loading the CLI on unsupported Node', () => {
+    const script = "Object.defineProperty(process.versions, 'node', { value: '24.17.0' }); await import(process.argv[1]);";
+    const res = spawnSync(process.execPath, ['--input-type=module', '-e', script, pathToFileURL(cliEntry).href], { encoding: 'utf8' });
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /requires Node.js >=24.18.0/);
+    assert.match(res.stderr, /nvm install 24/);
+  });
+});
 
 describe('wpai validate-registry', () => {
   it('validates registry/wp-capabilities.json against Draft 2020-12 schema', () => {
@@ -374,11 +395,12 @@ describe('wpai init (all 6 presets)', () => {
         ) as { scripts: Record<string, string> };
         assert.ok(pkgJson.scripts.start?.includes('@wp-playground/cli'));
         assert.ok(pkgJson.scripts.start?.includes('--mount=./wp-content/'), 'start script must mount local wp-content');
-        assert.ok(pkgJson.scripts.verify?.includes('wpai verify'));
+        assert.match(pkgJson.scripts.verify ?? '', /^npx --yes wpai-cli@\d+\.\d+\.\d+ verify \.$/);
+        assert.match(pkgJson.scripts.validate ?? '', /^npx --yes wpai-cli@\d+\.\d+\.\d+ validate \.$/);
 
         const readme = fs.readFileSync(path.join(tmpDir, 'README.md'), 'utf8');
         assert.match(readme, /npm start/);
-        assert.match(readme, /wpai verify \./);
+        assert.match(readme, /npx wpai-cli@\d+\.\d+\.\d+ verify \./);
         assert.doesNotMatch(readme, new RegExp(`blueprints/${preset}/`));
       } finally {
         fs.rmSync(tmpDir, { recursive: true, force: true });

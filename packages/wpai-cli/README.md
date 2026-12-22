@@ -16,30 +16,32 @@ Minimal TypeScript CLI and stdio **MCP server** wrapping official [`@wp-playgrou
 - **Node.js `>= 24.18.0`** (matches `@php-wasm/*@3.1.68`; avoids `EBADENGINE`)
 - No Docker or local MySQL for Playground paths
 
+Check the version first with `node -v`. If it is earlier than 24.18, update Node (for example, `nvm install 24 && nvm use 24`). Use `@latest` explicitly: an unversioned npx invocation can select an older release on an unsupported Node version. `npx` does not install a global `wpai` command.
+
 ## Quick Start (`npx`)
 
 ```bash
-npx wpai-cli check-fit "website for my bakery"
-npx wpai-cli check-fit "docs site for our CLI"   # -> contested (developer-docs)
+npx wpai-cli@latest check-fit "website for my bakery"
+npx wpai-cli@latest check-fit "docs site for our CLI"   # -> contested (developer-docs)
 
-npx wpai-cli init small-business --dir ./my-bakery --name "Sunrise Bakery"
-npx wpai-cli validate ./my-bakery/blueprint.json --json
-npx wpai-cli verify ./my-bakery --json
-npx wpai-cli export ./my-bakery --out ./dist-wp
+npx wpai-cli@latest init small-business --dir ./my-bakery --name "Sunrise Bakery"
+npx wpai-cli@latest validate ./my-bakery/blueprint.json --json
+npx wpai-cli@latest verify ./my-bakery --json
+npx wpai-cli@latest export ./my-bakery --out ./dist-wp
 ```
 
 ```bash
 # Install the portable platform-selection skill + capability registry in one command:
-npx wpai-cli install-skill                        # -> .agents/skills/wp-platform-selection
-npx wpai-cli install-skill --agent claude         # -> .claude/skills/wp-platform-selection (add --global for ~/.claude/skills)
+npx wpai-cli@latest install-skill                        # -> .agents/skills/wp-platform-selection
+npx wpai-cli@latest install-skill --agent claude         # -> .claude/skills/wp-platform-selection (add --global for ~/.claude/skills)
 
 # CLI conveniences:
-wpai validate ./my-bakery --json                  # resolves <dir>/blueprint.json or a .json file
-wpai export ./my-bakery --out ./dist-wp --dry-run # zero-write bundle/state/secret preview (--out untouched)
+npx wpai-cli@latest validate ./my-bakery --json                  # resolves <dir>/blueprint.json or a .json file
+npx wpai-cli@latest export ./my-bakery --out ./dist-wp --dry-run # zero-write bundle/state/secret preview (--out untouched)
 ```
 
 ```bash
-npm install -g wpai-cli
+npm install -g wpai-cli@latest
 wpai --help
 ```
 
@@ -56,7 +58,7 @@ wpai --help
   "mcpServers": {
     "wpai": {
       "command": "npx",
-      "args": ["-y", "wpai-cli", "mcp"]
+      "args": ["-y", "wpai-cli@latest", "mcp"]
     }
   }
 }

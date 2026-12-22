@@ -109,7 +109,7 @@ def capture_live_session() -> list[tuple[str, list[str]]]:
                 preview = ", ".join(files[:4])
                 result.append(f"Files: {preview}, ... ({len(files)} files total)")
                 continue
-            if ln.startswith("Next steps:") or ln.startswith("  wpai "):
+            if ln.startswith("Next steps:") or ln.startswith(("  wpai ", "  npx wpai-cli@")):
                 continue
             if ln.strip().startswith("[PASS]"):
                 # Always keep first 4 and last 3 checks from real output
@@ -134,10 +134,10 @@ def capture_live_session() -> list[tuple[str, list[str]]]:
         return result
 
     return [
-        ('npx wpai-cli check-fit "website for my bakery"', compact_lines(out1)),
-        ('npx wpai-cli init small-business --dir ./my-bakery --name "Sunrise Bakery"', compact_lines(out2)),
-        ("npx wpai-cli verify ./my-bakery", compact_lines(out3)),
-        ('npx wpai-cli check-fit "docs site for our CLI"', compact_lines(out4)),
+        ('npx wpai-cli@latest check-fit "website for my bakery"', compact_lines(out1)),
+        ('npx wpai-cli@latest init small-business --dir ./my-bakery --name "Sunrise Bakery"', compact_lines(out2)),
+        ("npx wpai-cli@latest verify ./my-bakery", compact_lines(out3)),
+        ('npx wpai-cli@latest check-fit "docs site for our CLI"', compact_lines(out4)),
     ]
 
 

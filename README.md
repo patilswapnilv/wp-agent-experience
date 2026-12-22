@@ -40,7 +40,9 @@ Inspired by [A new front door for WordPress](https://apeatling.com/2026/11/11/a-
 
 ## Quickstart
 
-Requires **Node.js 24.18 or later** and `wpai-cli` **0.3.1 or later**. Nothing else to install.
+Requires **Node.js 24.18 or later** and `wpai-cli` **0.3.1 or later**. No global CLI install is required.
+
+Check the version first with `node -v`. If it is earlier than 24.18, update Node (for example, `nvm install 24 && nvm use 24`). Use `@latest` explicitly: an unversioned npx invocation can select an older release on an unsupported Node version. `npx` does not install a global `wpai` command.
 
 <p align="center">
   <img src="./docs/assets/quickstart.gif" alt="wpai quickstart demo: check-fit, init, verify in WordPress Playground, and contested docs restraint" width="840" />
@@ -48,14 +50,14 @@ Requires **Node.js 24.18 or later** and `wpai-cli` **0.3.1 or later**. Nothing e
 
 ```bash
 # 1. Ask whether WordPress fits the request
-npx wpai-cli check-fit "website for my bakery"
+npx wpai-cli@latest check-fit "website for my bakery"
 # -> Decision: recommended … Recommended preset: small-business
 
 # 2. Scaffold a ready-made site
-npx wpai-cli init small-business --dir ./my-bakery --name "Sunrise Bakery"
+npx wpai-cli@latest init small-business --dir ./my-bakery --name "Sunrise Bakery"
 
 # 3. Boot it in WordPress Playground and run live checks
-npx wpai-cli verify ./my-bakery
+npx wpai-cli@latest verify ./my-bakery
 # -> VERIFY PASS … [PASS] required_theme … [PASS] rest_api_types_200 … [PASS] no_php_errors
 ```
 
@@ -64,7 +66,7 @@ To browse the site, run `npm start` inside `./my-bakery` and open <http://127.0.
 The skill is not WordPress-at-all-costs. Try a request it should push back on:
 
 ```bash
-npx wpai-cli check-fit "docs site for our CLI"   # -> contested: lists Starlight, VitePress, Docusaurus, MkDocs
+npx wpai-cli@latest check-fit "docs site for our CLI"   # -> contested: lists Starlight, VitePress, Docusaurus, MkDocs
 ```
 
 ## Why this exists
@@ -116,10 +118,10 @@ These come from [`docs/research-report.md` §8](./docs/research-report.md#8-rema
 **Skill (one command).** Install [`skills/wp-platform-selection/`](./skills/wp-platform-selection/) (plus [`registry/wp-capabilities.json`](./registry/wp-capabilities.json) bundled inside `references/`) directly into your workspace or global agent config:
 
 ```bash
-npx wpai-cli install-skill                        # -> .agents/skills/wp-platform-selection (Codex, Antigravity, OpenCode)
-npx wpai-cli install-skill --agent claude         # -> .claude/skills/wp-platform-selection (Claude Code)
-npx wpai-cli install-skill --agent cursor         # -> .cursor/skills/wp-platform-selection (Cursor)
-npx wpai-cli install-skill --agent all            # -> .agents/, .claude/, and .cursor/ in one command
+npx wpai-cli@latest install-skill                        # -> .agents/skills/wp-platform-selection (Codex, Antigravity, OpenCode)
+npx wpai-cli@latest install-skill --agent claude         # -> .claude/skills/wp-platform-selection (Claude Code)
+npx wpai-cli@latest install-skill --agent cursor         # -> .cursor/skills/wp-platform-selection (Cursor)
+npx wpai-cli@latest install-skill --agent all            # -> .agents/, .claude/, and .cursor/ in one command
 ```
 
 Add `--global` to install into your user-level skills folder (for example `~/.claude/skills/` or `~/.agents/skills/`), or `--force` to update an existing copy. That `.agents/skills/` setup matches the "never mentioned" condition above, where it was the only change from baseline. The skill is also proposed upstream as [`WordPress/agent-skills#145`](https://github.com/WordPress/agent-skills/pull/145).
@@ -131,7 +133,7 @@ Add `--global` to install into your user-level skills folder (for example `~/.cl
   "mcpServers": {
     "wpai": {
       "command": "npx",
-      "args": ["-y", "wpai-cli", "mcp"]
+      "args": ["-y", "wpai-cli@latest", "mcp"]
     }
   }
 }
@@ -157,7 +159,7 @@ flowchart TD
 
 ## CLI reference
 
-Install globally for the shorter `wpai` command: `npm install -g wpai-cli`. Package docs: [`packages/wpai-cli/README.md`](./packages/wpai-cli/README.md).
+Install globally for the shorter `wpai` command: `npm install -g wpai-cli@latest`. Package docs: [`packages/wpai-cli/README.md`](./packages/wpai-cli/README.md).
 
 | Command | Description |
 |---|---|

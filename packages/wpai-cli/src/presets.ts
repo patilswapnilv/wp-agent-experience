@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveBlueprintPresetDir } from './paths.js';
+import { getPackageVersion, resolveBlueprintPresetDir } from './paths.js';
 import type { Blueprint, PresetName, VerifySpec } from './types.js';
 import { PRESET_NAMES } from './types.js';
 
@@ -138,7 +138,7 @@ function formatScaffoldReadme(template: PresetTemplate, customName?: string): st
   if (customName) {
     text = text.replaceAll(template.defaultName, customName);
   }
-  if (!/\bnpm (?:run )?start\b/.test(text) || !/\bwpai verify \./.test(text)) {
+  if (!/\bnpm (?:run )?start\b/.test(text) || !/\b(?:wpai|wpai-cli@latest) verify \./.test(text)) {
     const quickStart = `## Quick Start\n\n\`\`\`bash\nnpm start\nwpai verify .\nwpai export . --out ./dist-wp\n\`\`\`\n\n`;
     if (text.includes('## Usage')) {
       text = text.replace('## Usage', `${quickStart}## Usage`);
@@ -146,7 +146,7 @@ function formatScaffoldReadme(template: PresetTemplate, customName?: string): st
       text = `${text.trimEnd()}\n\n${quickStart}`;
     }
   }
-  return text;
+  return text.replace(/^(?:wpai|npx wpai-cli@latest) (?=(?:verify|export|validate|boot)\b)/gm, `npx wpai-cli@${getPackageVersion()} `);
 }
 
 function applyBlueprintCustomizations(
@@ -346,7 +346,8 @@ export function initProject(options: InitOptions): InitResult {
     scripts: {
       start: `npx -y @wp-playground/cli@3.1.68 server --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs} --port=9400`,
       'run-blueprint': `npx -y @wp-playground/cli@3.1.68 run-blueprint --blueprint=./blueprint.json --blueprint-may-read-adjacent-files${mountArgs}`,
-      verify: 'wpai verify .',
+      validate: `npx --yes wpai-cli@${getPackageVersion()} validate .`,
+      verify: `npx --yes wpai-cli@${getPackageVersion()} verify .`,
     },
   };
   fs.writeFileSync(pkgPath, `${JSON.stringify(pkgJson, null, 2)}\n`, 'utf8');

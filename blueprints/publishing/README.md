@@ -27,7 +27,7 @@ Multi-author blog and local news publication starter (**Rivertown Dispatch**) wi
 
 ```bash
 # Automated functional verification with wpai (stages granular wp-content mounts + runs verify.json)
-wpai verify blueprints/publishing
+npx wpai-cli@latest verify blueprints/publishing
 
 # Or run directly with @wp-playground/cli (mount theme & mu-plugins individually)
 npx -y @wp-playground/cli@3.1.68 run-blueprint \
