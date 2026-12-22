@@ -415,11 +415,11 @@ def runs_page(_m):
 
 def roadmap_page(_m):
     upstream = [
-        ("Neutral platform-selection skill", "WordPress/agent-skills#145", "https://github.com/WordPress/agent-skills/pull/145", "PR open"),
-        ("Playground verify reports and safe export", "WordPress/wordpress-playground#4792", "https://github.com/WordPress/wordpress-playground/issues/4792", "Issue open"),
-        ("When to prototype with WordPress (docs)", "WordPress/wordpress-playground#4997", "https://github.com/WordPress/wordpress-playground/pull/4997", "PR open"),
-        ("Agent-facing facts in wordpress.org/llms.txt", "WordPress/ai#1446", "https://github.com/WordPress/ai/issues/1446", "Discussion open"),
-        ("Cross-vendor runs for the benchmark", "apeatling/wp-agent-benchmark#26", "https://github.com/apeatling/wp-agent-benchmark/pull/26", "PR open"),
+        ("Neutral platform-selection skill", "WordPress/agent-skills#145", "https://github.com/WordPress/agent-skills/pull/145", "PR open: revised after review, awaiting approval"),
+        ("Playground verify reports and safe export", "WordPress/wordpress-playground#4792", "https://github.com/WordPress/wordpress-playground/issues/4792", "Issue open, no replies yet"),
+        ("When to prototype with WordPress (docs)", "WordPress/wordpress-playground#4997", "https://github.com/WordPress/wordpress-playground/pull/4997", "Draft PR"),
+        ("When WordPress fits, in WordPress.org docs (llms.txt optional)", "WordPress/ai#1446", "https://github.com/WordPress/ai/issues/1446", "In discussion on the WordPress AI roadmap"),
+        ("Cross-vendor runs for the benchmark", "apeatling/wp-agent-benchmark#26", "https://github.com/apeatling/wp-agent-benchmark/pull/26", "PR open, review requested"),
     ]
     rows = "".join(f'<tr><td>{escape(a)}</td><td><a href="{u}">{escape(b)}</a></td><td>{escape(s)}</td></tr>' for a, b, u, s in upstream)
     body = f"""
@@ -432,7 +432,7 @@ def roadmap_page(_m):
 </ol></section>
 <section class="wrap section" aria-labelledby="t2"><div class="section-head"><p class="eyebrow">Upstream</p><h2 id="t2">Where each piece is proposed</h2></div>
 <div class="table-wrap"><table class="data-table upstream"><thead><tr><th>Piece</th><th>Where</th><th>Status</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p class="source">Drafts for proposals not yet submitted live in <a href="{REPO}/tree/main/upstream-drafts">upstream-drafts/</a>.</p></section>
+<p class="source">Statuses checked 22 December 2026. Drafts for proposals not yet submitted live in <a href="{REPO}/tree/main/upstream-drafts">upstream-drafts/</a>.</p></section>
 <section class="wrap section"><div class="cards">
 <article class="card"><h3>Install the agent skill</h3><p>Give Claude Code, Codex, Cursor or another agent the fit guidance before it builds.</p><a href="../docs/getting-started.html">Agent setup →</a></article>
 <article class="card"><h3>Use the CLI or MCP server</h3><p>Decide, scaffold, validate, verify and export a prototype.</p><a href="../docs/packages/wpai-cli/README.html">CLI and MCP reference →</a></article>
