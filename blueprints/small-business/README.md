@@ -24,7 +24,7 @@ Starter WordPress Blueprint for local small businesses, service providers, and c
 Verify headlessly with `wpai` (automatically stages granular `wp-content` mounts and runs `verify.json` checks):
 
 ```bash
-wpai verify blueprints/small-business
+npx wpai-cli@latest verify blueprints/small-business
 ```
 
 Or run directly with `@wp-playground/cli` (mount the block theme and `mu-plugins` individually so Playground's SQLite database drop-in in `/wordpress/wp-content/db.php` is preserved):

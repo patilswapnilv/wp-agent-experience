@@ -57,7 +57,7 @@ We use a **`develop` → `main`** branching model:
 1. **Honest, neutral evaluation:** Never coach negative-control workloads (`app`, `docs`, `page`) to select WordPress. Keep `skills/wp-platform-selection/` and `registry/wp-capabilities.json` factually accurate and source-cited.
 2. **Real evidence only:** Never fabricate benchmark runs, test outputs, or timing metrics. All data in `benchmarks/results/` must come from real executions with verifiable artifacts.
 3. **Security & credential isolation:** Never commit `.env` files, API keys, tokens, or credentials. Any changes to `wpai export` or `src/paths.ts` should respect the threat model in [`docs/export-security-and-parity.md`](./docs/export-security-and-parity.md) (`T1`–`T7`).
-4. **Standalone npm package parity:** Everything shipped in `wpai-cli` must work when installed outside this repository via `npx wpai-cli` (`npm run test:pack` enforces this in CI).
+4. **Standalone npm package parity:** Everything shipped in `wpai-cli` must work when installed outside this repository via `npx wpai-cli@latest` (`npm run test:pack` enforces this in CI).
 
 ---
 

@@ -173,7 +173,7 @@ try {
   assert.ok(!fs.existsSync(path.join(initOutDir, 'spoofed-payload.txt')));
   const initReadme = fs.readFileSync(path.join(initOutDir, 'README.md'), 'utf8');
   assert.match(initReadme, /npm start/);
-  assert.match(initReadme, /wpai verify \./);
+  assert.match(initReadme, /npx wpai-cli@\d+\.\d+\.\d+ verify \./);
   assert.doesNotMatch(initReadme, /blueprints\/small-business\//);
 
   const dirValJson = JSON.parse(runWpai(['validate', initOutDir, '--json'], { cwd: spoofCwdDir }));
@@ -207,6 +207,16 @@ try {
       );
     }
   }
+
+  // Exercise the actual generated npx instructions with the tarball installed
+  // in the project, not a globally installed wpai executable. The candidate
+  // version is not on npm until the release workflow publishes it.
+  const nestedSite = path.join(installDir, 'new bakery');
+  const textInit = runNpm(['exec', '--', 'wpai-cli', 'init', 'small-business', '--dir', nestedSite], { cwd: installDir });
+  assert.match(textInit, /npx wpai-cli@\d+\.\d+\.\d+ validate /);
+  runNpm(['install', '--no-audit', '--no-fund', '--no-save', tgzPath], { cwd: nestedSite });
+  const validated = runNpm(['run', 'validate', '--', '--json'], { cwd: nestedSite });
+  assert.match(validated, /"valid": true/);
 
   // 7. Verify wpai install-skill copies canonical bundled skill + registry (ignoring spoofed cwd)
   const skillInstallRoot = path.join(spoofCwdDir, 'installed-project');

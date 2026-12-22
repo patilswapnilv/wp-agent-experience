@@ -30,7 +30,7 @@ Reproducible online store starter (**Northline Bike Parts**) packaged in two var
 
 ```bash
 # Automated functional verification with wpai (stages granular wp-content mounts + runs verify.json)
-wpai verify blueprints/commerce
+npx wpai-cli@latest verify blueprints/commerce
 
 # Fast deterministic starter directly with @wp-playground/cli (mount theme & mu-plugins individually)
 npx -y @wp-playground/cli@3.1.68 run-blueprint \

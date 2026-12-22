@@ -155,11 +155,11 @@ def home(m):
 <div class="section-head"><p class="eyebrow">Try it</p><h2 id="start-title">Check the fit before the first file.</h2>
 <p>Ask whether WordPress fits a brief, scaffold a starter site, then verify it in WordPress Playground. No Docker, MySQL or hosting account needed.</p></div>
 <div class="split">
-<div class="command"><p>Quickstart · Node.js 24.18 or later</p>
-<pre><code>npx wpai-cli check-fit "website for my bakery"
-npx wpai-cli init small-business --dir ./my-bakery
-npx wpai-cli verify ./my-bakery</code></pre>
-<p>Give your agent the same guidance: <code>npx wpai-cli install-skill --agent claude</code></p></div>
+<div class="command"><p>Quickstart · Node.js 24.18 or later</p><p>Run <code>node -v</code> first. If needed, <code>nvm install 24 &amp;&amp; nvm use 24</code>. Use <code>@latest</code> to prevent selection of an older release.</p>
+<pre><code>npx wpai-cli@latest check-fit "website for my bakery"
+npx wpai-cli@latest init small-business --dir ./my-bakery
+npx wpai-cli@latest verify ./my-bakery</code></pre>
+<p>Give your agent the same guidance: <code>npx wpai-cli@latest install-skill --agent claude</code></p></div>
 <ul class="resource-list">
 <li><a href="docs/getting-started.html">Getting started guide</a><span>Prerequisites, commands and agent setup.</span></li>
 <li><a href="docs/packages/wpai-cli/README.html">CLI and MCP reference</a><span>Commands, config and the verification flow.</span></li>

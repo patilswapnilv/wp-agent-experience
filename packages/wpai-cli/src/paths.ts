@@ -66,7 +66,7 @@ export function getPackageVersion(): string {
       // fall through
     }
   }
-  return '0.3.1';
+  return '0.3.2';
 }
 
 /**

@@ -6,8 +6,8 @@ Scaffolded by `wpai init course`.
 
 ```bash
 npm start
-wpai verify .
-wpai export . --out ./dist-wp
+npx wpai-cli@latest verify .
+npx wpai-cli@latest export . --out ./dist-wp
 ```
 
 ## FSE layout (P1.2)

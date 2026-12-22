@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed in the next patch
+
+- Explicit `npx wpai-cli@latest` first-run commands, actionable Node version guard, and pinned npx commands in scaffold output, README and npm scripts so global `wpai` is not required.
+
 ### Research site
 
 - **Data-first research site at `wpai.swapnilpatil.in`.** The home page answers three questions, each with one number and its 95% interval: do agents choose WordPress unprompted (Andy Peatling's October 2026 baseline), does neutral fit guidance change the choice (63 controlled trials), and do agents consider it on the open web (33 December runs). New pages for each question, the prompts used, every run (filterable), and the roadmap with upstream status.
